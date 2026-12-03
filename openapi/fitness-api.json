@@ -1,0 +1,3511 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "SaaS Fitness API",
+        "description": "API do MVP. Erros no formato Problem Details (RFC 9457); recursos de outro usu\u00e1rio respondem 404.",
+        "version": "v1"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8080",
+            "description": "Generated server url"
+        }
+    ],
+    "security": [
+        {
+            "bearerToken": []
+        }
+    ],
+    "paths": {
+        "/api/v1/sessions/{id}/timing": {
+            "put": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "correctTiming",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SessionController.TimingRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/sessions/{id}/exercises": {
+            "put": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "replaceExercises",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SessionController.ExercisesRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/recovery-records/{id}": {
+            "get": {
+                "tags": [
+                    "recovery-record-controller"
+                ],
+                "operationId": "get",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecoveryRecordView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "recovery-record-controller"
+                ],
+                "operationId": "correct",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecoveryRecordController.RecoveryRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecoveryRecordView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "recovery-record-controller"
+                ],
+                "operationId": "delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/profile": {
+            "get": {
+                "tags": [
+                    "profile-controller"
+                ],
+                "operationId": "get_1",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileController.ProfileResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "profile-controller"
+                ],
+                "operationId": "save",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfileController.SaveProfileRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileController.ProfileResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plans/{id}": {
+            "get": {
+                "tags": [
+                    "plan-controller"
+                ],
+                "operationId": "get_2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "plan-controller"
+                ],
+                "operationId": "update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanController.PlanRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "plan-controller"
+                ],
+                "operationId": "delete_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/measurements/{id}": {
+            "get": {
+                "tags": [
+                    "measurement-controller"
+                ],
+                "operationId": "get_3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeasurementView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "measurement-controller"
+                ],
+                "operationId": "correct_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MeasurementController.MeasurementRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeasurementView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "measurement-controller"
+                ],
+                "operationId": "delete_2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/meals/{id}": {
+            "get": {
+                "tags": [
+                    "meal-controller"
+                ],
+                "operationId": "get_4",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MealView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "meal-controller"
+                ],
+                "operationId": "correct_2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MealController.MealRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MealView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "meal-controller"
+                ],
+                "operationId": "delete_3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/goals/{id}": {
+            "get": {
+                "tags": [
+                    "goal-controller"
+                ],
+                "operationId": "get_5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoalView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "goal-controller"
+                ],
+                "operationId": "update_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GoalController.GoalRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoalView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/exercises/{id}": {
+            "get": {
+                "tags": [
+                    "exercise-controller"
+                ],
+                "operationId": "get_6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExerciseView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "exercise-controller"
+                ],
+                "operationId": "update_2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExerciseController.CustomExerciseRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExerciseView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "exercise-controller"
+                ],
+                "operationId": "delete_4",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/account/password": {
+            "put": {
+                "tags": [
+                    "account-controller"
+                ],
+                "operationId": "changePassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AccountController.ChangePasswordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/sessions": {
+            "get": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "history",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseSessionView.Summary"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "start",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SessionController.StartRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/sessions/{id}/finish": {
+            "post": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "finish",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/sessions/completed": {
+            "post": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "recordRetroactive",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SessionController.RetroactiveRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/recovery-records": {
+            "get": {
+                "tags": [
+                    "recovery-record-controller"
+                ],
+                "operationId": "history_1",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseRecoveryRecordView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "recovery-record-controller"
+                ],
+                "operationId": "record",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecoveryRecordController.RecoveryRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecoveryRecordView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plans": {
+            "get": {
+                "tags": [
+                    "plan-controller"
+                ],
+                "operationId": "list",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "ACTIVE",
+                                    "ARCHIVED"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponsePlanView.Summary"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "plan-controller"
+                ],
+                "operationId": "create",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanController.PlanRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plans/{id}/unarchive": {
+            "post": {
+                "tags": [
+                    "plan-controller"
+                ],
+                "operationId": "unarchive",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plans/{id}/archive": {
+            "post": {
+                "tags": [
+                    "plan-controller"
+                ],
+                "operationId": "archive",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/measurements": {
+            "get": {
+                "tags": [
+                    "measurement-controller"
+                ],
+                "operationId": "history_2",
+                "parameters": [
+                    {
+                        "name": "metricCode",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseMeasurementView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "measurement-controller"
+                ],
+                "operationId": "record_1",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MeasurementController.MeasurementRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeasurementView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/meals": {
+            "get": {
+                "tags": [
+                    "meal-controller"
+                ],
+                "operationId": "history_3",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseMealView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "meal-controller"
+                ],
+                "operationId": "record_2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MealController.MealRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MealView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goals": {
+            "get": {
+                "tags": [
+                    "goal-controller"
+                ],
+                "operationId": "list_1",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "ACTIVE",
+                                    "COMPLETED",
+                                    "ABANDONED"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseGoalView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "goal-controller"
+                ],
+                "operationId": "create_1",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GoalController.GoalRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoalView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goals/{id}/complete": {
+            "post": {
+                "tags": [
+                    "goal-controller"
+                ],
+                "operationId": "complete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoalView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goals/{id}/abandon": {
+            "post": {
+                "tags": [
+                    "goal-controller"
+                ],
+                "operationId": "abandon",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoalView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/exercises": {
+            "get": {
+                "tags": [
+                    "exercise-controller"
+                ],
+                "operationId": "search",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "modality",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "STRENGTH_TRAINING",
+                                "FUNCTIONAL_TRAINING",
+                                "RUNNING",
+                                "CYCLING",
+                                "CROSS_TRAINING"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "recordingType",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "STRENGTH",
+                                "REPETITIONS",
+                                "DURATION",
+                                "DISTANCE_DURATION"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "muscleGroup",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "CHEST",
+                                "BACK",
+                                "LOWER_BACK",
+                                "SHOULDERS",
+                                "BICEPS",
+                                "TRICEPS",
+                                "FOREARMS",
+                                "ABDOMINALS",
+                                "QUADRICEPS",
+                                "HAMSTRINGS",
+                                "GLUTES",
+                                "CALVES",
+                                "FULL_BODY"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "equipment",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "NONE",
+                                "BODYWEIGHT",
+                                "BARBELL",
+                                "DUMBBELL",
+                                "KETTLEBELL",
+                                "MACHINE",
+                                "CABLE",
+                                "RESISTANCE_BAND",
+                                "PULL_UP_BAR",
+                                "PARALLEL_BARS",
+                                "BOX",
+                                "MEDICINE_BALL",
+                                "JUMP_ROPE",
+                                "BATTLE_ROPE",
+                                "CLIMBING_ROPE",
+                                "TREADMILL",
+                                "STATIONARY_BIKE",
+                                "BICYCLE",
+                                "ROWING_MACHINE",
+                                "OTHER"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "source",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "CATALOG",
+                                "CUSTOM"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "includeArchived",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseExerciseView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "exercise-controller"
+                ],
+                "operationId": "create_2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExerciseController.CustomExerciseRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExerciseView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/exercises/{id}/unarchive": {
+            "post": {
+                "tags": [
+                    "exercise-controller"
+                ],
+                "operationId": "unarchive_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExerciseView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/exercises/{id}/archive": {
+            "post": {
+                "tags": [
+                    "exercise-controller"
+                ],
+                "operationId": "archive_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExerciseView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/register": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "register",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AuthDtos.RegisterRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthDtos.TokenResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/password-reset": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "resetPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AuthDtos.PasswordResetRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/password-recovery": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "requestPasswordRecovery",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AuthDtos.PasswordRecoveryRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "logout",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AuthDtos.LoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthDtos.TokenResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/account/deletion": {
+            "post": {
+                "tags": [
+                    "account-controller"
+                ],
+                "operationId": "delete_5",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AccountController.DeleteAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/account": {
+            "get": {
+                "tags": [
+                    "account-controller"
+                ],
+                "operationId": "get_7",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountController.AccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "account-controller"
+                ],
+                "operationId": "update_3",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AccountController.UpdateAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountController.AccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/sessions/{id}": {
+            "get": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "get_8",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "delete_6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/sessions/current": {
+            "get": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "current",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/metrics": {
+            "get": {
+                "tags": [
+                    "metric-controller"
+                ],
+                "operationId": "list_2",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MetricDefinition"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/measurements/evolution": {
+            "get": {
+                "tags": [
+                    "measurement-controller"
+                ],
+                "operationId": "evolution",
+                "parameters": [
+                    {
+                        "name": "metricCode",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EvolutionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/meals/daily": {
+            "get": {
+                "tags": [
+                    "meal-controller"
+                ],
+                "operationId": "daily",
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "zone",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailySummaryView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/goals/{id}/progress": {
+            "get": {
+                "tags": [
+                    "goal-controller"
+                ],
+                "operationId": "progress",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GoalProgressView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "SessionController.TimingRequest": {
+                "properties": {
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "PlannedParameters": {
+                "properties": {
+                    "sets": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "reps": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "loadKg": {
+                        "type": "number"
+                    },
+                    "restSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "distanceKm": {
+                        "type": "number"
+                    }
+                }
+            },
+            "SessionView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "IN_PROGRESS",
+                            "COMPLETED"
+                        ]
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "finishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "planId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "workoutId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "planName": {
+                        "type": "string"
+                    },
+                    "workoutName": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "correctedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "exercises": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SessionView.ExerciseView"
+                        }
+                    }
+                }
+            },
+            "SessionView.ExerciseView": {
+                "properties": {
+                    "exerciseId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "exerciseName": {
+                        "type": "string"
+                    },
+                    "recordingType": {
+                        "type": "string",
+                        "enum": [
+                            "STRENGTH",
+                            "REPETITIONS",
+                            "DURATION",
+                            "DISTANCE_DURATION"
+                        ]
+                    },
+                    "planned": {
+                        "$ref": "#/components/schemas/PlannedParameters"
+                    },
+                    "sets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SessionView.SetView"
+                        }
+                    }
+                }
+            },
+            "SessionView.SetView": {
+                "properties": {
+                    "reps": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "loadKg": {
+                        "type": "number"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "distanceKm": {
+                        "type": "number"
+                    },
+                    "paceSecondsPerKm": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "SessionController.ExerciseRequest": {
+                "properties": {
+                    "exerciseId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SessionController.SetRequest"
+                        }
+                    }
+                }
+            },
+            "SessionController.ExercisesRequest": {
+                "properties": {
+                    "notes": {
+                        "type": "string"
+                    },
+                    "exercises": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SessionController.ExerciseRequest"
+                        }
+                    }
+                }
+            },
+            "SessionController.SetRequest": {
+                "properties": {
+                    "reps": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "loadKg": {
+                        "type": "number"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "distanceKm": {
+                        "type": "number"
+                    }
+                }
+            },
+            "RecoveryRecordController.RecoveryRequest": {
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sleepHours": {
+                        "type": "number"
+                    },
+                    "sleepQuality": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "recoveryPerception": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "restDay": {
+                        "type": "boolean"
+                    },
+                    "notes": {
+                        "type": "string"
+                    }
+                }
+            },
+            "RecoveryRecordView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sleepHours": {
+                        "type": "number"
+                    },
+                    "sleepQuality": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "recoveryPerception": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "restDay": {
+                        "type": "boolean"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "ProfileController.SaveProfileRequest": {
+                "properties": {
+                    "birthDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "heightCm": {
+                        "type": "number"
+                    },
+                    "sex": {
+                        "type": "string",
+                        "enum": [
+                            "FEMALE",
+                            "MALE"
+                        ]
+                    },
+                    "modalities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "STRENGTH_TRAINING",
+                                "FUNCTIONAL_TRAINING",
+                                "RUNNING",
+                                "CYCLING",
+                                "CROSS_TRAINING"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "experienceLevel": {
+                        "type": "string",
+                        "enum": [
+                            "BEGINNER",
+                            "INTERMEDIATE",
+                            "ADVANCED"
+                        ]
+                    }
+                }
+            },
+            "ProfileController.ProfileResponse": {
+                "properties": {
+                    "configured": {
+                        "type": "boolean"
+                    },
+                    "birthDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "heightCm": {
+                        "type": "number"
+                    },
+                    "sex": {
+                        "type": "string",
+                        "enum": [
+                            "FEMALE",
+                            "MALE"
+                        ]
+                    },
+                    "modalities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "STRENGTH_TRAINING",
+                                "FUNCTIONAL_TRAINING",
+                                "RUNNING",
+                                "CYCLING",
+                                "CROSS_TRAINING"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "experienceLevel": {
+                        "type": "string",
+                        "enum": [
+                            "BEGINNER",
+                            "INTERMEDIATE",
+                            "ADVANCED"
+                        ]
+                    }
+                }
+            },
+            "PlanController.ItemRequest": {
+                "properties": {
+                    "exerciseId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sets": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "reps": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "loadKg": {
+                        "type": "number"
+                    },
+                    "restSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "distanceKm": {
+                        "type": "number"
+                    },
+                    "notes": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PlanController.PlanRequest": {
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "goalId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "workouts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanController.WorkoutRequest"
+                        }
+                    }
+                }
+            },
+            "PlanController.WorkoutRequest": {
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "exercises": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanController.ItemRequest"
+                        }
+                    }
+                }
+            },
+            "PlanView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "goalId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "ARCHIVED"
+                        ]
+                    },
+                    "usedInSession": {
+                        "type": "boolean"
+                    },
+                    "workouts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanView.WorkoutView"
+                        }
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PlanView.ItemView": {
+                "properties": {
+                    "exerciseId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "exerciseName": {
+                        "type": "string"
+                    },
+                    "recordingType": {
+                        "type": "string",
+                        "enum": [
+                            "STRENGTH",
+                            "REPETITIONS",
+                            "DURATION",
+                            "DISTANCE_DURATION"
+                        ]
+                    },
+                    "planned": {
+                        "$ref": "#/components/schemas/PlannedParameters"
+                    },
+                    "notes": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PlanView.WorkoutView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "exercises": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanView.ItemView"
+                        }
+                    }
+                }
+            },
+            "MeasurementController.MeasurementRequest": {
+                "properties": {
+                    "metricCode": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    },
+                    "measuredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "MeasurementView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "metricCode": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "measuredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "MealController.MealRequest": {
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "BREAKFAST",
+                            "MORNING_SNACK",
+                            "LUNCH",
+                            "AFTERNOON_SNACK",
+                            "DINNER",
+                            "SUPPER",
+                            "OTHER"
+                        ]
+                    },
+                    "eatenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "energyKcal": {
+                        "type": "number"
+                    },
+                    "proteinGrams": {
+                        "type": "number"
+                    },
+                    "carbohydrateGrams": {
+                        "type": "number"
+                    },
+                    "fatGrams": {
+                        "type": "number"
+                    }
+                }
+            },
+            "MealView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "BREAKFAST",
+                            "MORNING_SNACK",
+                            "LUNCH",
+                            "AFTERNOON_SNACK",
+                            "DINNER",
+                            "SUPPER",
+                            "OTHER"
+                        ]
+                    },
+                    "eatenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "energyKcal": {
+                        "type": "number"
+                    },
+                    "proteinGrams": {
+                        "type": "number"
+                    },
+                    "carbohydrateGrams": {
+                        "type": "number"
+                    },
+                    "fatGrams": {
+                        "type": "number"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "GoalController.GoalRequest": {
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "HYPERTROPHY",
+                            "WEIGHT_LOSS",
+                            "CONDITIONING",
+                            "PERFORMANCE",
+                            "HEALTH_AND_WELLBEING"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "deadline": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/GoalController.TargetRequest"
+                    }
+                }
+            },
+            "GoalController.TargetRequest": {
+                "properties": {
+                    "metricCode": {
+                        "type": "string"
+                    },
+                    "targetValue": {
+                        "type": "number"
+                    }
+                }
+            },
+            "GoalView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "HYPERTROPHY",
+                            "WEIGHT_LOSS",
+                            "CONDITIONING",
+                            "PERFORMANCE",
+                            "HEALTH_AND_WELLBEING"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "deadline": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/GoalView.TargetView"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "COMPLETED",
+                            "ABANDONED"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "closedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "GoalView.TargetView": {
+                "properties": {
+                    "metricCode": {
+                        "type": "string"
+                    },
+                    "targetValue": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ExerciseController.CustomExerciseRequest": {
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "recordingType": {
+                        "type": "string",
+                        "enum": [
+                            "STRENGTH",
+                            "REPETITIONS",
+                            "DURATION",
+                            "DISTANCE_DURATION"
+                        ]
+                    },
+                    "modality": {
+                        "type": "string",
+                        "enum": [
+                            "STRENGTH_TRAINING",
+                            "FUNCTIONAL_TRAINING",
+                            "RUNNING",
+                            "CYCLING",
+                            "CROSS_TRAINING"
+                        ]
+                    },
+                    "muscleGroup": {
+                        "type": "string",
+                        "enum": [
+                            "CHEST",
+                            "BACK",
+                            "LOWER_BACK",
+                            "SHOULDERS",
+                            "BICEPS",
+                            "TRICEPS",
+                            "FOREARMS",
+                            "ABDOMINALS",
+                            "QUADRICEPS",
+                            "HAMSTRINGS",
+                            "GLUTES",
+                            "CALVES",
+                            "FULL_BODY"
+                        ]
+                    },
+                    "equipment": {
+                        "type": "string",
+                        "enum": [
+                            "NONE",
+                            "BODYWEIGHT",
+                            "BARBELL",
+                            "DUMBBELL",
+                            "KETTLEBELL",
+                            "MACHINE",
+                            "CABLE",
+                            "RESISTANCE_BAND",
+                            "PULL_UP_BAR",
+                            "PARALLEL_BARS",
+                            "BOX",
+                            "MEDICINE_BALL",
+                            "JUMP_ROPE",
+                            "BATTLE_ROPE",
+                            "CLIMBING_ROPE",
+                            "TREADMILL",
+                            "STATIONARY_BIKE",
+                            "BICYCLE",
+                            "ROWING_MACHINE",
+                            "OTHER"
+                        ]
+                    }
+                }
+            },
+            "ExerciseView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "referenceSource": {
+                        "type": "string"
+                    },
+                    "recordingType": {
+                        "type": "string",
+                        "enum": [
+                            "STRENGTH",
+                            "REPETITIONS",
+                            "DURATION",
+                            "DISTANCE_DURATION"
+                        ]
+                    },
+                    "modality": {
+                        "type": "string",
+                        "enum": [
+                            "STRENGTH_TRAINING",
+                            "FUNCTIONAL_TRAINING",
+                            "RUNNING",
+                            "CYCLING",
+                            "CROSS_TRAINING"
+                        ]
+                    },
+                    "muscleGroup": {
+                        "type": "string",
+                        "enum": [
+                            "CHEST",
+                            "BACK",
+                            "LOWER_BACK",
+                            "SHOULDERS",
+                            "BICEPS",
+                            "TRICEPS",
+                            "FOREARMS",
+                            "ABDOMINALS",
+                            "QUADRICEPS",
+                            "HAMSTRINGS",
+                            "GLUTES",
+                            "CALVES",
+                            "FULL_BODY"
+                        ]
+                    },
+                    "equipment": {
+                        "type": "string",
+                        "enum": [
+                            "NONE",
+                            "BODYWEIGHT",
+                            "BARBELL",
+                            "DUMBBELL",
+                            "KETTLEBELL",
+                            "MACHINE",
+                            "CABLE",
+                            "RESISTANCE_BAND",
+                            "PULL_UP_BAR",
+                            "PARALLEL_BARS",
+                            "BOX",
+                            "MEDICINE_BALL",
+                            "JUMP_ROPE",
+                            "BATTLE_ROPE",
+                            "CLIMBING_ROPE",
+                            "TREADMILL",
+                            "STATIONARY_BIKE",
+                            "BICYCLE",
+                            "ROWING_MACHINE",
+                            "OTHER"
+                        ]
+                    },
+                    "custom": {
+                        "type": "boolean"
+                    },
+                    "archived": {
+                        "type": "boolean"
+                    },
+                    "plannedParameters": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "recordedValues": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "AccountController.ChangePasswordRequest": {
+                "properties": {
+                    "currentPassword": {
+                        "type": "string"
+                    },
+                    "newPassword": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "currentPassword",
+                    "newPassword"
+                ]
+            },
+            "SessionController.StartRequest": {
+                "properties": {
+                    "planId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "workoutId": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                }
+            },
+            "SessionController.RetroactiveRequest": {
+                "properties": {
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "planId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "workoutId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "exercises": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SessionController.ExerciseRequest"
+                        }
+                    }
+                }
+            },
+            "AuthDtos.RegisterRequest": {
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "password": {
+                        "type": "string"
+                    },
+                    "acceptTerms": {
+                        "type": "boolean"
+                    },
+                    "acceptHealthDataConsent": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "displayName",
+                    "email",
+                    "password"
+                ]
+            },
+            "AuthDtos.TokenResponse": {
+                "properties": {
+                    "accessToken": {
+                        "type": "string"
+                    },
+                    "tokenType": {
+                        "type": "string"
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "AuthDtos.PasswordResetRequest": {
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "newPassword": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "newPassword",
+                    "token"
+                ]
+            },
+            "AuthDtos.PasswordRecoveryRequest": {
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "AuthDtos.LoginRequest": {
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "AccountController.DeleteAccountRequest": {
+                "properties": {
+                    "password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "password"
+                ]
+            },
+            "AccountController.UpdateAccountRequest": {
+                "properties": {
+                    "displayName": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "displayName"
+                ]
+            },
+            "AccountController.AccountResponse": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PageResponseSessionView.Summary": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SessionView.Summary"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "SessionView.Summary": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "planName": {
+                        "type": "string"
+                    },
+                    "workoutName": {
+                        "type": "string"
+                    },
+                    "exerciseCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "correctedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PageResponseRecoveryRecordView": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecoveryRecordView"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "PageResponsePlanView.Summary": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlanView.Summary"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "PlanView.Summary": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "goalId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "ARCHIVED"
+                        ]
+                    },
+                    "workoutCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "MetricDefinition": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "minValue": {
+                        "type": "number"
+                    },
+                    "maxValue": {
+                        "type": "number"
+                    }
+                }
+            },
+            "PageResponseMeasurementView": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MeasurementView"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "EvolutionView": {
+                "properties": {
+                    "metricCode": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "points": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EvolutionView.Point"
+                        }
+                    },
+                    "first": {
+                        "$ref": "#/components/schemas/EvolutionView.Point"
+                    },
+                    "last": {
+                        "$ref": "#/components/schemas/EvolutionView.Point"
+                    },
+                    "absoluteChange": {
+                        "type": "number"
+                    }
+                }
+            },
+            "EvolutionView.Point": {
+                "properties": {
+                    "measuredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "value": {
+                        "type": "number"
+                    }
+                }
+            },
+            "PageResponseMealView": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MealView"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "DailySummaryView": {
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "zone": {
+                        "type": "string"
+                    },
+                    "meals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MealView"
+                        }
+                    },
+                    "energyKcal": {
+                        "$ref": "#/components/schemas/DailySummaryView.Total"
+                    },
+                    "proteinGrams": {
+                        "$ref": "#/components/schemas/DailySummaryView.Total"
+                    },
+                    "carbohydrateGrams": {
+                        "$ref": "#/components/schemas/DailySummaryView.Total"
+                    },
+                    "fatGrams": {
+                        "$ref": "#/components/schemas/DailySummaryView.Total"
+                    }
+                }
+            },
+            "DailySummaryView.Total": {
+                "properties": {
+                    "total": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "mealsWithoutValue": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "PageResponseGoalView": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GoalView"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "GoalProgressView": {
+                "properties": {
+                    "goalId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "COMPLETED",
+                            "ABANDONED"
+                        ]
+                    },
+                    "measurable": {
+                        "type": "boolean"
+                    },
+                    "metricCode": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "targetValue": {
+                        "type": "number"
+                    },
+                    "hasData": {
+                        "type": "boolean"
+                    },
+                    "initial": {
+                        "$ref": "#/components/schemas/GoalProgressView.Point"
+                    },
+                    "current": {
+                        "$ref": "#/components/schemas/GoalProgressView.Point"
+                    }
+                }
+            },
+            "GoalProgressView.Point": {
+                "properties": {
+                    "value": {
+                        "type": "number"
+                    },
+                    "measuredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "PageResponseExerciseView": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExerciseView"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalItems": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearerToken": {
+                "type": "http",
+                "description": "Token de acesso opaco obtido em /api/v1/auth/login ou /register.",
+                "scheme": "bearer"
+            }
+        }
+    }
+}

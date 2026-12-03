@@ -1,0 +1,136 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { api } from '@/api/client';
+import { unwrap } from '@/api/errors';
+import type { PlanInput, RecordingType, SetInput } from '@/api/types';
+
+// ---------- Exercícios
+
+export function useExerciseSearch(q: string) {
+  return useQuery({
+    queryKey: ['exercises', q],
+    queryFn: () => unwrap(api.GET('/api/v1/exercises', { params: { query: { q: q || undefined, size: 50 } } })),
+  });
+}
+
+export function useCreateCustomExercise() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name: string; recordingType: RecordingType }) =>
+      unwrap(api.POST('/api/v1/exercises', { body })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['exercises'] }),
+  });
+}
+
+// ---------- Planos
+
+export function usePlans() {
+  return useQuery({
+    queryKey: ['plans'],
+    queryFn: () => unwrap(api.GET('/api/v1/plans', { params: { query: { status: ['ACTIVE'], size: 100 } } })),
+  });
+}
+
+export function usePlan(id: string | undefined) {
+  return useQuery({
+    queryKey: ['plan', id],
+    enabled: !!id,
+    queryFn: () => unwrap(api.GET('/api/v1/plans/{id}', { params: { path: { id: id! } } })),
+  });
+}
+
+function useInvalidatePlans() {
+  const client = useQueryClient();
+  return () =>
+    Promise.all([client.invalidateQueries({ queryKey: ['plans'] }), client.invalidateQueries({ queryKey: ['plan'] })]);
+}
+
+export function useSavePlan(id: string | undefined) {
+  const invalidate = useInvalidatePlans();
+  return useMutation({
+    mutationFn: (body: PlanInput) =>
+      id
+        ? unwrap(api.PUT('/api/v1/plans/{id}', { params: { path: { id } }, body }))
+        : unwrap(api.POST('/api/v1/plans', { body })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useArchivePlan() {
+  const invalidate = useInvalidatePlans();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.POST('/api/v1/plans/{id}/archive', { params: { path: { id } } })),
+    onSuccess: invalidate,
+  });
+}
+
+// ---------- Sessões
+
+export function useCurrentSession() {
+  return useQuery({
+    queryKey: ['session', 'current'],
+    // 204 = nenhuma sessão em andamento
+    queryFn: async () => (await unwrap(api.GET('/api/v1/sessions/current'))) ?? null,
+  });
+}
+
+export function useSession(id: string) {
+  return useQuery({
+    queryKey: ['session', id],
+    queryFn: () => unwrap(api.GET('/api/v1/sessions/{id}', { params: { path: { id } } })),
+  });
+}
+
+export function useSessionHistory() {
+  return useQuery({
+    queryKey: ['sessions'],
+    queryFn: () => unwrap(api.GET('/api/v1/sessions', { params: { query: { size: 20 } } })),
+  });
+}
+
+function useInvalidateSessions() {
+  const client = useQueryClient();
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: ['session'] }),
+      client.invalidateQueries({ queryKey: ['sessions'] }),
+      client.invalidateQueries({ queryKey: ['plans'] }),
+    ]);
+}
+
+export function useStartSession() {
+  const invalidate = useInvalidateSessions();
+  return useMutation({
+    mutationFn: (origin: { planId?: string; workoutId?: string }) =>
+      unwrap(api.POST('/api/v1/sessions', { body: origin })),
+    onSuccess: invalidate,
+  });
+}
+
+export type ExerciseEntry = { exerciseId: string; sets: SetInput[] };
+
+export function useSaveSessionExercises(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { notes?: string; exercises: ExerciseEntry[] }) =>
+      unwrap(api.PUT('/api/v1/sessions/{id}/exercises', { params: { path: { id } }, body })),
+    onSuccess: (session) => client.setQueryData(['session', id], session),
+  });
+}
+
+export function useFinishSession(id: string) {
+  const invalidate = useInvalidateSessions();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/sessions/{id}/finish', { params: { path: { id } } })),
+    onSuccess: invalidate,
+  });
+}
+
+/** Cancela a sessão em andamento ou exclui a concluída. */
+export function useDeleteSession() {
+  const invalidate = useInvalidateSessions();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/sessions/{id}', { params: { path: { id } } })),
+    onSuccess: invalidate,
+  });
+}
