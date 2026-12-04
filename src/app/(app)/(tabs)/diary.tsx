@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { bannerMessage, fieldError } from '@/api/errors';
 import { useDailyMeals, useDeleteRecovery, useRecoveryOf, useSaveRecovery } from '@/features/diary/api';
@@ -84,14 +84,17 @@ function Recovery({ date }: { date: string }) {
   const [notes, setNotes] = useState('');
   const [localError, setLocalError] = useState<string>();
 
-  useEffect(() => {
+  // Preenche o formulário com o registro do dia sempre que ele muda no servidor (sem effect).
+  const [synced, setSynced] = useState<typeof record.data>();
+  if (record.data !== synced) {
     const r = record.data;
+    setSynced(r);
     setSleepHours(toInput(r?.sleepHours));
     setSleepQuality(r?.sleepQuality);
     setPerception(r?.recoveryPerception);
     setRestDay(r?.restDay === undefined ? '' : r.restDay ? 'yes' : 'no');
     setNotes(r?.notes ?? '');
-  }, [record.data]);
+  }
 
   const submit = () => {
     const hours = parseDecimal(sleepHours);

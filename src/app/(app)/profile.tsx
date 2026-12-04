@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { bannerMessage, fieldError } from '@/api/errors';
 import type { Modality, ProfileInput } from '@/api/types';
@@ -24,15 +24,19 @@ export default function ProfileScreen() {
   const [level, setLevel] = useState<Level | undefined>();
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    const p = profile.data;
-    if (!p?.configured) return;
-    setBirthDate(toBrDate(p.birthDate));
-    setHeight(toInput(p.heightCm));
-    setSex(p.sex ?? 'NONE');
-    setModalities(p.modalities ?? []);
-    setLevel(p.experienceLevel);
-  }, [profile.data]);
+  // Preenche o formulário quando o perfil chega (ajuste de estado na renderização, sem effect).
+  const [synced, setSynced] = useState(profile.data);
+  const p = profile.data;
+  if (p && p !== synced) {
+    setSynced(p);
+    if (p.configured) {
+      setBirthDate(toBrDate(p.birthDate));
+      setHeight(toInput(p.heightCm));
+      setSex(p.sex ?? 'NONE');
+      setModalities(p.modalities ?? []);
+      setLevel(p.experienceLevel);
+    }
+  }
 
   if (profile.isPending) return <Loading />;
 

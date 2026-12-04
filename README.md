@@ -13,14 +13,14 @@ npm install
 cp .env.example .env      # ajuste EXPO_PUBLIC_API_URL (Android emulador: http://10.0.2.2:8080)
 npx expo start            # w = web, a = Android, i = iOS, ou Expo Go pelo QR code
 ```
-No celular físico, use o IP da máquina na rede local em `EXPO_PUBLIC_API_URL`. Na web, a origem do Expo
-(`http://localhost:8081`) precisa estar em `app.cors.allowed-origins` do backend.
+No celular físico, use o IP da máquina na rede local em `EXPO_PUBLIC_API_URL`. Na web, o backend em dev já
+aceita a origem do Expo (`http://localhost:8081`) e o e-mail de recuperação de senha abre a tela do app.
 
 ## Verificar
 ```bash
 npm run typecheck   # tsc --noEmit
 npm test            # jest (jest-expo + Testing Library)
-npx expo lint
+npm run lint        # expo lint
 ```
 
 ## Contrato da API

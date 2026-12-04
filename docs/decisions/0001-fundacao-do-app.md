@@ -1,8 +1,7 @@
 # ADR 0001 — Fundação do app (B-32)
 
-**Status:** Proposto · **Data:** 2026-12-03 · Implementa PD-56 do backend (ADR 0017 de `fitness-platform`):
-cliente React Native + Expo + TypeScript em repositório próprio. As dependências abaixo aguardam aprovação do
-responsável (regra "dependência nova: proposta + aprovação + ADR").
+**Status:** Aceito · **Data:** 2026-12-03 · Implementa PD-56 do backend (ADR 0017 de `fitness-platform`):
+cliente React Native + Expo + TypeScript em repositório próprio. Dependências aprovadas pelo responsável em 2026-12-03.
 
 ## Contexto
 O MVP precisa de um cliente para a validação com usuários reais. O backend expõe o contrato OpenAPI (PD-58),
@@ -17,11 +16,12 @@ erros em Problem Details e autenticação por token opaco (D-01).
 | APP-04 | **Token** em `expo-secure-store` (Keychain/Keystore); na web, `localStorage` (aceitável enquanto a web for só para testes internos). Resposta 401 encerra a sessão local. Logout revoga o token no servidor. |
 | APP-05 | **Sem biblioteca de UI nem de gráficos**: componentes próprios simples (`src/ui`), tema claro/escuro, rótulos de acessibilidade; gráfico de evolução em barras com `View`. `@expo/vector-icons` para os ícones das abas. |
 | APP-06 | **Validação**: o servidor é a fonte das regras; o app só verifica formato (número, data DD/MM/AAAA, horário) e mostra os erros por campo do Problem Details. Durações digitadas em minutos e enviadas em segundos. |
+| APP-08 | **Lint**: `eslint` 9 + `eslint-config-expo` (configuração padrão do Expo, `eslint.config.js`), aprovados pelo responsável em 2026-12-03; `npm run lint`. Tema da navegação (`ThemeProvider` do `expo-router`) com as cores do app. |
 | APP-07 | **Testes**: Jest com `jest-expo` e `@testing-library/react-native` 14 — lógica (erros, formatação, rascunho de sessão) e componentes. |
 
 ## Consequências
 - Mudanças na API exigem `npm run api:sync`; o `tsc` aponta o que quebrou.
-- **PENDENTE:** Node ≥ 22.13 na máquina de desenvolvimento para o Expo CLI (`expo start`, `expo lint`).
+- Node ≥ 22.13 para o Expo CLI (em dev: 22.23 do nvm). Atenção: há um npm 2.x antigo em `~/node_modules`, que o `expo install` acaba usando; instale com o `npm` do Node do nvm.
 - **PENDENTE:** licença do repositório — o `LICENSE` atual é o MIT do template da Expo.
-- **PENDENTE:** CORS do backend para a origem web do Expo, se a versão web for usada.
-- Telas ainda não verificadas em aparelho/emulador (depende do Node atualizado).
+- Jornada validada pelo responsável na versão web (2026-12-03). **PENDENTE:** teste em celular (Expo Go).
+- O link de recuperação de senha abre `/reset-password?token=…` do app (configurado no backend).

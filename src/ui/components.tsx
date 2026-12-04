@@ -34,6 +34,7 @@ export function Screen({
   );
 }
 
+/** Cartão; com `onPress` vira um botão inteiro — nesse caso não coloque `Button` dentro (botão dentro de botão é inválido na web). */
 export function Card({ children, onPress, label }: PropsWithChildren<{ onPress?: () => void; label?: string }>) {
   const c = useColors();
   const style = [styles.card, { backgroundColor: c.card, borderColor: c.border }];

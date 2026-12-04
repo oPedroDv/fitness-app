@@ -6,6 +6,7 @@ import { GoalCard } from '@/features/goals/goal-card';
 import { useGoals } from '@/features/goals/api';
 import { useCurrentSession, useStartSession } from '@/features/training/api';
 import { formatDuration, formatNumber, localDate } from '@/lib/format';
+import { useNow } from '@/lib/use-now';
 import { Body, Button, Card, Empty, ErrorBanner, Muted, Row, Screen, Section, Title } from '@/ui/components';
 
 export default function Home() {
@@ -14,6 +15,7 @@ export default function Home() {
   const goals = useGoals(['ACTIVE']);
   const today = useDailyMeals(localDate());
   const start = useStartSession();
+  const now = useNow();
 
   const refreshing = account.isRefetching || current.isRefetching || goals.isRefetching || today.isRefetching;
   const refresh = () => Promise.all([account.refetch(), current.refetch(), goals.refetch(), today.refetch()]);
@@ -27,11 +29,11 @@ export default function Home() {
       <Title>Olá{account.data?.displayName ? `, ${account.data.displayName}` : ''}</Title>
 
       {session ? (
-        <Card onPress={() => router.push(`/session/${session.id}`)} label="Continuar sessão em andamento">
+        <Card>
           <Body style={{ fontWeight: '600' }}>Sessão em andamento</Body>
           <Muted>
             {session.workoutName ?? 'Treino livre'} · desde{' '}
-            {formatDuration(Math.max(0, (Date.now() - new Date(session.startedAt!).getTime()) / 1000))}
+            {formatDuration(Math.max(0, (now - new Date(session.startedAt!).getTime()) / 1000))}
           </Muted>
           <Button title="Continuar" onPress={() => router.push(`/session/${session.id}`)} />
         </Card>

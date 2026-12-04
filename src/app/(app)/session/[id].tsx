@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
@@ -28,11 +28,13 @@ export default function SessionScreen() {
   const [dirty, setDirty] = useState(false);
 
   const data = session.data;
-  useEffect(() => {
-    if (!data || dirty) return;
+  // Recarrega o rascunho com o que está no servidor, salvo se houver alterações não enviadas.
+  const [synced, setSynced] = useState<typeof data>();
+  if (data && data !== synced && !dirty) {
+    setSynced(data);
     setDraft(draftFrom(data));
     setNotes(data.notes ?? '');
-  }, [data, dirty]);
+  }
 
   if (session.isPending) return <Loading />;
   if (session.isError || !data) return <Screen><ErrorBanner message={session.error?.message} /></Screen>;
