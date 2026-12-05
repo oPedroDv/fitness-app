@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Barlow:wght@400;500;600;700&amp;family=Figtree:wght@400;500;600;700;800&amp;family=Geist:wght@400;500;600;700&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}input,textarea,button{font:inherit}input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}.fa-scroll::-webkit-scrollbar{display:none}a{color:inherit}a:hover{opacity:.8}</style>
+</helmet>
+<div style="{{ rootStyle }}">
+<div style="width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--fb);font-variant-numeric:tabular-nums;box-shadow:0 0 0 9px #0a0a0a,0 0 0 10px rgba(127,127,127,.35),0 30px 70px rgba(0,0,0,.25)">
+  <div style="height:50px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 6px;font-size:15px;font-weight:600">
+    <span>9:41</span>
+    <span style="display:flex;align-items:center;gap:6px"><span style="font-size:13px">5G</span><span style="width:24px;height:12px;border:1.5px solid currentColor;border-radius:3px;padding:1px;box-sizing:border-box;display:flex"><span style="width:70%;background:currentColor;border-radius:1px"></span></span></span>
+  </div>
+  <div class="fa-scroll" ref="{{ scrollRef }}" style="flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none">
+
+    <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:24px 24px 28px;display:flex;flex-direction:column;gap:18px;min-height:100%;box-sizing:border-box">
+        <div style="display:flex;flex-direction:column;gap:12px;margin:40px 0 16px">
+          <div style="width:48px;height:48px;border-radius:var(--rb);background:var(--acc)" aria-hidden="true"></div>
+          <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">SaaS Fitness</span>
+          <h1 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(34px * var(--hs));line-height:1.02">Entrar</h1>
+          <p style="margin:0;color:var(--muted);font-size:16px;line-height:1.45;text-wrap:pretty">Treino, alimentação, recuperação e evolução num só lugar.</p>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">E-mail
+          <input type="email" autocomplete="email" value="{{ login.email }}" onChange="{{ onLoginEmail }}" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Senha
+          <div style="position:relative">
+            <input type="{{ passType }}" autocomplete="current-password" value="{{ login.pass }}" onChange="{{ onLoginPass }}" placeholder="Sua senha" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 84px 0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+            <button type="button" onClick="{{ togglePass }}" style="position:absolute;right:4px;top:3px;height:44px;padding:0 12px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:14px;cursor:pointer">{{ passToggleLabel }}</button>
+          </div>
+        </label>
+        <sc-if value="{{ hasLoginErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;color:var(--danger);font-size:14px;font-weight:600">{{ login.err }}</p></sc-if>
+        <button onClick="{{ doLogin }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Entrar</button>
+        <button onClick="{{ goRecover }}" style="align-self:center;min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer">Esqueci minha senha</button>
+        <div style="margin-top:auto;display:flex;justify-content:center;align-items:center;gap:4px;color:var(--muted);font-size:15px">Não tem conta?<button onClick="{{ goSignup }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:700;font-size:15px;cursor:pointer">Criar conta</button></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCadastro }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:4px 24px 28px;display:flex;flex-direction:column;gap:16px">
+        <button onClick="{{ goLogin }}" style="align-self:flex-start;min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0">‹ Voltar</button>
+        <h1 style="margin:0 0 4px;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(30px * var(--hs));line-height:1.05">Criar conta</h1>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Nome
+          <input autocomplete="name" value="{{ signup.name }}" onChange="{{ onSuName }}" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">E-mail
+          <input type="email" autocomplete="email" value="{{ signup.email }}" onChange="{{ onSuEmail }}" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Senha
+          <input type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" value="{{ signup.pass }}" onChange="{{ onSuPass }}" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+        </label>
+        <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">
+          <button role="checkbox" aria-checked="{{ signup.terms }}" onClick="{{ toggleTerms }}" style="display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:none;color:var(--text);padding:10px 0;cursor:pointer;font-size:15px;line-height:1.4">
+            <span style="flex:none;width:24px;height:24px;border-radius:calc(var(--rb) / 2);border:2px solid {{ termsBd }};background:{{ termsBg }};color:var(--onAcc);display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><polyline points="4,10.5 8.5,15 16,6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline></svg></span>
+            <span>Li e aceito os <a href="#" style="color:var(--accInk);font-weight:600">Termos de uso</a> e a <a href="#" style="color:var(--accInk);font-weight:600">Política de privacidade</a>.</span>
+          </button>
+          <button role="checkbox" aria-checked="{{ signup.health }}" onClick="{{ toggleHealth }}" style="display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:none;color:var(--text);padding:10px 0;cursor:pointer;font-size:15px;line-height:1.4">
+            <span style="flex:none;width:24px;height:24px;border-radius:calc(var(--rb) / 2);border:2px solid {{ healthBd }};background:{{ healthBg }};color:var(--onAcc);display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><polyline points="4,10.5 8.5,15 16,6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline></svg></span>
+            <span>Autorizo o tratamento dos meus dados de saúde (treinos, medidas, alimentação e sono) para o funcionamento do app. Esses dados são privados.</span>
+          </button>
+        </div>
+        <sc-if value="{{ hasSignupErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;color:var(--danger);font-size:14px;font-weight:600;line-height:1.4">{{ signupErr }}</p></sc-if>
+        <button onClick="{{ doSignup }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer;opacity:{{ signupOpacity }}">Criar conta</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRecuperar }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:4px 24px 28px;display:flex;flex-direction:column;gap:16px">
+        <button onClick="{{ goLogin }}" style="align-self:flex-start;min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0">‹ Voltar</button>
+        <h1 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(30px * var(--hs));line-height:1.05">Recuperar senha</h1>
+        <sc-if value="{{ recoverNotSent }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <p style="margin:0;color:var(--muted);font-size:16px;line-height:1.45">Informe o e-mail da conta. Enviaremos um link para criar uma nova senha.</p>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">E-mail
+              <input type="email" value="{{ recover.email }}" onChange="{{ onRecEmail }}" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+            </label>
+            <sc-if value="{{ hasRecErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;color:var(--danger);font-size:14px;font-weight:600">Informe um e-mail válido.</p></sc-if>
+            <button onClick="{{ doRecover }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Enviar link</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ recover.sent }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px">
+            <p style="margin:0;font-size:16px;line-height:1.45">Se houver uma conta com <strong>{{ recover.email }}</strong>, você receberá um link para criar uma nova senha.</p>
+            <button onClick="{{ goLogin }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--surface2);color:var(--text);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Voltar para entrar</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isInicio }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:8px 20px 28px;display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px">
+          <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">{{ todayLabel }}</span>
+          <h1 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(30px * var(--hs));line-height:1.05">Boa tarde, {{ firstName }}</h1>
+        </div>
+        <sc-if value="{{ hasSession }}" hint-placeholder-val="{{ true }}">
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--acc2)" aria-hidden="true"></span><span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Sessão em andamento · {{ sess.elapsed }}</span></div>
+            <div style="font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(21px * var(--hs));line-height:1.15">{{ sess.name }}</div>
+            <div style="color:var(--muted);font-size:15px">{{ sess.progress }}</div>
+            <div style="height:6px;border-radius:3px;background:var(--track);margin:8px 0 6px;overflow:hidden"><div style="height:100%;width:{{ sess.pctW }};background:var(--acc);border-radius:3px"></div></div>
+            <button onClick="{{ goSession }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer;margin-top:4px">Continuar</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ noSession }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:15px;color:var(--muted)">Nenhuma sessão em andamento.</span>
+            <div style="display:flex;gap:10px">
+              <button onClick="{{ startFree }}" style="flex:1;height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:15px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Treino livre</button>
+              <button onClick="{{ goTreino }}" style="flex:1;height:52px;border:0;border-radius:var(--rb);background:var(--surface2);color:var(--text);font-weight:700;font-size:15px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Ver planos</button>
+            </div>
+          </div>
+        </sc-if>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Resumo do dia</h2>
+            <button onClick="{{ goDiario }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0">Abrir diário</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+            <button onClick="{{ goDiario }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:112px">
+              <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Alimentação</span>
+              <span style="font-family:var(--fh);font-weight:var(--hw);font-size:calc(26px * var(--hs));line-height:1.1;margin-top:auto">{{ day0.kcal }}</span>
+              <span style="font-size:13px;color:var(--muted)">kcal · {{ day0.count }}</span>
+            </button>
+            <button onClick="{{ goDiario }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:112px">
+              <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Sono</span>
+              <span style="font-family:var(--fh);font-weight:var(--hw);font-size:calc(26px * var(--hs));line-height:1.1;margin-top:auto">{{ day0.sleep }}</span>
+              <span style="font-size:13px;color:var(--muted)">{{ day0.sleepSub }}</span>
+            </button>
+            <button onClick="{{ goDiario }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:112px">
+              <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Recuperação</span>
+              <span style="font-family:var(--fh);font-weight:var(--hw);font-size:calc(26px * var(--hs));line-height:1.1;margin-top:auto">{{ day0.recov }}</span>
+              <span style="font-size:13px;color:var(--muted)">{{ day0.recovSub }}</span>
+            </button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Objetivos ativos</h2>
+            <button onClick="{{ goProgresso }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0">Ver todos</button>
+          </div>
+          <sc-for list="{{ activeGoals }}" as="g" hint-placeholder-count="3">
+            <button onClick="{{ g.onClick }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;width:100%"><span style="font-weight:600;font-size:16px">{{ g.title }}</span><span style="font-weight:700;font-size:16px;white-space:nowrap">{{ g.cur }}</span></div>
+              <div role="progressbar" aria-label="{{ g.aria }}" aria-valuenow="{{ g.pct }}" aria-valuemin="0" aria-valuemax="100" style="height:6px;border-radius:3px;background:var(--track);overflow:hidden;width:100%"><div style="height:100%;width:{{ g.pctW }};background:var(--accInk);border-radius:3px"></div></div>
+              <span style="font-size:13px;color:var(--muted)">{{ g.meta }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTreino }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 28px;display:flex;flex-direction:column;gap:24px">
+        <h1 style="margin:6px 0 0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(30px * var(--hs));line-height:1.05">Treino</h1>
+        <sc-if value="{{ hasSession }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ goSession }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--acc);border-radius:var(--r);padding:14px 16px;color:var(--text);cursor:pointer">
+            <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Em andamento · {{ sess.elapsed }}</span><span style="font-weight:700;font-size:16px">{{ sess.name }}</span></span>
+            <span style="color:var(--accInk);font-weight:700;white-space:nowrap">Continuar ›</span>
+          </button>
+        </sc-if>
+        <button onClick="{{ startFree }}" style="height:56px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Iniciar treino livre</button>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Planos</h2>
+            <button onClick="{{ newPlan }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0">+ Novo plano</button>
+          </div>
+          <sc-for list="{{ plansV }}" as="pl" hint-placeholder-count="3">
+            <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px">
+              <div style="font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(18px * var(--hs));line-height:1.2">{{ pl.name }}</div>
+              <div style="font-size:14px;color:var(--muted)">{{ pl.meta }}</div>
+              <div style="font-size:14px;color:var(--muted);line-height:1.4;text-wrap:pretty">{{ pl.list }}</div>
+              <div style="display:flex;gap:10px;margin-top:8px">
+                <button onClick="{{ pl.onStart }}" style="flex:1;height:48px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:15px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Iniciar</button>
+                <button onClick="{{ pl.onEdit }}" style="flex:1;height:48px;border:0;border-radius:var(--rb);background:var(--surface2);color:var(--text);font-weight:700;font-size:15px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Editar</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <h2 style="margin:0 0 8px;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Histórico</h2>
+          <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline">
+              <span style="font-size:14px;color:var(--muted)">{{ h.date }}</span>
+              <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{ h.name }}</span><span style="font-size:14px;color:var(--muted)">{{ h.meta }}</span></span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isProgresso }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 28px;display:flex;flex-direction:column;gap:20px">
+        <h1 style="margin:6px 0 0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(30px * var(--hs));line-height:1.05">Progresso</h1>
+        <div class="fa-scroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none">
+          <sc-for list="{{ measureChips }}" as="c" hint-placeholder-count="5">
+            <button onClick="{{ c.onClick }}" aria-pressed="{{ c.sel }}" style="flex:none;height:44px;padding:0 16px;border-radius:var(--chip);border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-weight:600;font-size:14px;cursor:pointer">{{ c.label }}</button>
+          </sc-for>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">{{ m.label }} · {{ m.lastDate }}</span>
+          <div style="font-family:var(--fh);font-weight:var(--hw);font-size:calc(40px * var(--hs));line-height:1">{{ m.last }}<span style="font-size:20px;margin-left:4px;color:var(--muted)">{{ m.unit }}</span></div>
+          <span style="font-size:15px">{{ m.delta }}</span>
+          <svg width="100%" height="140" viewBox="0 0 318 140" role="img" aria-label="{{ m.chartAria }}" style="margin-top:10px;overflow:visible">
+            <line x1="0" y1="10" x2="318" y2="10" stroke="var(--line)" stroke-dasharray="3 4"></line>
+            <line x1="0" y1="120" x2="318" y2="120" stroke="var(--line)" stroke-dasharray="3 4"></line>
+            <polyline points="{{ m.pts }}" fill="none" stroke="var(--accInk)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+            <circle cx="{{ m.fx }}" cy="{{ m.fy }}" r="4" fill="var(--surface)" stroke="var(--accInk)" stroke-width="2"></circle>
+            <circle cx="{{ m.lx }}" cy="{{ m.ly }}" r="5.5" fill="var(--accInk)"></circle>
+            <text x="0" y="138" font-size="11" fill="var(--muted)">{{ m.firstDate }}</text>
+            <text x="318" y="138" font-size="11" fill="var(--muted)" text-anchor="end">{{ m.lastDate }}</text>
+          </svg>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input inputmode="decimal" placeholder="{{ m.inputPh }}" value="{{ mInput }}" onChange="{{ onMInput }}" aria-label="{{ m.inputPh }}" style="flex:1;min-width:0;height:48px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+            <button onClick="{{ addMeasure }}" style="height:48px;padding:0 18px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:15px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Registrar</button>
+          </div>
+          <div style="display:flex;flex-direction:column;margin-top:8px">
+            <sc-for list="{{ m.rows }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-size:15px"><span style="color:var(--muted)">{{ r.d }}</span><span style="font-weight:600">{{ r.v }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Objetivos</h2>
+            <button onClick="{{ newGoal }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0">+ Novo objetivo</button>
+          </div>
+          <sc-for list="{{ activeGoals }}" as="g" hint-placeholder-count="3">
+            <button onClick="{{ g.onClick }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;gap:12px;width:100%"><span style="font-weight:700;font-size:16px">{{ g.title }}</span><span style="font-size:13px;color:var(--muted);white-space:nowrap">{{ g.deadline }}</span></div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%">
+                <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Início</span><span style="font-size:17px;font-weight:600">{{ g.start }}</span></span>
+                <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Atual</span><span style="font-size:17px;font-weight:700">{{ g.cur }}</span></span>
+                <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Meta</span><span style="font-size:17px;font-weight:600">{{ g.target }}</span></span>
+              </div>
+              <div role="progressbar" aria-label="{{ g.aria }}" aria-valuenow="{{ g.pct }}" aria-valuemin="0" aria-valuemax="100" style="height:6px;border-radius:3px;background:var(--track);overflow:hidden;width:100%"><div style="height:100%;width:{{ g.pctW }};background:var(--accInk);border-radius:3px"></div></div>
+            </button>
+          </sc-for>
+          <sc-for list="{{ doneGoals }}" as="g" hint-placeholder-count="1">
+            <button onClick="{{ g.onClick }}" style="display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:none;border:1px dashed var(--line);border-radius:var(--r);padding:14px 16px;color:var(--text);cursor:pointer;min-height:44px">
+              <span style="font-weight:600;font-size:15px">{{ g.title }}</span><span style="font-size:13px;color:var(--muted)">Concluído em {{ g.doneAt }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDiario }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 28px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px">
+          <button onClick="{{ prevDay }}" aria-label="Dia anterior" style="width:48px;height:48px;border-radius:var(--rb);border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:22px;cursor:pointer">‹</button>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+            <h1 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(26px * var(--hs));line-height:1.05">{{ dayV.label }}</h1>
+            <span style="font-size:14px;color:var(--muted)">{{ dayV.date }}</span>
+          </div>
+          <button onClick="{{ nextDay }}" aria-label="Próximo dia" aria-disabled="{{ isToday }}" style="width:48px;height:48px;border-radius:var(--rb);border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:22px;cursor:pointer;opacity:{{ nextOpacity }}">›</button>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Total informado</span>
+          <div style="font-family:var(--fh);font-weight:var(--hw);font-size:calc(36px * var(--hs));line-height:1">{{ dayV.kcal }}<span style="font-size:18px;margin-left:6px;color:var(--muted)">kcal</span></div>
+          <span style="font-size:15px">{{ dayV.count }}</span>
+          <sc-if value="{{ dayV.hasMacros }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)">
+              <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--muted);font-weight:600;text-transform:var(--et);letter-spacing:var(--els)">Proteínas</span><span style="font-weight:700;font-size:17px">{{ dayV.p }}</span></span>
+              <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--muted);font-weight:600;text-transform:var(--et);letter-spacing:var(--els)">Carboidratos</span><span style="font-weight:700;font-size:17px">{{ dayV.c }}</span></span>
+              <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--muted);font-weight:600;text-transform:var(--et);letter-spacing:var(--els)">Gorduras</span><span style="font-weight:700;font-size:17px">{{ dayV.g }}</span></span>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Refeições</h2>
+            <button onClick="{{ newMeal }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0">+ Adicionar</button>
+          </div>
+          <sc-for list="{{ dayV.meals }}" as="ml" hint-placeholder-count="2">
+            <button onClick="{{ ml.onClick }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:14px 0;color:var(--text);cursor:pointer;width:100%">
+              <span style="font-size:13px;font-weight:600;color:var(--muted);text-transform:var(--et);letter-spacing:var(--els)">{{ ml.type }} · {{ ml.time }}</span>
+              <span style="font-weight:700;font-size:16px;grid-row:span 2;align-self:center;white-space:nowrap">{{ ml.kcal }}</span>
+              <span style="font-size:15px;line-height:1.35">{{ ml.desc }}</span>
+            </button>
+          </sc-for>
+          <sc-if value="{{ dayV.empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px 0;border-top:1px solid var(--line);color:var(--muted);font-size:15px">Nenhuma refeição registrada neste dia.</p></sc-if>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:18px">
+          <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Recuperação</h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Horas de sono</span><span style="font-size:13px;color:var(--muted)">Noite anterior</span></span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button onClick="{{ sleepMinus }}" aria-label="Diminuir 30 minutos de sono" style="width:44px;height:44px;border-radius:var(--rb);border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:20px;cursor:pointer">−</button>
+              <span style="min-width:64px;text-align:center;font-family:var(--fh);font-weight:var(--hw);font-size:calc(22px * var(--hs))">{{ rec.sleep }}</span>
+              <button onClick="{{ sleepPlus }}" aria-label="Aumentar 30 minutos de sono" style="width:44px;height:44px;border-radius:var(--rb);border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:20px;cursor:pointer">+</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:15px;font-weight:600">Qualidade do sono</span>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+              <sc-for list="{{ rec.qualities }}" as="q" hint-placeholder-count="4">
+                <button onClick="{{ q.onClick }}" aria-pressed="{{ q.sel }}" style="height:44px;border-radius:var(--rb);border:1px solid {{ q.bd }};background:{{ q.bg }};color:{{ q.fg }};font-weight:600;font-size:13px;cursor:pointer;padding:0 4px">{{ q.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="display:flex;justify-content:space-between"><span style="font-size:15px;font-weight:600">Percepção de recuperação</span><span style="font-size:13px;color:var(--muted)">{{ rec.recovTxt }}</span></span>
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
+              <sc-for list="{{ rec.levels }}" as="lv" hint-placeholder-count="5">
+                <button onClick="{{ lv.onClick }}" aria-pressed="{{ lv.sel }}" aria-label="{{ lv.aria }}" style="height:48px;border-radius:var(--rb);border:1px solid {{ lv.bd }};background:{{ lv.bg }};color:{{ lv.fg }};font-family:var(--fh);font-weight:var(--hw);font-size:18px;cursor:pointer">{{ lv.n }}</button>
+              </sc-for>
+            </div>
+            <span style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>1 · muito baixa</span><span>5 · muito alta</span></span>
+          </div>
+          <button role="switch" aria-checked="{{ rec.rest }}" onClick="{{ toggleRest }}" style="display:flex;justify-content:space-between;align-items:center;border:0;border-top:1px solid var(--line);background:none;color:var(--text);padding:14px 0 0;cursor:pointer;font-size:15px;font-weight:600;min-height:44px">
+            Dia de descanso
+            <span style="width:52px;height:32px;border-radius:16px;background:{{ rec.track }};position:relative;flex:none;transition:background .15s"><span style="position:absolute;top:3px;left:{{ rec.knob }};width:26px;height:26px;border-radius:50%;background:{{ rec.knobBg }};transition:left .15s"></span></span>
+          </button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isConta }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 28px;display:flex;flex-direction:column;gap:20px">
+        <h1 style="margin:6px 0 0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(30px * var(--hs));line-height:1.05">Conta</h1>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px"><span style="color:var(--muted)">Nome</span><span style="font-weight:600">{{ profile.name }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:15px"><span style="color:var(--muted)">E-mail</span><span style="font-weight:600">{{ profile.email }}</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Perfil</h2>
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Modalidades</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px">
+            <sc-for list="{{ modChips }}" as="c" hint-placeholder-count="5">
+              <button onClick="{{ c.onClick }}" aria-pressed="{{ c.sel }}" style="height:44px;padding:0 16px;border-radius:var(--chip);border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-weight:600;font-size:14px;cursor:pointer">{{ c.label }}</button>
+            </sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Nível</span>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:-6px">
+            <sc-for list="{{ levelChips }}" as="c" hint-placeholder-count="3">
+              <button onClick="{{ c.onClick }}" aria-pressed="{{ c.sel }}" style="height:44px;border-radius:var(--rb);border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-weight:600;font-size:14px;cursor:pointer">{{ c.label }}</button>
+            </sc-for>
+          </div>
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;font-weight:600">Altura
+            <span style="display:flex;align-items:center;gap:8px"><input inputmode="decimal" value="{{ profile.height }}" onChange="{{ onHeight }}" style="width:84px;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 10px;font-size:16px;text-align:center;outline:none" style-focus="border-color:var(--accInk)"><span style="color:var(--muted)">m</span></span>
+          </label>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(19px * var(--hs))">Aparência</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <sc-for list="{{ themeChips }}" as="c" hint-placeholder-count="2">
+              <button onClick="{{ c.onClick }}" aria-pressed="{{ c.sel }}" style="height:44px;border-radius:var(--rb);border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-weight:600;font-size:14px;cursor:pointer">{{ c.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <p style="margin:0;font-size:14px;line-height:1.45;color:var(--muted);text-wrap:pretty">Seus dados de saúde são privados. Nada do que você registra é público ou compartilhado com outras pessoas.</p>
+        <div style="display:flex;flex-direction:column;border-top:1px solid var(--line)">
+          <a href="#" onClick="{{ sendFeedback }}" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;font-size:15px">Enviar feedback<span style="color:var(--muted)">›</span></a>
+          <button onClick="{{ doLogout }}" style="display:flex;align-items:center;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font-weight:600;font-size:15px;cursor:pointer;padding:0">Sair</button>
+          <button onClick="{{ openDelete }}" style="display:flex;align-items:center;min-height:52px;border:0;background:none;color:var(--danger);font-weight:600;font-size:15px;cursor:pointer;padding:0">Excluir conta</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSessao }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;min-height:100%">
+        <div style="position:sticky;top:0;z-index:2;background:var(--bg);padding:0 12px 14px;border-bottom:1px solid var(--line)">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <button onClick="{{ goBackTab }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0 8px">‹ Voltar</button>
+            <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Registro da sessão</span>
+            <button onClick="{{ openFinish }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:700;font-size:15px;cursor:pointer;padding:0 8px">Finalizar</button>
+          </div>
+          <div style="padding:6px 8px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+              <h1 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(22px * var(--hs));line-height:1.1;text-wrap:balance">{{ sess.name }}</h1>
+              <span style="font-size:14px;color:var(--muted)">{{ sess.progress }}</span>
+            </div>
+            <span aria-label="Tempo de sessão" style="font-family:var(--fh);font-weight:var(--hw);font-size:calc(30px * var(--hs));line-height:1;white-space:nowrap">{{ sess.elapsed }}</span>
+          </div>
+        </div>
+        <sc-if value="{{ isResting }}" hint-placeholder-val="{{ false }}">
+          <div role="timer" style="margin:12px 16px 0;background:var(--acc);color:var(--onAcc);border-radius:var(--r);padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px">
+            <span style="display:flex;flex-direction:column;flex:1"><span style="font-size:12px;font-weight:700;text-transform:var(--et);letter-spacing:var(--els)">Descanso</span><span style="font-family:var(--fh);font-weight:var(--hw);font-size:calc(26px * var(--hs));line-height:1.05">{{ restLeft }}</span></span>
+            <button onClick="{{ restAdd }}" style="height:44px;padding:0 12px;border-radius:var(--rb);border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:700;font-size:14px;cursor:pointer">+15 s</button>
+            <button onClick="{{ restSkip }}" style="height:44px;padding:0 14px;border-radius:var(--rb);border:0;background:var(--onAcc);color:var(--acc);font-weight:700;font-size:14px;cursor:pointer">Pular</button>
+          </div>
+        </sc-if>
+        <div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:12px">
+          <sc-if value="{{ sessEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:12px 4px;color:var(--muted);font-size:15px;line-height:1.45">Nenhum exercício ainda. Adicione exercícios do catálogo para registrar as séries.</p></sc-if>
+          <sc-for list="{{ sessEx }}" as="ex" hint-placeholder-count="3">
+            <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 6px">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+                <div style="display:flex;flex-direction:column;gap:2px;padding-top:4px"><span style="font-weight:700;font-size:17px">{{ ex.name }}</span><span style="font-size:13px;color:var(--muted)">{{ ex.planTxt }}</span></div>
+                <button onClick="{{ ex.onRemove }}" aria-label="{{ ex.removeLabel }}" style="min-height:44px;border:0;background:none;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;padding:0 2px">Remover</button>
+              </div>
+              <div style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;padding:8px 0 4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:var(--et);letter-spacing:var(--els);text-align:center">
+                <span>Série</span><span>{{ ex.colA }}</span><span>{{ ex.colB }}</span><span></span>
+              </div>
+              <sc-for list="{{ ex.sets }}" as="st" hint-placeholder-count="3">
+                <div style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center;padding:4px 0">
+                  <span style="text-align:center;font-weight:700;color:var(--muted)">{{ st.n }}</span>
+                  <input inputmode="decimal" value="{{ st.a }}" onChange="{{ st.onA }}" aria-label="{{ st.aLabel }}" style="height:46px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:{{ st.inBg }};color:var(--text);text-align:center;font-size:18px;font-weight:600;outline:none" style-focus="border-color:var(--accInk)">
+                  <sc-if value="{{ st.hasB }}" hint-placeholder-val="{{ true }}"><input inputmode="decimal" value="{{ st.b }}" onChange="{{ st.onB }}" aria-label="{{ st.bLabel }}" style="height:46px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:{{ st.inBg }};color:var(--text);text-align:center;font-size:18px;font-weight:600;outline:none" style-focus="border-color:var(--accInk)"></sc-if>
+                  <sc-if value="{{ st.noB }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+                  <button onClick="{{ st.onToggle }}" aria-pressed="{{ st.done }}" aria-label="{{ st.label }}" style="width:48px;height:46px;border-radius:var(--rb);border:2px solid {{ st.bd }};background:{{ st.bg }};color:{{ st.fg }};display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><polyline points="4,10.5 8.5,15 16,6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></polyline></svg></button>
+                </div>
+              </sc-for>
+              <button onClick="{{ ex.onAddSet }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0 2px">+ Adicionar série</button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:10px">
+          <button onClick="{{ openCatalogSess }}" style="height:52px;border:1px dashed var(--line);border-radius:var(--rb);background:transparent;color:var(--text);font-weight:700;font-size:15px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">+ Adicionar exercício</button>
+          <button onClick="{{ openFinish }}" style="height:56px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Finalizar sessão</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPlano }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column">
+        <div style="position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line)">
+          <button onClick="{{ goTreino }}" style="min-height:48px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0 8px">‹ Cancelar</button>
+          <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">Editor de plano</span>
+          <button onClick="{{ savePlan }}" style="min-height:48px;border:0;background:none;color:var(--accInk);font-weight:700;font-size:15px;cursor:pointer;padding:0 8px">Salvar</button>
+        </div>
+        <div style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Nome do treino
+            <input value="{{ draftPlan.name }}" onChange="{{ onPlanName }}" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:17px;font-weight:600;outline:none" style-focus="border-color:var(--accInk)">
+          </label>
+          <sc-for list="{{ planEx }}" as="pe" hint-placeholder-count="3">
+            <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+                <span style="display:flex;flex-direction:column;gap:2px;padding-top:4px"><span style="font-weight:700;font-size:16px">{{ pe.n }}. {{ pe.name }}</span><span style="font-size:13px;color:var(--muted)">{{ pe.typeLabel }}</span></span>
+                <button onClick="{{ pe.onRemove }}" aria-label="{{ pe.removeLabel }}" style="min-height:44px;border:0;background:none;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;padding:0 2px">Remover</button>
+              </div>
+              <div style="display:flex;gap:8px">
+                <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)">Séries<input inputmode="numeric" value="{{ pe.sets }}" onChange="{{ pe.onSets }}" style="height:44px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg);color:var(--text);text-align:center;font-size:17px;font-weight:600;outline:none"></label>
+                <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)">{{ pe.labA }}<input inputmode="decimal" value="{{ pe.a }}" onChange="{{ pe.onA }}" style="height:44px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg);color:var(--text);text-align:center;font-size:17px;font-weight:600;outline:none"></label>
+                <sc-if value="{{ pe.hasB }}" hint-placeholder-val="{{ true }}"><label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)">{{ pe.labB }}<input inputmode="decimal" value="{{ pe.b }}" onChange="{{ pe.onB }}" style="height:44px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg);color:var(--text);text-align:center;font-size:17px;font-weight:600;outline:none"></label></sc-if>
+                <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)">Descanso (s)<input inputmode="numeric" value="{{ pe.rest }}" onChange="{{ pe.onRest }}" style="height:44px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg);color:var(--text);text-align:center;font-size:17px;font-weight:600;outline:none"></label>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ planEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin:4px;color:var(--muted);font-size:15px">Este treino ainda não tem exercícios.</p></sc-if>
+          <button onClick="{{ openCatalogPlan }}" style="height:52px;border:1px dashed var(--line);border-radius:var(--rb);background:transparent;color:var(--text);font-weight:700;font-size:15px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">+ Adicionar exercício</button>
+          <button onClick="{{ savePlan }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Salvar plano</button>
+          <sc-if value="{{ planCanDelete }}" hint-placeholder-val="{{ false }}"><button onClick="{{ deletePlan }}" style="min-height:44px;border:0;background:none;color:var(--danger);font-weight:600;font-size:15px;cursor:pointer">Excluir plano</button></sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isObjetivo }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line)">
+          <button onClick="{{ goProgresso }}" style="min-height:48px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0 8px">‹ Cancelar</button>
+          <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">{{ goalHeader }}</span>
+          <button onClick="{{ saveGoal }}" style="min-height:48px;border:0;background:none;color:var(--accInk);font-weight:700;font-size:15px;cursor:pointer;padding:0 8px">Salvar</button>
+        </div>
+        <div style="padding:16px 20px 28px;display:flex;flex-direction:column;gap:16px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Objetivo
+            <input value="{{ draftGoal.title }}" onChange="{{ onGTitle }}" placeholder="Ex.: Peso corporal" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Unidade
+            <input value="{{ draftGoal.unit }}" onChange="{{ onGUnit }}" placeholder="kg, %, cm, min…" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+          </label>
+          <div style="display:flex;gap:8px">
+            <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Início<input inputmode="decimal" value="{{ draftGoal.start }}" onChange="{{ onGStart }}" style="height:50px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);text-align:center;font-size:18px;font-weight:600;outline:none"></label>
+            <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Atual<input inputmode="decimal" value="{{ draftGoal.current }}" onChange="{{ onGCur }}" style="height:50px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);text-align:center;font-size:18px;font-weight:600;outline:none"></label>
+            <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Meta<input inputmode="decimal" value="{{ draftGoal.target }}" onChange="{{ onGTarget }}" style="height:50px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);text-align:center;font-size:18px;font-weight:600;outline:none"></label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Prazo (opcional)
+            <input value="{{ draftGoal.deadline }}" onChange="{{ onGDeadline }}" placeholder="DD/MM/AAAA" inputmode="numeric" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+          </label>
+          <sc-if value="{{ hasGoalErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;color:var(--danger);font-size:14px;font-weight:600">{{ goalErr }}</p></sc-if>
+          <button onClick="{{ saveGoal }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Salvar objetivo</button>
+          <sc-if value="{{ goalCanComplete }}" hint-placeholder-val="{{ false }}"><button onClick="{{ completeGoal }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--surface2);color:var(--text);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Marcar como concluído</button></sc-if>
+          <sc-if value="{{ goalIsDone }}" hint-placeholder-val="{{ false }}"><button onClick="{{ reopenGoal }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--surface2);color:var(--text);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Reabrir objetivo</button></sc-if>
+          <sc-if value="{{ goalIsEdit }}" hint-placeholder-val="{{ false }}"><button onClick="{{ deleteGoal }}" style="min-height:44px;border:0;background:none;color:var(--danger);font-weight:600;font-size:15px;cursor:pointer">Excluir objetivo</button></sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRefeicao }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line)">
+          <button onClick="{{ goDiario }}" style="min-height:48px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer;padding:0 8px">‹ Cancelar</button>
+          <span style="font-size:12px;font-weight:600;text-transform:var(--et);letter-spacing:var(--els);color:var(--muted)">{{ mealHeader }}</span>
+          <button onClick="{{ saveMeal }}" style="min-height:48px;border:0;background:none;color:var(--accInk);font-weight:700;font-size:15px;cursor:pointer;padding:0 8px">Salvar</button>
+        </div>
+        <div style="padding:16px 20px 28px;display:flex;flex-direction:column;gap:16px">
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Tipo · {{ dayV.date }}</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:-8px">
+            <sc-for list="{{ mealTypes }}" as="c" hint-placeholder-count="6">
+              <button onClick="{{ c.onClick }}" aria-pressed="{{ c.sel }}" style="height:44px;padding:0 14px;border-radius:var(--chip);border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-weight:600;font-size:14px;cursor:pointer">{{ c.label }}</button>
+            </sc-for>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Horário
+            <input type="time" value="{{ draftMeal.time }}" onChange="{{ onMTime }}" style="height:50px;box-sizing:border-box;width:140px;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none;color-scheme:{{ colorScheme }}">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Descrição
+            <textarea rows="3" value="{{ draftMeal.desc }}" onChange="{{ onMDesc }}" placeholder="O que você comeu" style="box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:12px 14px;font-size:16px;line-height:1.4;outline:none;resize:none" style-focus="border-color:var(--accInk)"></textarea>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Calorias (kcal)
+            <input inputmode="numeric" value="{{ draftMeal.kcal }}" onChange="{{ onMKcal }}" placeholder="Opcional" style="height:50px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none" style-focus="border-color:var(--accInk)">
+          </label>
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Macronutrientes (g, opcional)</span>
+          <div style="display:flex;gap:8px;margin-top:-8px">
+            <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)">Proteínas<input inputmode="decimal" value="{{ draftMeal.p }}" onChange="{{ onMP }}" style="height:48px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);text-align:center;font-size:17px;outline:none"></label>
+            <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)">Carboidratos<input inputmode="decimal" value="{{ draftMeal.c }}" onChange="{{ onMC }}" style="height:48px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);text-align:center;font-size:17px;outline:none"></label>
+            <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)">Gorduras<input inputmode="decimal" value="{{ draftMeal.g }}" onChange="{{ onMG }}" style="height:48px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);text-align:center;font-size:17px;outline:none"></label>
+          </div>
+          <sc-if value="{{ hasMealErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;color:var(--danger);font-size:14px;font-weight:600">Descreva a refeição para salvar.</p></sc-if>
+          <button onClick="{{ saveMeal }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Salvar refeição</button>
+          <sc-if value="{{ mealIsEdit }}" hint-placeholder-val="{{ false }}"><button onClick="{{ deleteMeal }}" style="min-height:44px;border:0;background:none;color:var(--danger);font-weight:600;font-size:15px;cursor:pointer">Excluir refeição</button></sc-if>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ isTab }}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Navegação principal" style="flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding:0 6px 22px">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+        <button onClick="{{ t.onClick }}" aria-current="{{ t.current }}" style="height:60px;border:0;background:none;color:{{ t.fg }};font-weight:{{ t.fw }};font-size:12px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px">
+          <span style="width:22px;height:4px;border-radius:2px;background:{{ t.bar }}" aria-hidden="true"></span>{{ t.label }}
+        </button>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+  <sc-if value="{{ sheetCatalog }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end">
+      <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(0,0,0,.5)"></div>
+      <div role="dialog" aria-label="Catálogo de exercícios" style="position:relative;background:var(--bg);border-radius:var(--r) var(--r) 0 0;max-height:82%;display:flex;flex-direction:column;padding:10px 16px 0">
+        <div style="width:40px;height:5px;border-radius:3px;background:var(--line);align-self:center;margin-bottom:10px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(20px * var(--hs))">Catálogo de exercícios</h2>
+          <button onClick="{{ closeSheet }}" style="min-height:44px;border:0;background:none;color:var(--accInk);font-weight:600;font-size:15px;cursor:pointer">Fechar</button>
+        </div>
+        <input type="search" value="{{ catalogQ }}" onChange="{{ onCatQ }}" placeholder="Buscar por nome ou grupo" aria-label="Buscar exercício" style="height:48px;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:var(--rb);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px;outline:none;margin:8px 0" style-focus="border-color:var(--accInk)">
+        <div class="fa-scroll" style="overflow-y:auto;padding-bottom:28px;scrollbar-width:none">
+          <sc-for list="{{ catalogList }}" as="c" hint-placeholder-count="6">
+            <button onClick="{{ c.onPick }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left;cursor:pointer;padding:6px 2px">
+              <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:16px">{{ c.name }}</span><span style="font-size:13px;color:var(--muted)">{{ c.group }} · {{ c.typeLabel }}</span></span>
+              <span style="color:var(--accInk);font-weight:700;font-size:22px" aria-hidden="true">+</span>
+            </button>
+          </sc-for>
+          <sc-if value="{{ catalogEmpty }}" hint-placeholder-val="{{ false }}"><p style="color:var(--muted);font-size:15px">Nenhum exercício encontrado.</p></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ sheetFinish }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end">
+      <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(0,0,0,.5)"></div>
+      <div role="dialog" aria-label="Finalizar sessão" style="position:relative;background:var(--bg);border-radius:var(--r) var(--r) 0 0;padding:22px 20px 34px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(22px * var(--hs))">Finalizar sessão?</h2>
+        <p style="margin:0 0 6px;color:var(--muted);font-size:15px;line-height:1.45">{{ sess.name }} · {{ sess.elapsed }} · {{ sess.progress }}</p>
+        <button onClick="{{ finishSession }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--onAcc);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Finalizar e registrar</button>
+        <button onClick="{{ closeSheet }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--surface2);color:var(--text);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Continuar treinando</button>
+        <button onClick="{{ discardSession }}" style="min-height:44px;border:0;background:none;color:var(--danger);font-weight:600;font-size:15px;cursor:pointer">Descartar sessão</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ sheetDelete }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end">
+      <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(0,0,0,.5)"></div>
+      <div role="dialog" aria-label="Excluir conta" style="position:relative;background:var(--bg);border-radius:var(--r) var(--r) 0 0;padding:22px 20px 34px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-family:var(--fh);font-weight:var(--hw);text-transform:var(--tt);letter-spacing:var(--ls);font-size:calc(22px * var(--hs))">Excluir conta?</h2>
+        <p style="margin:0 0 6px;color:var(--muted);font-size:15px;line-height:1.45">Todos os seus dados (treinos, medições, objetivos, refeições e recuperação) serão apagados de forma permanente. Essa ação não pode ser desfeita.</p>
+        <button onClick="{{ confirmDelete }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--danger);color:var(--bg);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Excluir conta permanentemente</button>
+        <button onClick="{{ closeSheet }}" style="height:52px;border:0;border-radius:var(--rb);background:var(--surface2);color:var(--text);font-weight:700;font-size:16px;text-transform:var(--et);letter-spacing:var(--els);cursor:pointer">Cancelar</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:absolute;left:20px;right:20px;bottom:100px;z-index:20;background:var(--text);color:var(--bg);border-radius:var(--rb);padding:14px 16px;font-size:15px;font-weight:600;text-align:center">{{ toast }}</div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:440,&quot;height&quot;:900},&quot;direction&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;],&quot;default&quot;:&quot;B&quot;,&quot;tsType&quot;:&quot;'A'|'B'|'C'&quot;,&quot;section&quot;:&quot;Identidade&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;claro&quot;,&quot;escuro&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;'auto'|'claro'|'escuro'&quot;,&quot;section&quot;:&quot;Identidade&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;inicio&quot;,&quot;treino&quot;,&quot;progresso&quot;,&quot;diario&quot;,&quot;conta&quot;,&quot;sessao&quot;,&quot;login&quot;,&quot;cadastro&quot;,&quot;recuperar&quot;],&quot;default&quot;:&quot;inicio&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Navegação&quot;}}">
+const TODAY = new Date(2026, 11, 4, 15, 20);
+const WD = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const pad = n => String(n).padStart(2, '0');
+const fdate = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+const dayAt = o => { const d = new Date(TODAY); d.setDate(d.getDate() + o); return d; };
+const nf = (n, max = 1, min = 0) => n == null || isNaN(n) ? '—' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: min, maximumFractionDigits: max });
+const num = s => { if (s == null || s === '') return null; const v = parseFloat(String(s).replace(',', '.')); return isNaN(v) ? null : v; };
+const mmss = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + pad(m) : pad(m)) + ':' + pad(x); };
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let UID = 1; const uid = () => 'i' + (UID++);
+
+const DIR = {
+  A: { def: 'escuro', fh: "'Sora', sans-serif", fb: "'Geist', sans-serif", tt: 'none', ls: '-0.025em', hw: '600', et: 'none', els: '0', r: '18px', rb: '14px', chip: '999px', hs: '1',
+    escuro: { bg: '#121413', surface: '#1b1e1c', surface2: '#272b28', line: '#30352f', text: '#eef1ec', muted: '#a3aca5', acc: '#c8f53c', onAcc: '#121413', accInk: '#c8f53c', acc2: '#c8f53c', danger: '#ff8a7a', track: '#30352f', page: '#e6e8e3' },
+    claro: { bg: '#f3f4f0', surface: '#ffffff', surface2: '#e8ebe4', line: '#d9ddd4', text: '#141714', muted: '#566057', acc: '#c8f53c', onAcc: '#141714', accInk: '#3d5f00', acc2: '#3d5f00', danger: '#b3261e', track: '#e2e5dd', page: '#e6e8e3' } },
+  B: { def: 'claro', fh: "'Figtree', sans-serif", fb: "'Figtree', sans-serif", tt: 'none', ls: '-0.02em', hw: '800', et: 'none', els: '0', r: '24px', rb: '16px', chip: '999px', hs: '1',
+    claro: { bg: '#f7f4ee', surface: '#ffffff', surface2: '#efebe3', line: '#e3ddd1', text: '#1d2625', muted: '#566361', acc: '#0f7a74', onAcc: '#ffffff', accInk: '#0d6f69', acc2: '#d0553b', danger: '#b3261e', track: '#ebe6dc', page: '#e9e5dc' },
+    escuro: { bg: '#111918', surface: '#182322', surface2: '#21302e', line: '#2b3c3a', text: '#e8efed', muted: '#9fb2af', acc: '#4fc4bb', onAcc: '#0a1615', accInk: '#62d3ca', acc2: '#ff8f78', danger: '#ff8a7a', track: '#2b3c3a', page: '#e9e5dc' } },
+  C: { def: 'escuro', fh: "'Barlow Condensed', sans-serif", fb: "'Barlow', sans-serif", tt: 'uppercase', ls: '0.01em', hw: '800', et: 'uppercase', els: '0.07em', r: '6px', rb: '4px', chip: '4px', hs: '1.22',
+    escuro: { bg: '#0d0c0a', surface: '#181613', surface2: '#25221d', line: '#322e27', text: '#f2ebdd', muted: '#b0a694', acc: '#ff5b1f', onAcc: '#0d0c0a', accInk: '#ff7a45', acc2: '#ff5b1f', danger: '#ff8a7a', track: '#322e27', page: '#e8e1d2' },
+    claro: { bg: '#f1eadb', surface: '#faf6ed', surface2: '#e6dcc8', line: '#d6c9b0', text: '#12110e', muted: '#5a5246', acc: '#ff5b1f', onAcc: '#12110e', accInk: '#ad380b', acc2: '#ad380b', danger: '#a8231a', track: '#e0d5bf', page: '#e8e1d2' } }
+};
+
+const CATALOG = [
+  ['Supino reto','Peito','carga'],['Supino inclinado com halteres','Peito','carga'],['Crucifixo','Peito','carga'],['Tríceps na polia','Tríceps','carga'],['Tríceps francês','Tríceps','carga'],['Puxada frontal','Costas','carga'],['Remada curvada','Costas','carga'],['Rosca direta','Bíceps','carga'],['Desenvolvimento','Ombros','carga'],['Elevação lateral','Ombros','carga'],['Agachamento livre','Pernas','carga'],['Leg press 45°','Pernas','carga'],['Cadeira extensora','Pernas','carga'],['Levantamento terra','Posterior','carga'],['Burpee','Funcional','carga'],['Prancha','Core','duracao'],['Pular corda','Funcional','duracao'],['Corrida','Cardio','distancia'],['Bicicleta','Cardio','distancia'],['Remo ergômetro','Cardio','distancia']
+].map(([name, group, type]) => ({ name, group, type }));
+const TYPE_LABEL = { carga: 'Repetições e carga', duracao: 'Duração', distancia: 'Distância e tempo' };
+const COLS = { carga: ['Reps', 'Carga (kg)'], duracao: ['Duração (min)', ''], distancia: ['Distância (km)', 'Tempo (min)'] };
+const planText = e => e.type === 'carga' ? `${e.sets} × ${e.a}${e.b ? ` · ${e.b} kg` : ''}` : e.type === 'duracao' ? `${e.sets} × ${e.a} min` : `${e.a} km${e.b ? ` · ${e.b} min` : ''}`;
+const P = (name, sets, a, b, rest) => ({ id: uid(), name, type: 'carga', sets: String(sets), a, b, rest: String(rest) });
+const QUAL = ['Ruim', 'Regular', 'Boa', 'Muito boa'];
+const MEAL_TYPES = ['Café da manhã', 'Almoço', 'Lanche', 'Jantar', 'Pré-treino', 'Pós-treino'];
+const MODS = ['Academia', 'Corrida', 'Ciclismo', 'Funcional', 'Cross training'];
+const LEVELS = ['Iniciante', 'Intermediário', 'Avançado'];
+const M = (type, time, desc, kcal, p, c, g) => ({ id: uid(), type, time, desc, kcal, p, c, g });
+const EMPTY_DAY = { meals: [], rec: { sleep: null, quality: null, recov: null, rest: false } };
+
+class Component extends DCLogic {
+  scrollRef = React.createRef();
+  state = this.init();
+
+  init() {
+    const s = this.props.startScreen || 'inicio';
+    const plans = [
+      { id: uid(), name: 'Treino A — Peito e tríceps', ex: [P('Supino reto', 4, '10', '60', 90), P('Supino inclinado com halteres', 3, '12', '22', 75), P('Crucifixo', 3, '12', '14', 60), P('Tríceps na polia', 3, '12', '25', 60)] },
+      { id: uid(), name: 'Treino B — Costas e bíceps', ex: [P('Puxada frontal', 4, '10', '55', 90), P('Remada curvada', 4, '10', '40', 90), P('Rosca direta', 3, '12', '12', 60)] },
+      { id: uid(), name: 'Treino C — Pernas', ex: [P('Agachamento livre', 4, '8', '80', 120), P('Leg press 45°', 4, '12', '160', 90), P('Cadeira extensora', 3, '12', '45', 60)] }
+    ];
+    const tabs = ['inicio', 'treino', 'progresso', 'diario', 'conta'];
+    const dates = ['04/09/2026', '25/09/2026', '16/10/2026', '06/11/2026', '27/11/2026'];
+    return {
+      screen: ['login', 'cadastro', 'recuperar', 'sessao'].includes(s) ? s : 'tab',
+      tab: tabs.includes(s) ? s : 'inicio',
+      themeOverride: null, plans, session: this.mkSession(plans[0], true), now: Date.now(), restUntil: null,
+      history: [
+        { id: uid(), date: '02/12/2026', name: 'Treino C — Pernas', meta: '58 min · 11 séries' },
+        { id: uid(), date: '01/12/2026', name: 'Corrida', meta: '42 min · 7,2 km' },
+        { id: uid(), date: '30/11/2026', name: 'Treino B — Costas e bíceps', meta: '51 min · 11 séries' },
+        { id: uid(), date: '28/11/2026', name: 'Treino A — Peito e tríceps', meta: '55 min · 13 séries' }
+      ],
+      measures: [
+        { key: 'peso', label: 'Peso', unit: 'kg', pts: [74.2, 73.8, 73.1, 72.9, 72.4] },
+        { key: 'gordura', label: '% de gordura', unit: '%', pts: [22.0, 21.6, 21.1, 20.8, 20.3] },
+        { key: 'cintura', label: 'Cintura', unit: 'cm', pts: [84, 83.5, 82, 81.5, 81] },
+        { key: 'braco', label: 'Braço', unit: 'cm', pts: [32, 32.5, 32.5, 33, 33.5] },
+        { key: 'quadril', label: 'Quadril', unit: 'cm', pts: [99, 98.5, 98, 97.5, 97.5] }
+      ].map(m => ({ ...m, pts: m.pts.map((v, i) => ({ d: dates[i], v })) })),
+      mKey: 'peso', mInput: '',
+      goals: [
+        { id: uid(), title: 'Peso corporal', unit: 'kg', start: '74,2', current: '72,4', target: '70', deadline: '31/03/2027', done: false },
+        { id: uid(), title: 'Supino reto — carga', unit: 'kg', start: '50', current: '60', target: '70', deadline: '', done: false },
+        { id: uid(), title: 'Corrida 10 km — tempo', unit: 'min', start: '62', current: '57', target: '55', deadline: '15/02/2027', done: false },
+        { id: uid(), title: 'Cintura', unit: 'cm', start: '86', current: '80', target: '80', deadline: '', done: true, doneAt: '20/11/2026' }
+      ],
+      days: {
+        '0': { meals: [M('Café da manhã', '07:30', 'Ovos mexidos, pão integral e café', '420', '24', '38', '18'), M('Almoço', '12:45', 'Arroz, feijão, frango grelhado e salada', '820', '52', '96', '22')], rec: { sleep: 7.5, quality: 'Boa', recov: 4, rest: false } },
+        '-1': { meals: [M('Café da manhã', '07:10', 'Iogurte natural com granola e banana', '380', '', '', ''), M('Almoço', '13:00', 'Macarrão integral com carne moída', '760', '', '', ''), M('Jantar', '20:30', 'Omelete com legumes', '450', '', '', '')], rec: { sleep: 6.5, quality: 'Regular', recov: 3, rest: true } },
+        '-2': { meals: [M('Almoço', '12:30', 'Arroz, lentilha e peixe assado', '690', '45', '80', '16'), M('Jantar', '19:50', 'Sopa de legumes com frango', '410', '30', '35', '12')], rec: { sleep: 8, quality: 'Boa', recov: 4, rest: false } }
+      },
+      dayOff: 0,
+      login: { email: 'marina.couto@email.com', pass: '', err: '' }, showPass: false,
+      signup: { name: '', email: '', pass: '', terms: false, health: false, tried: false },
+      recover: { email: '', sent: false, tried: false },
+      profile: { name: 'Marina Couto', email: 'marina.couto@email.com', mods: ['Academia', 'Corrida'], level: 'Intermediário', height: '1,68' },
+      sheet: null, catalogQ: '', catalogTarget: 'sessao',
+      draftPlan: null, draftGoal: null, goalTried: false, draftMeal: null, mealTried: false, toast: null
+    };
+  }
+
+  mkSession(plan, demo) {
+    const ex = (plan ? plan.ex : []).map((e, i) => ({
+      id: uid(), name: e.name, type: e.type, planTxt: 'Planejado: ' + planText(e), rest: num(e.rest) || 90,
+      sets: Array.from({ length: Math.max(1, num(e.sets) || 1) }, (_, j) => ({ a: e.a, b: e.b, done: !!(demo && i === 0 && j < 2) }))
+    }));
+    return { name: plan ? plan.name : 'Treino livre', startedAt: Date.now() - (demo ? 32 * 60000 + 14000 : 0), ex };
+  }
+
+  componentDidMount() { this.timer = setInterval(() => { if (this.state.session) this.setState({ now: Date.now() }); }, 1000); }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.toastT); }
+  componentDidUpdate(pp, ps) {
+    if ((ps.screen !== this.state.screen || ps.tab !== this.state.tab) && this.scrollRef.current) this.scrollRef.current.scrollTop = 0;
+    if (pp.startScreen !== this.props.startScreen) { const s = this.props.startScreen; if (['login', 'cadastro', 'recuperar', 'sessao'].includes(s)) this.go(s); else this.goTab(s); }
+  }
+
+  showToast(t) { clearTimeout(this.toastT); this.setState({ toast: t }); this.toastT = setTimeout(() => this.setState({ toast: null }), 2400); }
+  go(screen, extra) { this.setState({ screen, sheet: null, ...(extra || {}) }); }
+  goTab(tab) { this.setState({ screen: 'tab', tab, sheet: null }); }
+  setObj(k, f) { return e => { const v = e && e.target ? e.target.value : e; this.setState(s => ({ [k]: { ...s[k], [f]: v } })); }; }
+  chip(sel) { return { sel, bg: sel ? 'var(--acc)' : 'var(--surface)', fg: sel ? 'var(--onAcc)' : 'var(--text)', bd: sel ? 'var(--acc)' : 'var(--line)' }; }
+  day(o) { return this.state.days[String(o)] || EMPTY_DAY; }
+  setDay(fn) { this.setState(s => { const k = String(s.dayOff); return { days: { ...s.days, [k]: fn(s.days[k] || EMPTY_DAY) } }; }); }
+  setRec(patch) { this.setDay(d => ({ ...d, rec: { ...d.rec, ...patch } })); }
+  updSess(fn) { this.setState(s => ({ session: fn(s.session) })); }
+  updSet(i, j, patch) { this.updSess(se => ({ ...se, ex: se.ex.map((e, x) => x !== i ? e : { ...e, sets: e.sets.map((t, y) => y !== j ? t : { ...t, ...patch }) }) })); }
+  updPlanEx(i, patch) { this.setState(s => ({ draftPlan: { ...s.draftPlan, ex: s.draftPlan.ex.map((e, x) => x === i ? { ...e, ...patch } : e) } })); }
+
+  startSession(plan) {
+    if (this.state.session && !window.confirm('Já existe uma sessão em andamento. Substituir?')) return;
+    this.go('sessao', { session: this.mkSession(plan, false), restUntil: null });
+  }
+  openGoal(g) { this.go('objetivo', { draftGoal: g ? { ...g } : { id: null, title: '', unit: 'kg', start: '', current: '', target: '', deadline: '', done: false }, goalTried: false }); }
+  openMeal(m) { const n = new Date(); this.go('refeicao', { draftMeal: m ? { ...m } : { id: null, type: 'Lanche', time: pad(n.getHours()) + ':' + pad(n.getMinutes()), desc: '', kcal: '', p: '', c: '', g: '' }, mealTried: false }); }
+  pickCatalog(c) {
+    if (this.state.catalogTarget === 'plano') {
+      this.setState(s => ({ sheet: null, catalogQ: '', draftPlan: { ...s.draftPlan, ex: [...s.draftPlan.ex, { id: uid(), name: c.name, type: c.type, sets: c.type === 'distancia' ? '1' : '3', a: c.type === 'carga' ? '10' : c.type === 'duracao' ? '1' : '5', b: c.type === 'duracao' ? '' : c.type === 'carga' ? '' : '30', rest: '60' }] } }));
+    } else {
+      this.setState(s => ({ sheet: null, catalogQ: '', session: { ...s.session, ex: [...s.session.ex, { id: uid(), name: c.name, type: c.type, planTxt: TYPE_LABEL[c.type], rest: 60, sets: [{ a: '', b: '', done: false }] }] } }));
+    }
+  }
+
+  goalVals(g) {
+    const s = num(g.start), c = num(g.current), t = num(g.target);
+    let pct = 0; if (s != null && c != null && t != null && t !== s) pct = Math.max(0, Math.min(100, Math.round((c - s) / (t - s) * 100)));
+    const u = g.unit ? ' ' + g.unit : '';
+    return { ...g, start: g.start + u, cur: g.current + u, target: g.target + u, pct, pctW: pct + '%',
+      aria: `${g.title}: ${pct}% do caminho entre início e meta`,
+      meta: `Início ${g.start}${u} · Meta ${g.target}${u}${g.deadline ? ' até ' + g.deadline : ''}`,
+      deadline: g.deadline ? 'Até ' + g.deadline : 'Sem prazo', onClick: () => this.openGoal(g) };
+  }
+
+  renderVals() {
+    const st = this.state;
+    const dir = DIR[this.props.direction] || DIR.B;
+    const mode = st.themeOverride || (this.props.theme && this.props.theme !== 'auto' ? this.props.theme : dir.def);
+    const pal = dir[mode];
+    const rootStyle = this.props.embedded ? { display: 'flex', justifyContent: 'center', padding: '10px' } : { minHeight: '100vh', boxSizing: 'border-box', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '24px', background: pal.page };
+    Object.entries(pal).forEach(([k, v]) => rootStyle['--' + k] = v);
+    ['fh', 'fb', 'tt', 'ls', 'hw', 'et', 'els', 'r', 'rb', 'chip', 'hs'].forEach(k => rootStyle['--' + k] = dir[k]);
+
+    const se = st.session;
+    let sess = { name: '', elapsed: '00:00', progress: '', pctW: '0%' };
+    if (se) {
+      const all = se.ex.flatMap(e => e.sets), done = all.filter(x => x.done).length;
+      const exDone = se.ex.filter(e => e.sets.length && e.sets.every(x => x.done)).length;
+      sess = { name: se.name, elapsed: mmss((st.now - se.startedAt) / 1000), progress: `${done} de ${all.length} séries · ${exDone} de ${se.ex.length} exercícios`, pctW: (all.length ? Math.round(done / all.length * 100) : 0) + '%' };
+    }
+    const restRem = st.restUntil ? Math.ceil((st.restUntil - st.now) / 1000) : 0;
+
+    const sessEx = se ? se.ex.map((e, i) => {
+      const [colA, colB] = COLS[e.type];
+      return { ...e, colA, colB, removeLabel: 'Remover ' + e.name,
+        onRemove: () => this.updSess(s => ({ ...s, ex: s.ex.filter((_, x) => x !== i) })),
+        onAddSet: () => this.updSess(s => ({ ...s, ex: s.ex.map((x, k) => { if (k !== i) return x; const last = x.sets[x.sets.length - 1] || { a: '', b: '' }; return { ...x, sets: [...x.sets, { a: last.a, b: last.b, done: false }] }; }) })),
+        sets: e.sets.map((t, j) => ({ ...t, n: j + 1, hasB: !!colB, noB: !colB,
+          aLabel: `${e.name}, série ${j + 1}, ${colA}`, bLabel: `${e.name}, série ${j + 1}, ${colB}`,
+          label: `${t.done ? 'Desmarcar' : 'Concluir'} série ${j + 1} de ${e.name}`,
+          inBg: t.done ? 'var(--surface2)' : 'var(--bg)',
+          bg: t.done ? 'var(--acc)' : 'transparent', bd: t.done ? 'var(--acc)' : 'var(--line)', fg: t.done ? 'var(--onAcc)' : 'var(--muted)',
+          onA: ev => this.updSet(i, j, { a: ev.target.value }), onB: ev => this.updSet(i, j, { b: ev.target.value }),
+          onToggle: () => { const nd = !t.done; this.updSet(i, j, { done: nd }); if (nd) this.setState({ restUntil: Date.now() + e.rest * 1000 }); }
+        })) };
+    }) : [];
+
+    const d0 = this.day(0);
+    const sumK = ms => ms.reduce((a, m) => a + (num(m.kcal) || 0), 0);
+    const day0 = { kcal: nf(sumK(d0.meals), 0), count: d0.meals.length + (d0.meals.length === 1 ? ' refeição' : ' refeições'),
+      sleep: d0.rec.sleep != null ? nf(d0.rec.sleep) + ' h' : '—', sleepSub: d0.rec.quality ? 'Qualidade: ' + d0.rec.quality.toLowerCase() : 'Não informado',
+      recov: d0.rec.recov ? d0.rec.recov + '/5' : '—', recovSub: d0.rec.rest ? 'Dia de descanso' : d0.rec.recov ? 'Percepção informada' : 'Não informado' };
+
+    const dd = this.day(st.dayOff), dt = dayAt(st.dayOff);
+    const macro = k => { const v = dd.meals.map(m => num(m[k])).filter(x => x != null); return v.length ? nf(v.reduce((a, b) => a + b, 0), 0) + ' g' : '—'; };
+    const dayV = { label: st.dayOff === 0 ? 'Hoje' : st.dayOff === -1 ? 'Ontem' : WD[dt.getDay()], date: fdate(dt),
+      kcal: nf(sumK(dd.meals), 0), count: dd.meals.length + (dd.meals.length === 1 ? ' refeição' : ' refeições'),
+      hasMacros: dd.meals.some(m => num(m.p) != null || num(m.c) != null || num(m.g) != null), p: macro('p'), c: macro('c'), g: macro('g'), empty: !dd.meals.length,
+      meals: [...dd.meals].sort((a, b) => a.time.localeCompare(b.time)).map(m => ({ ...m, kcal: num(m.kcal) != null ? nf(num(m.kcal), 0) + ' kcal' : '—', onClick: () => this.openMeal(m) })) };
+    const r = dd.rec;
+    const rec = { sleep: r.sleep != null ? nf(r.sleep) + ' h' : '—', rest: !!r.rest, recovTxt: r.recov ? r.recov + ' de 5' : 'Não informado',
+      track: r.rest ? 'var(--acc)' : 'var(--track)', knob: r.rest ? '23px' : '3px', knobBg: r.rest ? 'var(--onAcc)' : 'var(--muted)',
+      qualities: QUAL.map(q => ({ label: q, ...this.chip(r.quality === q), onClick: () => this.setRec({ quality: r.quality === q ? null : q }) })),
+      levels: [1, 2, 3, 4, 5].map(n => ({ n, aria: `Recuperação ${n} de 5`, ...this.chip(r.recov === n), onClick: () => this.setRec({ recov: n }) })) };
+
+    const mm = st.measures.find(x => x.key === st.mKey);
+    const vs = mm.pts.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), rng = mx - mn || 1;
+    const xy = mm.pts.map((p, i) => [mm.pts.length > 1 ? i / (mm.pts.length - 1) * 318 : 159, 120 - (p.v - mn) / rng * 110]);
+    const first = mm.pts[0], last = mm.pts[mm.pts.length - 1], dv = last.v - first.v;
+    const m = { label: mm.label, unit: mm.unit, last: nf(last.v), lastDate: last.d, firstDate: first.d,
+      delta: (dv === 0 ? 'Sem variação' : (dv > 0 ? '+' : '−') + nf(Math.abs(dv)) + ' ' + mm.unit) + ' desde ' + first.d,
+      pts: xy.map(p => p.join(',')).join(' '), fx: xy[0][0], fy: xy[0][1], lx: xy[xy.length - 1][0], ly: xy[xy.length - 1][1],
+      chartAria: `Gráfico de ${mm.label}: de ${nf(first.v)} ${mm.unit} em ${first.d} para ${nf(last.v)} ${mm.unit} em ${last.d}`,
+      inputPh: `Novo valor (${mm.unit})`, rows: [...mm.pts].reverse().slice(0, 4).map(p => ({ d: p.d, v: nf(p.v) + ' ' + mm.unit })) };
+
+    const dp = st.draftPlan;
+    const planEx = dp ? dp.ex.map((e, i) => ({ ...e, n: i + 1, typeLabel: TYPE_LABEL[e.type], removeLabel: 'Remover ' + e.name,
+      labA: e.type === 'carga' ? 'Reps' : e.type === 'duracao' ? 'Min' : 'Km', labB: e.type === 'carga' ? 'Carga (kg)' : 'Min', hasB: e.type !== 'duracao',
+      onSets: ev => this.updPlanEx(i, { sets: ev.target.value }), onA: ev => this.updPlanEx(i, { a: ev.target.value }),
+      onB: ev => this.updPlanEx(i, { b: ev.target.value }), onRest: ev => this.updPlanEx(i, { rest: ev.target.value }),
+      onRemove: () => this.setState(s => ({ draftPlan: { ...s.draftPlan, ex: s.draftPlan.ex.filter((_, x) => x !== i) } })) })) : [];
+
+    const q = norm(st.catalogQ.trim());
+    const catalogList = CATALOG.filter(c => !q || norm(c.name).includes(q) || norm(c.group).includes(q)).map(c => ({ ...c, typeLabel: TYPE_LABEL[c.type], onPick: () => this.pickCatalog(c) }));
+
+    const dg = st.draftGoal;
+    const goalErr = dg && st.goalTried ? (!dg.title.trim() ? 'Dê um nome ao objetivo.' : (num(dg.start) == null || num(dg.target) == null) ? 'Informe os valores de início e meta.' : '') : '';
+    const su = st.signup;
+    const signupErr = !su.tried ? '' : (!su.name.trim() || !/\S+@\S+\.\S+/.test(su.email) || su.pass.length < 8) ? 'Preencha nome, e-mail válido e senha com 8 ou mais caracteres.' : (!su.terms || !su.health) ? 'Para criar a conta, é preciso aceitar os termos e autorizar o tratamento dos dados de saúde.' : '';
+    const ck = on => ({ bg: on ? 'var(--acc)' : 'transparent', bd: on ? 'var(--acc)' : 'var(--muted)' });
+    const tc = ck(su.terms), hc = ck(su.health);
+    const isTab = st.screen === 'tab';
+
+    return {
+      rootStyle, scrollRef: this.scrollRef, colorScheme: mode === 'escuro' ? 'dark' : 'light',
+      isLogin: st.screen === 'login', isCadastro: st.screen === 'cadastro', isRecuperar: st.screen === 'recuperar',
+      isSessao: st.screen === 'sessao', isPlano: st.screen === 'plano', isObjetivo: st.screen === 'objetivo', isRefeicao: st.screen === 'refeicao',
+      isTab, isInicio: isTab && st.tab === 'inicio', isTreino: isTab && st.tab === 'treino', isProgresso: isTab && st.tab === 'progresso', isDiario: isTab && st.tab === 'diario', isConta: isTab && st.tab === 'conta',
+      tabs: [['inicio', 'Início'], ['treino', 'Treino'], ['progresso', 'Progresso'], ['diario', 'Diário'], ['conta', 'Conta']].map(([k, label]) => { const on = st.tab === k; return { label, current: on ? 'page' : undefined, fg: on ? 'var(--text)' : 'var(--muted)', fw: on ? 700 : 500, bar: on ? 'var(--acc)' : 'transparent', onClick: () => this.goTab(k) }; }),
+      goInicio: () => this.goTab('inicio'), goTreino: () => this.goTab('treino'), goProgresso: () => this.goTab('progresso'), goDiario: () => this.goTab('diario'),
+      goLogin: () => this.go('login'), goSignup: () => this.go('cadastro'), goRecover: () => this.go('recuperar', { recover: { email: st.login.email, sent: false, tried: false } }),
+      login: st.login, hasLoginErr: !!st.login.err, passType: st.showPass ? 'text' : 'password', passToggleLabel: st.showPass ? 'Ocultar' : 'Mostrar',
+      onLoginEmail: this.setObj('login', 'email'), onLoginPass: this.setObj('login', 'pass'), togglePass: () => this.setState({ showPass: !st.showPass }),
+      doLogin: () => { const l = st.login; if (!/\S+@\S+\.\S+/.test(l.email) || !l.pass) return this.setState({ login: { ...l, err: 'Informe e-mail e senha.' } }); this.setState({ login: { ...l, err: '', pass: '' } }); this.goTab('inicio'); },
+      signup: su, onSuName: this.setObj('signup', 'name'), onSuEmail: this.setObj('signup', 'email'), onSuPass: this.setObj('signup', 'pass'),
+      toggleTerms: () => this.setState({ signup: { ...su, terms: !su.terms } }), toggleHealth: () => this.setState({ signup: { ...su, health: !su.health } }),
+      termsBg: tc.bg, termsBd: tc.bd, healthBg: hc.bg, healthBd: hc.bd, hasSignupErr: !!signupErr, signupErr, signupOpacity: su.terms && su.health ? 1 : 0.55,
+      doSignup: () => { const ok = su.name.trim() && /\S+@\S+\.\S+/.test(su.email) && su.pass.length >= 8 && su.terms && su.health; if (!ok) return this.setState({ signup: { ...su, tried: true } }); this.setState({ profile: { ...st.profile, name: su.name.trim(), email: su.email }, signup: { ...su, tried: false } }); this.goTab('inicio'); this.showToast('Conta criada'); },
+      recover: st.recover, recoverNotSent: !st.recover.sent, hasRecErr: st.recover.tried && !/\S+@\S+\.\S+/.test(st.recover.email), onRecEmail: this.setObj('recover', 'email'),
+      doRecover: () => { const ok = /\S+@\S+\.\S+/.test(st.recover.email); this.setState({ recover: { ...st.recover, tried: true, sent: ok } }); },
+      todayLabel: WD[TODAY.getDay()] + ', ' + fdate(TODAY), firstName: st.profile.name.split(' ')[0],
+      hasSession: !!se, noSession: !se, sess, day0,
+      goSession: () => this.go('sessao'), goBackTab: () => this.go('tab'), startFree: () => this.startSession(null),
+      activeGoals: st.goals.filter(g => !g.done).map(g => this.goalVals(g)), doneGoals: st.goals.filter(g => g.done).map(g => this.goalVals(g)),
+      plansV: st.plans.map(p => ({ name: p.name, meta: `${p.ex.length} exercícios · ${p.ex.reduce((a, e) => a + (num(e.sets) || 0), 0)} séries`, list: p.ex.map(e => `${e.name} ${planText(e)}`).join(' · '),
+        onStart: () => this.startSession(p), onEdit: () => this.go('plano', { draftPlan: JSON.parse(JSON.stringify(p)) }) })),
+      history: st.history, newPlan: () => this.go('plano', { draftPlan: { id: null, name: 'Treino ' + String.fromCharCode(65 + st.plans.length) + ' — ', ex: [] } }),
+      measureChips: st.measures.map(x => ({ label: x.label, ...this.chip(x.key === st.mKey), onClick: () => this.setState({ mKey: x.key, mInput: '' }) })),
+      m, mInput: st.mInput, onMInput: e => this.setState({ mInput: e.target.value }),
+      addMeasure: () => { const v = num(st.mInput); if (v == null) return this.showToast('Informe um valor numérico'); this.setState(s => ({ mInput: '', measures: s.measures.map(x => x.key !== s.mKey ? x : { ...x, pts: [...x.pts, { d: fdate(TODAY), v }] }) })); this.showToast('Medição registrada'); },
+      newGoal: () => this.openGoal(null),
+      dayV, rec, isToday: st.dayOff === 0, nextOpacity: st.dayOff === 0 ? 0.35 : 1,
+      prevDay: () => this.setState({ dayOff: st.dayOff - 1 }), nextDay: () => st.dayOff < 0 && this.setState({ dayOff: st.dayOff + 1 }),
+      sleepMinus: () => this.setRec({ sleep: Math.max(0, (r.sleep ?? 7.5) - 0.5) }), sleepPlus: () => this.setRec({ sleep: Math.min(16, (r.sleep ?? 7) + 0.5) }),
+      toggleRest: () => this.setRec({ rest: !r.rest }), newMeal: () => this.openMeal(null),
+      profile: st.profile, onHeight: this.setObj('profile', 'height'),
+      modChips: MODS.map(x => { const on = st.profile.mods.includes(x); return { label: x, ...this.chip(on), onClick: () => this.setState(s => ({ profile: { ...s.profile, mods: on ? s.profile.mods.filter(y => y !== x) : [...s.profile.mods, x] } })) }; }),
+      levelChips: LEVELS.map(x => ({ label: x, ...this.chip(st.profile.level === x), onClick: () => this.setState(s => ({ profile: { ...s.profile, level: x } })) })),
+      themeChips: [['claro', 'Claro'], ['escuro', 'Escuro']].map(([k, label]) => ({ label, ...this.chip(mode === k), onClick: () => this.setState({ themeOverride: k }) })),
+      sendFeedback: e => { e.preventDefault(); this.showToast('Abrindo formulário de feedback'); },
+      doLogout: () => this.go('login'), openDelete: () => this.setState({ sheet: 'delete' }),
+      confirmDelete: () => { this.go('login', { login: { email: '', pass: '', err: '' } }); this.showToast('Conta excluída'); },
+      isResting: restRem > 0 && st.screen === 'sessao', restLeft: mmss(restRem),
+      restAdd: () => this.setState(s => ({ restUntil: s.restUntil + 15000 })), restSkip: () => this.setState({ restUntil: null }),
+      sessEx, sessEmpty: !!se && !se.ex.length,
+      openCatalogSess: () => this.setState({ sheet: 'catalog', catalogTarget: 'sessao', catalogQ: '' }),
+      openCatalogPlan: () => this.setState({ sheet: 'catalog', catalogTarget: 'plano', catalogQ: '' }),
+      openFinish: () => this.setState({ sheet: 'finish' }), closeSheet: () => this.setState({ sheet: null }),
+      sheetCatalog: st.sheet === 'catalog', sheetFinish: st.sheet === 'finish', sheetDelete: st.sheet === 'delete',
+      catalogQ: st.catalogQ, onCatQ: e => this.setState({ catalogQ: e.target.value }), catalogList, catalogEmpty: !catalogList.length,
+      finishSession: () => { const all = se.ex.flatMap(e => e.sets).filter(x => x.done).length; const mins = Math.max(1, Math.round((Date.now() - se.startedAt) / 60000));
+        this.setState(s => ({ history: [{ id: uid(), date: fdate(TODAY), name: se.name, meta: `${mins} min · ${all} ${all === 1 ? 'série' : 'séries'}` }, ...s.history], session: null, restUntil: null }));
+        this.goTab('treino'); this.showToast('Sessão registrada'); },
+      discardSession: () => { this.setState({ session: null, restUntil: null }); this.goTab('treino'); this.showToast('Sessão descartada'); },
+      draftPlan: dp || { name: '' }, planEx, planEmpty: !!dp && !dp.ex.length, planCanDelete: !!(dp && dp.id),
+      onPlanName: e => this.setState({ draftPlan: { ...dp, name: e.target.value } }),
+      savePlan: () => { if (!dp.name.trim()) return this.showToast('Dê um nome ao treino'); this.setState(s => ({ plans: dp.id ? s.plans.map(p => p.id === dp.id ? dp : p) : [...s.plans, { ...dp, id: uid() }] })); this.goTab('treino'); this.showToast('Plano salvo'); },
+      deletePlan: () => { this.setState(s => ({ plans: s.plans.filter(p => p.id !== dp.id) })); this.goTab('treino'); this.showToast('Plano excluído'); },
+      draftGoal: dg || {}, goalHeader: dg && dg.id ? 'Editar objetivo' : 'Novo objetivo', goalErr, hasGoalErr: !!goalErr,
+      goalIsEdit: !!(dg && dg.id), goalCanComplete: !!(dg && dg.id && !dg.done), goalIsDone: !!(dg && dg.done),
+      onGTitle: this.setObj('draftGoal', 'title'), onGUnit: this.setObj('draftGoal', 'unit'), onGStart: this.setObj('draftGoal', 'start'), onGCur: this.setObj('draftGoal', 'current'), onGTarget: this.setObj('draftGoal', 'target'), onGDeadline: this.setObj('draftGoal', 'deadline'),
+      saveGoal: () => { if (!dg.title.trim() || num(dg.start) == null || num(dg.target) == null) return this.setState({ goalTried: true }); const g = { ...dg, current: dg.current || dg.start };
+        this.setState(s => ({ goals: g.id ? s.goals.map(x => x.id === g.id ? g : x) : [...s.goals, { ...g, id: uid() }] })); this.goTab('progresso'); this.showToast('Objetivo salvo'); },
+      completeGoal: () => { this.setState(s => ({ goals: s.goals.map(x => x.id === dg.id ? { ...dg, done: true, doneAt: fdate(TODAY) } : x) })); this.goTab('progresso'); this.showToast('Objetivo concluído'); },
+      reopenGoal: () => { this.setState(s => ({ goals: s.goals.map(x => x.id === dg.id ? { ...dg, done: false, doneAt: null } : x) })); this.goTab('progresso'); },
+      deleteGoal: () => { this.setState(s => ({ goals: s.goals.filter(x => x.id !== dg.id) })); this.goTab('progresso'); this.showToast('Objetivo excluído'); },
+      draftMeal: st.draftMeal || {}, mealHeader: st.draftMeal && st.draftMeal.id ? 'Editar refeição' : 'Nova refeição', mealIsEdit: !!(st.draftMeal && st.draftMeal.id),
+      hasMealErr: st.mealTried && st.draftMeal && !st.draftMeal.desc.trim(),
+      mealTypes: MEAL_TYPES.map(x => ({ label: x, ...this.chip(st.draftMeal && st.draftMeal.type === x), onClick: () => this.setState(s => ({ draftMeal: { ...s.draftMeal, type: x } })) })),
+      onMTime: this.setObj('draftMeal', 'time'), onMDesc: this.setObj('draftMeal', 'desc'), onMKcal: this.setObj('draftMeal', 'kcal'), onMP: this.setObj('draftMeal', 'p'), onMC: this.setObj('draftMeal', 'c'), onMG: this.setObj('draftMeal', 'g'),
+      saveMeal: () => { const dm = st.draftMeal; if (!dm.desc.trim()) return this.setState({ mealTried: true });
+        this.setDay(d => ({ ...d, meals: dm.id ? d.meals.map(x => x.id === dm.id ? dm : x) : [...d.meals, { ...dm, id: uid() }] })); this.goTab('diario'); this.showToast('Refeição salva'); },
+      deleteMeal: () => { const dm = st.draftMeal; this.setDay(d => ({ ...d, meals: d.meals.filter(x => x.id !== dm.id) })); this.goTab('diario'); this.showToast('Refeição excluída'); },
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

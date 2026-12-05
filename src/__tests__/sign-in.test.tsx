@@ -1,12 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-import SignIn from '@/app/(auth)/sign-in';
+import { SignInScreen as SignIn } from '@/features/auth';
 
 const mockPost = jest.fn();
 const mockSignIn = jest.fn();
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/api/client', () => ({ api: { POST: (...args: unknown[]) => mockPost(...args) } }));
 jest.mock('@/auth/session', () => ({ useSession: () => ({ signIn: mockSignIn }) }));
 

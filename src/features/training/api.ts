@@ -64,6 +64,15 @@ export function useArchivePlan() {
   });
 }
 
+/** Exclui um plano nunca usado em sessão (T-10); os usados são arquivados. */
+export function useDeletePlan() {
+  const invalidate = useInvalidatePlans();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/plans/{id}', { params: { path: { id } } })),
+    onSuccess: invalidate,
+  });
+}
+
 // ---------- Sessões
 
 export function useCurrentSession() {

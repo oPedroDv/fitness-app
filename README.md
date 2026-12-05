@@ -34,12 +34,12 @@ O `tsc` passa a apontar as telas afetadas.
 ## Estrutura
 | Caminho | Conteúdo |
 |---|---|
-| `src/app/` | Rotas (Expo Router). `(auth)`: login, cadastro, recuperação; `(app)`: abas e telas de detalhe, protegidas por sessão (`Stack.Protected`). |
+| `src/app/` | Rotas finas (Expo Router): só exportam a tela da feature. `(auth)`: acesso; `(app)`: abas e telas empilhadas, protegidas por sessão (`Stack.Protected`). |
 | `src/api/` | Cliente tipado (`openapi-fetch`), erros Problem Details, tipos do contrato. |
 | `src/auth/` | Sessão e armazenamento do token (SecureStore; localStorage na web). |
-| `src/features/<módulo>/` | Consultas e mutações (TanStack Query) e componentes de cada módulo do backend. |
-| `src/lib/` | Formatação pt-BR, rótulos e regras dos tipos de registro de exercício. |
-| `src/ui/` | Componentes e tema (claro/escuro). |
+| `src/features/<área>/` | Uma por módulo do backend (`auth`, `account`, `goals`, `training`, `progress`, `nutrition`, `recovery`) e composições (`home`, `diary`): `api.ts`, `model/`, `components/`, `screens/` e `index.ts` (contrato público). |
+| `src/lib/` | Formatação pt-BR, datas, preferências do aparelho, vibração. |
+| `src/ui/` | Design system da direção B (`docs/design/handoff-direcao-b/`): tokens, fonte Figtree, componentes. Fronteiras verificadas pelo lint (ADR 0002). |
 
 ## Variáveis
 | Variável | Uso |

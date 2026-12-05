@@ -1,6 +1,6 @@
 import type { Session } from '@/api/types';
-import { draftFrom, nextSet, toRequest } from '@/features/training/session-draft';
-import { describePlanned, performedFields, plannedFields } from '@/lib/recording';
+import { canComplete, draftFrom, draftProgress, nextSet, toRequest } from '@/features/training/model/session-draft';
+import { describePlanned, performedFields, plannedFields } from '@/features/training/model/recording';
 
 const session: Session = {
   id: 's1',
@@ -10,7 +10,7 @@ const session: Session = {
       exerciseId: 'bench',
       exerciseName: 'Supino reto',
       recordingType: 'STRENGTH',
-      planned: { sets: 4, reps: 10, loadKg: 60 },
+      planned: { sets: 3, reps: 10, loadKg: 60, restSeconds: 90 },
       sets: [],
     },
     {
@@ -25,32 +25,62 @@ const session: Session = {
 describe('campos por tipo de registro (ADR 0013, T-06)', () => {
   it('espelha o backend', () => {
     expect(plannedFields('STRENGTH').map((f) => f.key)).toEqual(['sets', 'reps', 'loadKg', 'restSeconds']);
+    expect(plannedFields('REPETITIONS').map((f) => f.key)).toEqual(['sets', 'reps']);
+    expect(plannedFields('DURATION').map((f) => f.key)).toEqual(['durationSeconds']);
+    expect(plannedFields('DISTANCE_DURATION').map((f) => f.key)).toEqual(['distanceKm', 'durationSeconds']);
     expect(performedFields('STRENGTH').map((f) => f.key)).toEqual(['reps', 'loadKg']);
+    expect(performedFields('REPETITIONS').map((f) => f.key)).toEqual(['reps']);
     expect(performedFields('DURATION').map((f) => f.key)).toEqual(['durationSeconds']);
-    expect(describePlanned({ sets: 4, reps: 10, loadKg: 60 })).toContain('4 × 10');
+    expect(describePlanned({ sets: 4, reps: 10, loadKg: 60, restSeconds: 90 })).toBe('4 × 10 · 60 kg');
   });
 });
 
 describe('rascunho da sessão', () => {
-  it('mostra duração em minutos e devolve segundos à API', () => {
-    const draft = draftFrom(session);
-    expect(draft[1].sets[0].values).toEqual({ distanceKm: '5', durationSeconds: '27,5' });
-    const { body, errors } = toRequest(draft);
+  it('sessão de plano abre com as séries planejadas, a fazer; as gravadas chegam marcadas', () => {
+    const [bench, run] = draftFrom(session);
+    expect(bench.sets).toHaveLength(3);
+    expect(bench.sets.every((s) => !s.done)).toBe(true);
+    expect(bench.sets[0].values).toEqual({ reps: '10', loadKg: '60' });
+    expect(run.sets).toHaveLength(1);
+    expect(run.sets[0]).toMatchObject({ done: true, values: { distanceKm: '5', durationSeconds: '27,5' } });
+  });
+
+  it('só as séries marcadas vão para o servidor, em segundos', () => {
+    const [bench, run] = draftFrom(session);
+    const marked = { ...bench, sets: bench.sets.map((s, i) => ({ ...s, done: i === 0 })) };
+    const { body, errors } = toRequest([marked, run]);
     expect(errors).toEqual({});
-    expect(body[1]).toEqual({ exerciseId: 'run', sets: [{ distanceKm: 5, durationSeconds: 1650 }] });
+    expect(body).toEqual([
+      { exerciseId: 'bench', sets: [{ reps: 10, loadKg: 60 }] },
+      { exerciseId: 'run', sets: [{ distanceKm: 5, durationSeconds: 1650 }] },
+    ]);
   });
 
-  it('primeira série parte do planejado; as seguintes repetem a anterior', () => {
+  it('nova série repete a anterior', () => {
     const [bench] = draftFrom(session);
-    const first = nextSet(bench);
-    expect(first.values).toEqual({ reps: '10', loadKg: '60' });
-    const second = nextSet({ ...bench, sets: [{ key: 1, values: { reps: '8', loadKg: '62,5' } }] });
-    expect(second.values).toEqual({ reps: '8', loadKg: '62,5' });
+    const edited = { ...bench, sets: [{ ...bench.sets[0], values: { reps: '8', loadKg: '62,5' } }] };
+    expect(nextSet(edited)).toMatchObject({ done: false, values: { reps: '8', loadKg: '62,5' } });
   });
 
-  it('aponta erros de digitação no mesmo caminho usado pelo servidor', () => {
+  it('série só pode ser marcada com os valores obrigatórios do tipo', () => {
     const [bench] = draftFrom(session);
-    const { errors } = toRequest([{ ...bench, sets: [{ key: 1, values: { reps: '8,5', loadKg: 'x' } }] }]);
+    expect(canComplete(bench, bench.sets[0])).toBe(true);
+    expect(canComplete(bench, { ...bench.sets[0], values: { reps: '10', loadKg: '' } })).toBe(false);
+    expect(canComplete(bench, { ...bench.sets[0], values: { reps: '8,5', loadKg: '60' } })).toBe(false);
+  });
+
+  it('aponta erros de digitação no caminho do servidor, contando só as séries enviadas', () => {
+    const [bench] = draftFrom(session);
+    const sets = [
+      { ...bench.sets[0], done: false },
+      { ...bench.sets[1], done: true, values: { reps: '8,5', loadKg: 'x' } },
+    ];
+    const { errors } = toRequest([{ ...bench, sets }]);
     expect(Object.keys(errors).sort()).toEqual(['exercises[0].sets[0].loadKg', 'exercises[0].sets[0].reps']);
+  });
+
+  it('exercício conta como feito quando todas as séries estão marcadas', () => {
+    const [bench, run] = draftFrom(session);
+    expect(draftProgress([bench, run])).toEqual({ done: 1, total: 2 });
   });
 });
