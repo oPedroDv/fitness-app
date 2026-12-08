@@ -28,6 +28,7 @@ api.use({
     if (response.status === 401 && accessToken && !new URL(request.url).pathname.startsWith('/api/v1/auth/')) {
       onUnauthorized?.();
     }
-    return response;
+    // Sem `return response`: no React Native a resposta do fetch não é instância do `Response` global, e o
+    // openapi-fetch recusa o retorno. Não devolver nada mantém a resposta original.
   },
 });
