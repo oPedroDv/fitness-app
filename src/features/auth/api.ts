@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { api } from '@/api/client';
 import { unwrap } from '@/api/errors';
@@ -18,7 +18,14 @@ export type RegisterInput = {
   password: string;
   acceptTerms: boolean;
   acceptHealthDataConsent: boolean;
+  /** Versões exibidas ao usuário; o servidor recusa se não forem as vigentes. */
+  acceptedDocumentVersions?: Record<string, string>;
 };
+
+/** Documentos jurídicos vigentes (termos, privacidade, dados de saúde) e se o cadastro está aberto. */
+export function useLegalDocuments() {
+  return useQuery({ queryKey: ['legal-documents'], queryFn: () => unwrap(api.GET('/api/v1/legal-documents')) });
+}
 
 export function useRegister() {
   const { signIn } = useSession();

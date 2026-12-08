@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/legal-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["current_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/goals/{id}/progress": {
         parameters: {
             query?: never;
@@ -933,6 +949,9 @@ export interface components {
             password: string;
             acceptTerms?: boolean;
             acceptHealthDataConsent?: boolean;
+            acceptedDocumentVersions?: {
+                [key: string]: string;
+            };
         };
         "AuthDtos.TokenResponse": {
             accessToken?: string;
@@ -1086,6 +1105,16 @@ export interface components {
             unit?: string;
             /** Format: int32 */
             mealsWithoutValue?: number;
+        };
+        "LegalDocumentsController.DocumentResponse": {
+            /** @enum {string} */
+            type?: "TERMS_OF_USE" | "PRIVACY_POLICY" | "HEALTH_DATA";
+            version?: string;
+            url?: string;
+        };
+        "LegalDocumentsController.LegalDocumentsResponse": {
+            registrationAvailable?: boolean;
+            documents?: components["schemas"]["LegalDocumentsController.DocumentResponse"][];
         };
         PageResponseGoalView: {
             items?: components["schemas"]["GoalView"][];
@@ -2468,6 +2497,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DailySummaryView"];
+                };
+            };
+        };
+    };
+    current_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LegalDocumentsController.LegalDocumentsResponse"];
                 };
             };
         };

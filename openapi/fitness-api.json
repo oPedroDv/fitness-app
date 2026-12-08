@@ -2031,6 +2031,26 @@
                 }
             }
         },
+        "/api/v1/legal-documents": {
+            "get": {
+                "tags": [
+                    "legal-documents-controller"
+                ],
+                "operationId": "current_1",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LegalDocumentsController.LegalDocumentsResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/goals/{id}/progress": {
             "get": {
                 "tags": [
@@ -3001,6 +3021,12 @@
                     },
                     "acceptHealthDataConsent": {
                         "type": "boolean"
+                    },
+                    "acceptedDocumentVersions": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
                     }
                 },
                 "required": [
@@ -3396,6 +3422,37 @@
                     "mealsWithoutValue": {
                         "type": "integer",
                         "format": "int32"
+                    }
+                }
+            },
+            "LegalDocumentsController.DocumentResponse": {
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "TERMS_OF_USE",
+                            "PRIVACY_POLICY",
+                            "HEALTH_DATA"
+                        ]
+                    },
+                    "version": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                }
+            },
+            "LegalDocumentsController.LegalDocumentsResponse": {
+                "properties": {
+                    "registrationAvailable": {
+                        "type": "boolean"
+                    },
+                    "documents": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LegalDocumentsController.DocumentResponse"
+                        }
                     }
                 }
             },

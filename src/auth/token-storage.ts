@@ -2,30 +2,35 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 /**
- * Guarda o token de acesso: Keychain/Keystore via SecureStore no celular; `localStorage` na web, que não tem
- * armazenamento seguro equivalente (padrão da documentação do Expo Router).
+ * Guarda o token de acesso: Keychain/Keystore via SecureStore no celular. Na web, que não tem armazenamento
+ * seguro equivalente, o token fica só em memória: recarregar ou fechar a aba encerra a sessão, e um script
+ * injetado na página não encontra o token salvo no navegador (ADR 0019, V-09).
  */
 const KEY = 'fitness.accessToken';
 
+let webToken: string | null = null;
+
+/** Versões anteriores guardavam o token no `localStorage`; ele é apagado e não volta a ser usado. */
+function forgetLegacyWebToken() {
+  try {
+    globalThis.localStorage?.removeItem(KEY);
+  } catch {
+    // armazenamento indisponível: nada a apagar
+  }
+}
+
 export async function readToken(): Promise<string | null> {
   if (Platform.OS === 'web') {
-    try {
-      return globalThis.localStorage?.getItem(KEY) ?? null;
-    } catch {
-      return null;
-    }
+    forgetLegacyWebToken();
+    return webToken;
   }
   return SecureStore.getItemAsync(KEY);
 }
 
 export async function writeToken(token: string | null): Promise<void> {
   if (Platform.OS === 'web') {
-    try {
-      if (token === null) globalThis.localStorage?.removeItem(KEY);
-      else globalThis.localStorage?.setItem(KEY, token);
-    } catch {
-      // armazenamento indisponível: a sessão vale só enquanto o app estiver aberto
-    }
+    webToken = token;
+    forgetLegacyWebToken();
     return;
   }
   if (token === null) await SecureStore.deleteItemAsync(KEY);

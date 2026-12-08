@@ -1,33 +1,65 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
 import { Button, CheckboxRow, FieldError, Muted, T, TextField } from '@/ui';
 
-import { useRegister } from '../api';
+import { useLegalDocuments, useRegister } from '../api';
 import { AuthLayout } from '../components/auth-layout';
 import { PasswordField } from '../components/password-field';
 
-/** UC-ID-01: cadastro com aceite dos termos e do consentimento de dados de saúde (PD-03). */
+const DOCUMENT_LABELS: Record<string, string> = {
+  TERMS_OF_USE: 'Termos de uso',
+  PRIVACY_POLICY: 'Política de privacidade',
+  HEALTH_DATA: 'Consentimento de dados de saúde',
+};
+
+/** Só abre endereços web: o endereço vem do servidor, mas não deve abrir outro tipo de link. */
+function openDocument(url: string) {
+  if (/^https?:\/\//i.test(url)) {
+    void Linking.openURL(url);
+  }
+}
+
+/**
+ * UC-ID-01: cadastro com aceite dos termos e do consentimento de dados de saúde (PD-03). Os links e as versões dos
+ * documentos vêm do servidor; sem eles publicados, o cadastro fica fechado (ADR 0019, V-02).
+ */
 export function RegisterScreen() {
   const register = useRegister();
+  const legal = useLegalDocuments();
+  const documents = legal.data?.documents ?? [];
+  const closed = legal.data?.registrationAvailable === false;
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [acceptHealthDataConsent, setAcceptHealth] = useState(false);
   const [missingConsent, setMissingConsent] = useState(false);
-  const ready = acceptTerms && acceptHealthDataConsent;
+  const ready = acceptTerms && acceptHealthDataConsent && !closed;
   const error = register.error;
 
   const submit = () => {
+    if (closed) {
+      return;
+    }
     if (!ready) {
       setMissingConsent(true);
       return;
     }
     setMissingConsent(false);
-    register.mutate({ displayName: displayName.trim(), email: email.trim(), password, acceptTerms, acceptHealthDataConsent });
+    const acceptedDocumentVersions = documents.length
+      ? Object.fromEntries(documents.map((d) => [d.type ?? '', d.version ?? '']))
+      : undefined;
+    register.mutate({
+      displayName: displayName.trim(),
+      email: email.trim(),
+      password,
+      acceptTerms,
+      acceptHealthDataConsent,
+      acceptedDocumentVersions,
+    });
   };
 
   return (
@@ -65,11 +97,28 @@ export function RegisterScreen() {
           onChange={setAcceptHealth}
         />
         <FieldError message={fieldError(error, 'acceptHealthDataConsent')} />
+        {documents.length > 0 && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, paddingTop: 4 }}>
+            {documents.map((d) => (
+              <T
+                key={d.type}
+                variant="bodySm"
+                weight="semibold"
+                color="accentInk"
+                accessibilityRole="link"
+                onPress={() => d.url && openDocument(d.url)}>
+                {DOCUMENT_LABELS[d.type ?? ''] ?? d.type}
+              </T>
+            ))}
+          </View>
+        )}
       </View>
       <Muted size={13}>Os textos dos termos e do consentimento estão em validação jurídica.</Muted>
       <FieldError
         message={
-          missingConsent && !ready
+          closed
+            ? 'O cadastro está temporariamente indisponível. Tente novamente mais tarde.'
+            : missingConsent && !ready
             ? 'Para criar a conta, aceite os termos e autorize o uso dos dados de saúde.'
             : bannerMessage(error, ['displayName', 'email', 'password', 'acceptTerms', 'acceptHealthDataConsent'])
         }
