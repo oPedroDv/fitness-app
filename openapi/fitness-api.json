@@ -1901,6 +1901,43 @@
                 }
             }
         },
+        "/api/v1/sessions/last-performances": {
+            "get": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "lastPerformances",
+                "parameters": [
+                    {
+                        "name": "exerciseIds",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExerciseHistoryViews.LastPerformanceView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/sessions/current": {
             "get": {
                 "tags": [
@@ -2081,6 +2118,55 @@
                     }
                 }
             }
+        },
+        "/api/v1/exercises/{id}/evolution": {
+            "get": {
+                "tags": [
+                    "exercise-controller"
+                ],
+                "operationId": "evolution_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExerciseHistoryViews.EvolutionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2203,6 +2289,9 @@
                         "items": {
                             "$ref": "#/components/schemas/SessionView.SetView"
                         }
+                    },
+                    "personalRecord": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -3185,6 +3274,28 @@
                     }
                 }
             },
+            "ExerciseHistoryViews.LastPerformanceView": {
+                "properties": {
+                    "exerciseId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sessionId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "sets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SessionView.SetView"
+                        }
+                    }
+                }
+            },
             "PageResponseRecoveryRecordView": {
                 "properties": {
                     "items": {
@@ -3553,6 +3664,88 @@
                     "totalPages": {
                         "type": "integer",
                         "format": "int32"
+                    }
+                }
+            },
+            "ExerciseHistoryViews.EvolutionView": {
+                "properties": {
+                    "exerciseId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "recordingType": {
+                        "type": "string",
+                        "enum": [
+                            "STRENGTH",
+                            "REPETITIONS",
+                            "DURATION",
+                            "DISTANCE_DURATION"
+                        ]
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "points": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExerciseHistoryViews.Point"
+                        }
+                    },
+                    "first": {
+                        "$ref": "#/components/schemas/ExerciseHistoryViews.Point"
+                    },
+                    "last": {
+                        "$ref": "#/components/schemas/ExerciseHistoryViews.Point"
+                    },
+                    "absoluteChange": {
+                        "type": "number"
+                    },
+                    "personalBest": {
+                        "$ref": "#/components/schemas/ExerciseHistoryViews.Point"
+                    }
+                }
+            },
+            "ExerciseHistoryViews.Point": {
+                "properties": {
+                    "sessionId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "value": {
+                        "type": "number"
+                    },
+                    "reps": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "loadKg": {
+                        "type": "number"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "distanceKm": {
+                        "type": "number"
+                    },
+                    "paceSecondsPerKm": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "personalRecord": {
+                        "type": "boolean"
                     }
                 }
             }

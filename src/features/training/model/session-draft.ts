@@ -1,4 +1,4 @@
-import type { PlannedParameters, RecordingType, Session, SetInput } from '@/api/types';
+import type { LastPerformance, PlannedParameters, RecordingType, Session, SetInput } from '@/api/types';
 
 import { readFieldValues, toFieldValues, type FieldValues } from './fields';
 import { isSetComplete, performedFields, type FieldKey } from './recording';
@@ -15,6 +15,10 @@ export type DraftExercise = {
   recordingType: RecordingType;
   planned?: PlannedParameters;
   sets: DraftSet[];
+  /** O que foi feito da última vez neste exercício (UC-TR-15); chega depois do rascunho. */
+  last?: LastPerformance;
+  /** A última vez já foi aplicada às séries; não reaplicar quando a consulta voltar. */
+  lastApplied?: boolean;
 };
 
 let nextKey = 1;
@@ -46,16 +50,47 @@ export function plannedSets(exercise: DraftExercise): DraftSet[] {
   return Array.from({ length: count }, () => nextSet({ ...exercise, sets: [] }));
 }
 
-/** Nova série: repete a anterior ou, na primeira, parte do planejado (repetições, carga, duração, distância). */
+/**
+ * Nova série: repete a anterior; a primeira parte da última vez (UC-TR-15, ADR 0020) ou, sem ela, do planejado.
+ */
 export function nextSet(exercise: DraftExercise): DraftSet {
-  const last = exercise.sets.at(-1);
-  if (last) return { key: draftKey(), values: { ...last.values }, done: false };
-  const specs = performedFields(exercise.recordingType);
+  const previous = exercise.sets.at(-1);
+  if (previous) return { key: draftKey(), values: { ...previous.values }, done: false };
+  return { key: draftKey(), values: startingValues(exercise), done: false };
+}
+
+function plannedValues(exercise: DraftExercise): FieldValues {
+  return toFieldValues(performedFields(exercise.recordingType), exercise.planned as Partial<Record<FieldKey, number>>);
+}
+
+/** Valores de partida: a primeira série da última vez, se houver; senão o planejado. */
+function startingValues(exercise: DraftExercise): FieldValues {
+  const first = exercise.last?.sets?.[0];
+  if (first) return toFieldValues(performedFields(exercise.recordingType), first as Partial<Record<FieldKey, number>>);
+  return plannedValues(exercise);
+}
+
+/**
+ * Aplica a última vez a um exercício do rascunho, uma única vez. As séries ainda intocadas (com os valores do
+ * planejado e não marcadas) passam a partir da última vez; o que o usuário já digitou ou marcou fica como está.
+ */
+export function applyLast(exercise: DraftExercise, last: LastPerformance | undefined): DraftExercise {
+  if (exercise.lastApplied) return exercise;
+  const next: DraftExercise = { ...exercise, last, lastApplied: true };
+  if (!last?.sets?.length) return next;
+  const planned = JSON.stringify(plannedValues(exercise));
+  const start = startingValues(next);
   return {
-    key: draftKey(),
-    values: toFieldValues(specs, exercise.planned as Partial<Record<FieldKey, number>>),
-    done: false,
+    ...next,
+    sets: exercise.sets.map((set) =>
+      !set.done && JSON.stringify(set.values) === planned ? { ...set, values: { ...start } } : set,
+    ),
   };
+}
+
+/** Exercícios da sessão concluída que bateram o recorde pessoal (UC-TR-16). */
+export function recordNames(session: Session): string[] {
+  return [...new Set((session.exercises ?? []).filter((e) => e.personalRecord).map((e) => e.exerciseName ?? ''))].filter(Boolean);
 }
 
 /** A série pode ser marcada? Valores válidos e os obrigatórios do tipo preenchidos (T-06). */

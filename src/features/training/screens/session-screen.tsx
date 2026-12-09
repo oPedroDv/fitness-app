@@ -19,16 +19,18 @@ import {
   SheetTitle,
   StackHeader,
   T,
+  TextButton,
   TextField,
   useColors,
   useToast,
 } from '@/ui';
 
-import { useDeleteSession, useFinishSession, useSaveSessionExercises, useSession } from '../api';
+import { useDeleteSession, useFinishSession, useLastPerformances, useSaveSessionExercises, useSession } from '../api';
 import { CatalogSheet } from '../components/catalog-sheet';
 import { ExerciseCard } from '../components/exercise-card';
 import { describeSet, performedFields } from '../model/recording';
 import {
+  applyLast,
   canComplete,
   clock,
   draftFrom,
@@ -37,6 +39,7 @@ import {
   nextSet,
   plannedSets,
   progressText,
+  recordNames,
   toRequest,
   type DraftExercise,
   type DraftSet,
@@ -115,6 +118,14 @@ function Recording({ id }: { id: string }) {
     setLastSent(JSON.stringify(toRequest(initial).body) + (data.notes ?? ''));
   }
 
+  // Última vez (UC-TR-15): chega depois do rascunho e preenche as séries ainda intocadas, uma vez por exercício.
+  const last = useLastPerformances(draft.map((e) => e.exerciseId));
+  useEffect(() => {
+    if (!last.data) return;
+    const byId = new Map(last.data.map((l) => [l.exerciseId, l]));
+    setDraft((d) => d.map((e) => (!e.lastApplied && byId.has(e.exerciseId) ? applyLast(e, byId.get(e.exerciseId)) : e)));
+  }, [last.data, setDraft]);
+
   // Fim do descanso: vibra e some.
   useEffect(() => {
     if (restUntil === null) return;
@@ -163,8 +174,10 @@ function Recording({ id }: { id: string }) {
       return;
     }
     finish.mutate(undefined, {
-      onSuccess: () => {
-        toast('Sessão registrada');
+      onSuccess: (finished) => {
+        const records = recordNames(finished);
+        if (records.length) haptics.done();
+        toast(records.length ? `Sessão registrada · novo recorde: ${records.join(', ')}` : 'Sessão registrada');
         router.replace('/training');
       },
     });
@@ -366,7 +379,21 @@ function Completed({ id }: { id: string }) {
           {(data.exercises ?? []).length === 0 ? <Muted>Nenhum exercício registrado.</Muted> : null}
           {(data.exercises ?? []).map((exercise, i) => (
             <Card key={`${exercise.exerciseId}-${i}`} padding={16}>
-              <T weight="bold" size={17}>{exercise.exerciseName}</T>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T weight="bold" size={17}>{exercise.exerciseName}</T>
+                  {exercise.personalRecord ? (
+                    <T variant="small" weight="bold" color="accentInk">Recorde pessoal</T>
+                  ) : null}
+                </View>
+                {exercise.exerciseId ? (
+                  <TextButton
+                    title="Evolução ›"
+                    accessibilityLabel={`Evolução de ${exercise.exerciseName}`}
+                    onPress={() => router.push(`/exercise/${exercise.exerciseId}`)}
+                  />
+                ) : null}
+              </View>
               {(exercise.sets ?? []).length === 0 ? <Muted>Sem séries registradas.</Muted> : null}
               {(exercise.sets ?? []).map((set, j) => (
                 <T key={j} variant="bodySm" numeric>

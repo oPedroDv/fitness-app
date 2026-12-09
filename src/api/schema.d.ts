@@ -532,6 +532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/last-performances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lastPerformances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/current": {
         parameters: {
             query?: never;
@@ -628,6 +644,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exercises/{id}/evolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["evolution_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -680,6 +712,7 @@ export interface components {
             recordingType?: "STRENGTH" | "REPETITIONS" | "DURATION" | "DISTANCE_DURATION";
             planned?: components["schemas"]["PlannedParameters"];
             sets?: components["schemas"]["SessionView.SetView"][];
+            personalRecord?: boolean;
         };
         "SessionView.SetView": {
             /** Format: int32 */
@@ -1009,6 +1042,15 @@ export interface components {
             /** Format: date-time */
             correctedAt?: string;
         };
+        "ExerciseHistoryViews.LastPerformanceView": {
+            /** Format: uuid */
+            exerciseId?: string;
+            /** Format: uuid */
+            sessionId?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            sets?: components["schemas"]["SessionView.SetView"][];
+        };
         PageResponseRecoveryRecordView: {
             items?: components["schemas"]["RecoveryRecordView"][];
             /** Format: int32 */
@@ -1155,6 +1197,38 @@ export interface components {
             totalItems?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        "ExerciseHistoryViews.EvolutionView": {
+            /** Format: uuid */
+            exerciseId?: string;
+            /** @enum {string} */
+            recordingType?: "STRENGTH" | "REPETITIONS" | "DURATION" | "DISTANCE_DURATION";
+            unit?: string;
+            /** Format: date-time */
+            from?: string;
+            /** Format: date-time */
+            to?: string;
+            points?: components["schemas"]["ExerciseHistoryViews.Point"][];
+            first?: components["schemas"]["ExerciseHistoryViews.Point"];
+            last?: components["schemas"]["ExerciseHistoryViews.Point"];
+            absoluteChange?: number;
+            personalBest?: components["schemas"]["ExerciseHistoryViews.Point"];
+        };
+        "ExerciseHistoryViews.Point": {
+            /** Format: uuid */
+            sessionId?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            value?: number;
+            /** Format: int32 */
+            reps?: number;
+            loadKg?: number;
+            /** Format: int32 */
+            durationSeconds?: number;
+            distanceKm?: number;
+            /** Format: int32 */
+            paceSecondsPerKm?: number;
+            personalRecord?: boolean;
         };
     };
     responses: never;
@@ -2414,6 +2488,28 @@ export interface operations {
             };
         };
     };
+    lastPerformances: {
+        parameters: {
+            query: {
+                exerciseIds: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExerciseHistoryViews.LastPerformanceView"][];
+                };
+            };
+        };
+    };
     current: {
         parameters: {
             query?: never;
@@ -2539,6 +2635,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["GoalProgressView"];
+                };
+            };
+        };
+    };
+    evolution_1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExerciseHistoryViews.EvolutionView"];
                 };
             };
         };

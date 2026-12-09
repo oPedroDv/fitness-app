@@ -1,10 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { Pressable, TextInput, View } from 'react-native';
+
+import { formatDate } from '@/lib/format';
 
 import { Card, FieldError, font, radius, size, T, TextButton, useColors } from '@/ui';
 
 import type { DraftExercise, DraftSet } from '../model/session-draft';
-import { describePlanned, performedFields } from '../model/recording';
+import { describePlanned, describeSet, performedFields } from '../model/recording';
 
 const COLUMNS = { n: 36, check: size.setCheck };
 
@@ -30,6 +33,10 @@ export function ExerciseCard({
   const c = useColors();
   const fields = performedFields(exercise.recordingType);
   const planned = describePlanned(exercise.planned);
+  const lastSets = exercise.last?.sets ?? [];
+  const lastText = lastSets.length
+    ? `Última vez, ${formatDate(exercise.last?.startedAt)}: ${lastSets.slice(0, 3).map(describeSet).join(', ')}${lastSets.length > 3 ? ` e mais ${lastSets.length - 3}` : ''}`
+    : '';
   const cell = { flex: 1, minWidth: 0 } as const;
   let doneIndex = -1;
 
@@ -38,7 +45,18 @@ export function ExerciseCard({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <View style={{ flex: 1, gap: 2, paddingTop: 4 }}>
           <T weight="bold" size={17}>{exercise.exerciseName}</T>
-          {planned ? <T variant="small" color="muted">{planned}</T> : null}
+          {planned ? <T variant="small" color="muted">Planejado: {planned}</T> : null}
+          {lastText ? (
+            <T variant="small" color="accentInk" weight="semibold" accessibilityLabel={lastText}>{lastText}</T>
+          ) : null}
+          {lastText ? (
+            <TextButton
+              title="Ver evolução ›"
+              onPress={() => router.push(`/exercise/${exercise.exerciseId}`)}
+              accessibilityLabel={`Evolução de ${exercise.exerciseName}`}
+              style={{ alignSelf: 'flex-start' }}
+            />
+          ) : null}
         </View>
         <TextButton title="Remover" tone="muted" onPress={onRemove} accessibilityLabel={`Remover ${exercise.exerciseName}`} />
       </View>

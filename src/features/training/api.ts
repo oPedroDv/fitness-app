@@ -13,6 +13,32 @@ export function useExerciseSearch(q: string) {
   });
 }
 
+export function useExercise(id: string) {
+  return useQuery({
+    queryKey: ['exercise', id],
+    queryFn: () => unwrap(api.GET('/api/v1/exercises/{id}', { params: { path: { id } } })),
+  });
+}
+
+/** UC-TR-15: a última vez de cada exercício (sessão concluída mais recente com séries dele). */
+export function useLastPerformances(exerciseIds: string[]) {
+  const ids = [...new Set(exerciseIds)].sort();
+  return useQuery({
+    queryKey: ['last-performance', ids],
+    enabled: ids.length > 0,
+    queryFn: () =>
+      unwrap(api.GET('/api/v1/sessions/last-performances', { params: { query: { exerciseIds: ids } } })),
+  });
+}
+
+/** UC-TR-16: evolução e recorde pessoal de um exercício em todo o histórico. */
+export function useExerciseEvolution(id: string) {
+  return useQuery({
+    queryKey: ['exercise-evolution', id],
+    queryFn: () => unwrap(api.GET('/api/v1/exercises/{id}/evolution', { params: { path: { id } } })),
+  });
+}
+
 export function useCreateCustomExercise() {
   const client = useQueryClient();
   return useMutation({
@@ -104,6 +130,8 @@ function useInvalidateSessions() {
       client.invalidateQueries({ queryKey: ['session'] }),
       client.invalidateQueries({ queryKey: ['sessions'] }),
       client.invalidateQueries({ queryKey: ['plans'] }),
+      client.invalidateQueries({ queryKey: ['last-performance'] }),
+      client.invalidateQueries({ queryKey: ['exercise-evolution'] }),
     ]);
 }
 
