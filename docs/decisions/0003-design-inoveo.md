@@ -35,3 +35,16 @@ instalado, no lugar de Material Symbols Rounded (sem peso fino nem variante arre
 - A Figtree e os componentes antigos saem quando a última tela migrar (fase 7).
 - O que o protótipo não define (ex.: estado "concluído" dos botões) segue o padrão mais próximo do protótipo e é
   listado no relatório de cada fase.
+
+## Fases 2 e 3 (2026-12-10)
+- **Barra inferior:** estilo "Rotas" do protótipo, com as 5 abas atuais e sem o "+" central (logo, sem a folha de
+  ações rápidas). Mini barra da sessão em andamento acima da barra, em todas as abas menos o Início.
+- **Início:** cabeçalho (marca e avatar, sem notificações), saudação, progresso da semana, treino de hoje,
+  3 indicadores e nutrição. Saíram do Início "Resumo do dia" e "Objetivos ativos" (continuam no Diário e em Progresso).
+  - Progresso da semana = séries feitas ÷ séries planejadas do plano de referência, até 100%, com a semana anterior e
+    barras de 6 semanas. Dados do novo `GET /api/v1/sessions/weekly-summary` (UC-TR-24 do backend).
+  - Indicadores: volume e tempo da semana (minigráfico das 6 semanas) e peso corporal (últimas 8 medições), no lugar
+    de "Calorias hoje".
+  - Nutrição sem anel de meta: kcal do dia e totais de proteínas, carboidratos e gorduras.
+  - Treino de hoje sem foto (o app não tem imagens) e sem "nível": mostra a duração média das vezes anteriores e o
+    número de exercícios.

@@ -1901,6 +1901,45 @@
                 }
             }
         },
+        "/api/v1/sessions/weekly-summary": {
+            "get": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "weeklySummary",
+                "parameters": [
+                    {
+                        "name": "zone",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "weeks",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklySummaryView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/sessions/last-performances": {
             "get": {
                 "tags": [
@@ -3271,6 +3310,86 @@
                     "correctedAt": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                }
+            },
+            "WeeklySummaryView": {
+                "properties": {
+                    "zone": {
+                        "type": "string"
+                    },
+                    "plan": {
+                        "$ref": "#/components/schemas/WeeklySummaryView.PlanReference"
+                    },
+                    "nextWorkout": {
+                        "$ref": "#/components/schemas/WeeklySummaryView.NextWorkout"
+                    },
+                    "weeks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklySummaryView.Week"
+                        }
+                    }
+                }
+            },
+            "WeeklySummaryView.NextWorkout": {
+                "properties": {
+                    "planId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "workoutId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "exerciseCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "averageDurationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "WeeklySummaryView.PlanReference": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "plannedSets": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "WeeklySummaryView.Week": {
+                "properties": {
+                    "weekStart": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sessions": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "setsDone": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "volumeKg": {
+                        "type": "number"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },

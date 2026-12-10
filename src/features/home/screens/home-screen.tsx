@@ -1,14 +1,20 @@
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useAccount } from '@/features/account';
-import { GoalCard, useGoals } from '@/features/goals';
 import { useDailyMeals } from '@/features/nutrition';
-import { useRecoveryOf } from '@/features/recovery';
-import { clock, progressText, sessionProgress, useCurrentSession, useStartSession } from '@/features/training';
+import { useMeasurements } from '@/features/progress';
+import { clock, progressText, sessionProgress, useCurrentSession, useStartSession, useWeeklySummary } from '@/features/training';
 import { formatNumber, localDate } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
-import { Button, Card, Empty, Eyebrow, FieldError, H1, ProgressBar, radius, Screen, Section, T, useColors } from '@/ui';
+import { DSScreen, DSText, useDS } from '@/ui/inoveo';
+
+import { AppHeader } from '../components/app-header';
+import { MetricCard } from '../components/metric-card';
+import { NutritionCard } from '../components/nutrition-card';
+import { type TodayWorkout, TodayWorkoutCard } from '../components/today-workout-card';
+import { WeeklyProgressCard } from '../components/weekly-progress-card';
+import { estimatedDuration, formatMinutes, formatVolume, weekProgress } from '../model/home-summary';
 
 function greeting(hour: number) {
   if (hour < 12) return 'Bom dia';
@@ -16,124 +22,138 @@ function greeting(hour: number) {
   return 'Boa noite';
 }
 
-function todayLabel(date: Date) {
-  const weekday = date.toLocaleDateString('pt-BR', { weekday: 'long' });
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${date.toLocaleDateString('pt-BR')}`;
+function initialsOf(name: string | undefined) {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
-/** Início: sessão em andamento, resumo do dia e objetivos ativos. */
+/**
+ * Início INOVEO (plano, fase 3): cabeçalho → saudação → progresso da semana → treino de hoje → 3 indicadores →
+ * nutrição. Sem metas, sem água e sem Comunidade (ADR 0003).
+ */
 export function HomeScreen() {
-  const c = useColors();
+  const { c } = useDS();
   const account = useAccount();
   const current = useCurrentSession();
-  const goals = useGoals(['ACTIVE']);
-  const today = localDate();
-  const meals = useDailyMeals(today);
-  const recovery = useRecoveryOf(today);
+  const summary = useWeeklySummary();
+  const meals = useDailyMeals(localDate());
+  const weight = useMeasurements('BODY_WEIGHT');
   const start = useStartSession();
   const now = useNow(1000);
-  const session = current.data;
-  const refresh = () => Promise.all([account.refetch(), current.refetch(), goals.refetch(), meals.refetch(), recovery.refetch()]);
-  const firstName = account.data?.displayName?.split(' ')[0];
-  const progress = session ? sessionProgress(session) : undefined;
 
-  const r = recovery.data;
-  const mealCount = meals.data?.meals?.length ?? 0;
-  const summary = [
-    {
-      title: 'Alimentação',
-      value: meals.data?.energyKcal?.total != null ? `${formatNumber(meals.data.energyKcal.total)} kcal` : '—',
-      detail: mealCount ? `${mealCount} ${mealCount === 1 ? 'refeição' : 'refeições'}` : 'Nada registrado',
-    },
-    {
-      title: 'Sono',
-      value: r?.sleepHours != null ? `${formatNumber(r.sleepHours)} h` : '—',
-      detail: r?.sleepQuality ? `Qualidade ${r.sleepQuality} de 5` : 'Não informado',
-    },
-    {
-      title: 'Recuperação',
-      value: r?.recoveryPerception ? `${r.recoveryPerception} de 5` : '—',
-      detail: r?.restDay ? 'Dia de descanso' : r ? 'Registrado' : 'Não informado',
-    },
-  ];
+  const refresh = () => Promise.all([account.refetch(), current.refetch(), summary.refetch(), meals.refetch(), weight.refetch()]);
+  const name = account.data?.displayName;
+  const firstName = name?.split(' ')[0];
+
+  const weeks = summary.data?.weeks ?? [];
+  const plan = summary.data?.plan;
+  const next = summary.data?.nextWorkout;
+  const progress = weekProgress(weeks, plan?.plannedSets);
+  const thisWeek = weeks[weeks.length - 1];
+
+  const session = current.data;
+  const today: TodayWorkout = session
+    ? {
+        kicker: 'Sessão em andamento',
+        name: session.workoutName ?? 'Treino livre',
+        meta: [
+          { icon: 'timer', text: clock(session.startedAt ? (now - new Date(session.startedAt).getTime()) / 1000 : 0) },
+          { icon: 'check-circle', text: progressText(sessionProgress(session)) },
+        ],
+        cta: 'Continuar treino',
+      }
+    : next
+      ? {
+          kicker: 'Seu treino de hoje',
+          name: next.name ?? 'Treino',
+          meta: [
+            ...(estimatedDuration(next.averageDurationSeconds) ? [{ icon: 'schedule' as const, text: estimatedDuration(next.averageDurationSeconds)! }] : []),
+            { icon: 'format-list-bulleted', text: `${next.exerciseCount ?? 0} ${next.exerciseCount === 1 ? 'exercício' : 'exercícios'}` },
+          ],
+          cta: 'Iniciar treino',
+        }
+      : { kicker: 'Seu treino de hoje', name: 'Treino livre', meta: [{ icon: 'edit', text: 'Monte a sessão enquanto treina' }], cta: 'Iniciar treino' };
+
+  const startToday = () => {
+    if (session?.id) return router.push(`/session/${session.id}`);
+    if (start.isPending) return;
+    start.mutate(next ? { planId: next.planId, workoutId: next.workoutId } : {}, {
+      onSuccess: (s) => s.id && router.push(`/session/${s.id}`),
+    });
+  };
+
+  const weights = (weight.data?.items ?? []).slice(0, 8).reverse();
+  const lastWeight = weights[weights.length - 1];
 
   return (
-    <Screen refreshing={account.isRefetching || current.isRefetching} onRefresh={refresh} contentStyle={{ paddingTop: 8 }}>
-      <View style={{ gap: 4 }}>
-        <Eyebrow>{todayLabel(new Date(now))}</Eyebrow>
-        <H1>
+    <DSScreen refreshing={account.isRefetching || summary.isRefetching} onRefresh={refresh}>
+      <AppHeader initials={initialsOf(name)} />
+
+      <View style={{ paddingTop: 8, paddingBottom: 6 }}>
+        <DSText variant="display">
           {greeting(new Date(now).getHours())}
-          {firstName ? `, ${firstName}` : ''}
-        </H1>
+          {firstName ? (
+            <>
+              {', '}
+              <DSText variant="display" tone="brand">{`${firstName}!`}</DSText>
+            </>
+          ) : null}
+        </DSText>
+        <DSText tone="secondary" style={{ marginTop: 8, fontSize: 15, lineHeight: 21 }}>
+          Continue evoluindo. Você está indo muito bem! 💪
+        </DSText>
       </View>
 
-      {session && progress ? (
-        <Card gap={10}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent2 }} />
-            <T variant="label" color="muted" numeric>
-              Sessão em andamento · {clock(session.startedAt ? (now - new Date(session.startedAt).getTime()) / 1000 : 0)}
-            </T>
-          </View>
-          <T variant="cardTitle">{session.workoutName ?? 'Treino livre'}</T>
-          <T variant="bodySm" color="muted">{progressText(progress)}</T>
-          {progress.total ? <ProgressBar percent={(progress.done / progress.total) * 100} tone="accent" label="Exercícios concluídos" /> : null}
-          <Button title="Continuar" height="sm" onPress={() => router.push(`/session/${session.id}`)} style={{ marginTop: 4 }} />
-        </Card>
-      ) : (
-        <Card gap={12}>
-          <T variant="bodySm" color="muted">Nenhuma sessão em andamento.</T>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button
-              title="Treino livre"
-              height="sm"
-              flex
-              loading={start.isPending}
-              onPress={() => start.mutate({}, { onSuccess: (s) => s.id && router.push(`/session/${s.id}`) })}
-            />
-            <Button title="Ver planos" height="sm" variant="secondary" flex onPress={() => router.push('/training')} />
-          </View>
-          <FieldError message={start.error?.message} />
-        </Card>
-      )}
+      <WeeklyProgressCard series={progress.series} current={progress.current} delta={progress.delta} hasPlan={!!plan} />
 
-      <Section title="Resumo do dia" action="Abrir diário" onAction={() => router.push('/diary')}>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {summary.map((item) => (
-            <Pressable
-              key={item.title}
-              onPress={() => router.push('/diary')}
-              accessibilityRole="button"
-              accessibilityLabel={`${item.title}: ${item.value}, ${item.detail}. Abrir diário`}
-              style={({ pressed }) => ({
-                flex: 1,
-                minHeight: 112,
-                backgroundColor: c.surface,
-                borderWidth: 1,
-                borderColor: c.line,
-                borderRadius: radius.card,
-                padding: 14,
-                justifyContent: 'space-between',
-                opacity: pressed ? 0.85 : 1,
-              })}>
-              <Eyebrow>{item.title}</Eyebrow>
-              <View>
-                <T variant="h2" size={18} numeric numberOfLines={1} adjustsFontSizeToFit>{item.value}</T>
-                <T variant="small" size={12} color="muted" numberOfLines={2}>{item.detail}</T>
-              </View>
-            </Pressable>
-          ))}
-        </View>
-      </Section>
+      <TodayWorkoutCard
+        workout={today}
+        starting={start.isPending}
+        error={start.error?.message}
+        onStart={startToday}
+        onOpen={() => router.push('/training')}
+      />
 
-      <Section title="Objetivos ativos" action="Ver todos" onAction={() => router.push('/progress')}>
-        <FieldError message={goals.error?.message} />
-        {goals.data?.items?.length ? (
-          goals.data.items.slice(0, 3).map((goal) => <GoalCard key={goal.id} goal={goal} compact />)
-        ) : goals.isSuccess ? (
-          <Empty>Defina um objetivo em Progresso para acompanhar sua evolução.</Empty>
-        ) : null}
-      </Section>
-    </Screen>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <MetricCard
+          icon="fitness-center"
+          value={formatVolume(thisWeek?.volumeKg ?? 0)}
+          unit="kg"
+          label="Volume semanal"
+          trend={weeks.map((w) => w.volumeKg ?? 0)}
+          onPress={() => router.push('/training')}
+        />
+        <MetricCard
+          icon="schedule"
+          value={formatMinutes(thisWeek?.durationSeconds ?? 0)}
+          label="Tempo semanal"
+          trend={weeks.map((w) => w.durationSeconds ?? 0)}
+          onPress={() => router.push('/training')}
+        />
+        <MetricCard
+          icon="monitor-weight"
+          value={lastWeight ? formatNumber(lastWeight.value) : '—'}
+          unit={lastWeight ? (lastWeight.unit ?? 'kg') : undefined}
+          label="Peso corporal"
+          trend={weights.map((m) => m.value ?? 0)}
+          onPress={() => router.push('/progress')}
+        />
+      </View>
+
+      <NutritionCard
+        mealCount={meals.data?.meals?.length ?? 0}
+        kcal={meals.data?.energyKcal}
+        protein={meals.data?.proteinGrams}
+        carbs={meals.data?.carbohydrateGrams}
+        fat={meals.data?.fatGrams}
+        onOpen={() => router.push('/diary')}
+      />
+      {summary.error ? (
+        <DSText variant="caption" tone="error" style={{ color: c.feedback.error }}>
+          {summary.error.message}
+        </DSText>
+      ) : null}
+    </DSScreen>
   );
 }

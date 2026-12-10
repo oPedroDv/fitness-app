@@ -17,3 +17,6 @@ export { DSScheme, useDS } from './theme';
 export { Toast } from './toast';
 export { Toggle } from './toggle';
 export * as ds from './tokens';
+export { BrandMark } from './brand-mark';
+export { DSScreen } from './screen';
+export { Sparkline, sparkPath } from './sparkline';

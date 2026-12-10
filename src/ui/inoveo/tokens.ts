@@ -53,6 +53,12 @@ export const fixed = {
   knob: '#FFFFFF',
   /** Sombras (protótipo): item ativo do segmentado, interruptor, folha, diálogo e aviso. */
   shadow: 'rgba(0,0,0,1)',
+  /** Barras das 6 semanas do card "Seu progresso esta semana" (protótipo, iguais nos dois temas): 4ª, 5ª e atual. */
+  weekBars: [
+    ['rgba(116,208,138,0.5)', 'rgba(116,208,138,0.1)'],
+    ['rgba(134,214,155,0.85)', 'rgba(134,214,155,0.22)'],
+    ['#9BE7B0', '#5DB876'],
+  ] as const,
 };
 
 /** Geist por peso (Expo carrega um arquivo por peso). */

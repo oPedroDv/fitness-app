@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/client';
 import { unwrap } from '@/api/errors';
 import type { PlanInput, RecordingType, SetInput } from '@/api/types';
+import { deviceTimeZone } from '@/lib/format';
 
 // ---------- Exercícios
 
@@ -68,7 +69,12 @@ export function usePlan(id: string | undefined) {
 function useInvalidatePlans() {
   const client = useQueryClient();
   return () =>
-    Promise.all([client.invalidateQueries({ queryKey: ['plans'] }), client.invalidateQueries({ queryKey: ['plan'] })]);
+    Promise.all([
+      client.invalidateQueries({ queryKey: ['plans'] }),
+      client.invalidateQueries({ queryKey: ['plan'] }),
+      // O resumo semanal usa o plano de referência e o próximo treino.
+      client.invalidateQueries({ queryKey: ['sessions', 'weekly-summary'] }),
+    ]);
 }
 
 export function useSavePlan(id: string | undefined) {
@@ -106,6 +112,15 @@ export function useCurrentSession() {
     queryKey: ['session', 'current'],
     // 204 = nenhuma sessão em andamento
     queryFn: async () => (await unwrap(api.GET('/api/v1/sessions/current'))) ?? null,
+  });
+}
+
+/** Resumo semanal do Início (UC-TR-24): 6 semanas, plano de referência e próximo treino. Invalidado com `['sessions']`. */
+export function useWeeklySummary() {
+  return useQuery({
+    queryKey: ['sessions', 'weekly-summary'],
+    queryFn: () =>
+      unwrap(api.GET('/api/v1/sessions/weekly-summary', { params: { query: { zone: deviceTimeZone() } } })),
   });
 }
 

@@ -532,6 +532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/weekly-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["weeklySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/last-performances": {
         parameters: {
             query?: never;
@@ -1041,6 +1057,41 @@ export interface components {
             exerciseCount?: number;
             /** Format: date-time */
             correctedAt?: string;
+        };
+        WeeklySummaryView: {
+            zone?: string;
+            plan?: components["schemas"]["WeeklySummaryView.PlanReference"];
+            nextWorkout?: components["schemas"]["WeeklySummaryView.NextWorkout"];
+            weeks?: components["schemas"]["WeeklySummaryView.Week"][];
+        };
+        "WeeklySummaryView.NextWorkout": {
+            /** Format: uuid */
+            planId?: string;
+            /** Format: uuid */
+            workoutId?: string;
+            name?: string;
+            /** Format: int32 */
+            exerciseCount?: number;
+            /** Format: int32 */
+            averageDurationSeconds?: number;
+        };
+        "WeeklySummaryView.PlanReference": {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** Format: int32 */
+            plannedSets?: number;
+        };
+        "WeeklySummaryView.Week": {
+            /** Format: date */
+            weekStart?: string;
+            /** Format: int32 */
+            sessions?: number;
+            /** Format: int32 */
+            setsDone?: number;
+            volumeKg?: number;
+            /** Format: int32 */
+            durationSeconds?: number;
         };
         "ExerciseHistoryViews.LastPerformanceView": {
             /** Format: uuid */
@@ -2485,6 +2536,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    weeklySummary: {
+        parameters: {
+            query?: {
+                zone?: string;
+                weeks?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeeklySummaryView"];
+                };
             };
         };
     };
