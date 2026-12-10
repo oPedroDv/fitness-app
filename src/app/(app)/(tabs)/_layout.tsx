@@ -1,13 +1,14 @@
 import { Tabs } from 'expo-router';
 
-import { TabBar } from '@/ui';
+import { SessionMiniBar } from '@/features/training';
+import { TabBar, type TabItem } from '@/ui';
 
-const LABELS: Record<string, string> = {
-  index: 'Início',
-  training: 'Treino',
-  progress: 'Progresso',
-  diary: 'Diário',
-  account: 'Conta',
+const TABS: Record<string, { label: string; icon: TabItem['icon'] }> = {
+  index: { label: 'Início', icon: 'home' },
+  training: { label: 'Treino', icon: 'fitness-center' },
+  progress: { label: 'Progresso', icon: 'timeline' },
+  diary: { label: 'Diário', icon: 'menu-book' },
+  account: { label: 'Conta', icon: 'person' },
 };
 
 export default function TabsLayout() {
@@ -16,16 +17,19 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false }}
       tabBar={({ state, navigateToTab }) => (
         <TabBar
+          // Mini barra da sessão em andamento em todas as abas, exceto Início (plano, fase 2).
+          above={state.routes[state.index]?.name === 'index' ? null : <SessionMiniBar />}
           items={state.routes.map((route, index) => ({
             key: route.key,
-            label: LABELS[route.name] ?? route.name,
+            label: TABS[route.name]?.label ?? route.name,
+            icon: TABS[route.name]?.icon ?? 'circle',
             active: state.index === index,
             onPress: () => navigateToTab(route.key),
           }))}
         />
       )}>
-      {Object.entries(LABELS).map(([name, title]) => (
-        <Tabs.Screen key={name} name={name} options={{ title }} />
+      {Object.entries(TABS).map(([name, tab]) => (
+        <Tabs.Screen key={name} name={name} options={{ title: tab.label }} />
       ))}
     </Tabs>
   );
