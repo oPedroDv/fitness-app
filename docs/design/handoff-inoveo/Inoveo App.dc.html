@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block" rel="stylesheet">
+<style>
+body{margin:0;background:#D9DDDA;font-family:Geist,system-ui,sans-serif}
+a{color:#1E8A43}a:hover{color:#16703A}
+button{cursor:pointer;border:none;background:none;color:inherit;padding:0;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .12s ease}
+input,textarea{font-family:inherit}
+*::-webkit-scrollbar{display:none}
+*{scrollbar-width:none}
+[data-screen-label]>*{flex-shrink:0}
+@keyframes inoSpin{to{transform:rotate(360deg)}}
+[data-theme=dark]{--color-background-primary:#090B0A;--color-background-secondary:#0E1210;--color-background-input:#0E1210;--color-background-nav:rgba(11,14,12,.94);--color-surface-primary:#121614;--color-surface-elevated:#1C211E;--color-surface-sheet:#151A17;--color-overlay:rgba(0,0,0,.6);--color-border-subtle:rgba(255,255,255,.07);--color-border-strong:rgba(255,255,255,.13);--color-text-primary:#EEF2EF;--color-text-secondary:#8F9993;--color-text-tertiary:#5E6862;--color-text-on-brand:#06140A;--color-brand-primary:#74D08A;--color-brand-secondary:#4E9C64;--color-brand-soft:rgba(116,208,138,.13);--color-brand-tint:rgba(116,208,138,.16);--color-feedback-success:#74D08A;--color-feedback-warning:#F2A541;--color-feedback-error:#F07A6B;--color-feedback-error-soft:rgba(240,122,107,.12);--color-data-energy:#F2A541;--color-data-hydration:#6F9FDC;--color-data-hydration-soft:rgba(111,159,220,.14)}
+[data-theme=light]{--color-background-primary:#F2F4F2;--color-background-secondary:#E9EDEA;--color-background-input:#F6F8F6;--color-background-nav:rgba(255,255,255,.94);--color-surface-primary:#FFFFFF;--color-surface-elevated:#E8ECE9;--color-surface-sheet:#FFFFFF;--color-overlay:rgba(10,20,14,.35);--color-border-subtle:rgba(12,24,16,.08);--color-border-strong:rgba(12,24,16,.14);--color-text-primary:#0E1410;--color-text-secondary:#56605A;--color-text-tertiary:#8A938E;--color-text-on-brand:#06140A;--color-brand-primary:#1E8A43;--color-brand-secondary:#57B070;--color-brand-soft:rgba(46,160,87,.12);--color-brand-tint:rgba(80,190,110,.18);--color-feedback-success:#1E8A43;--color-feedback-warning:#C77A12;--color-feedback-error:#C8442F;--color-feedback-error-soft:rgba(200,68,47,.1);--color-data-energy:#D9822B;--color-data-hydration:#2F6FB5;--color-data-hydration-soft:rgba(47,111,181,.12)}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;box-sizing:border-box">
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ isDark }}" hint-size="402px,874px">
+<div data-theme="{{ themeName }}" style="height:100%;position:relative;background:var(--color-background-primary);color:var(--color-text-primary);font-family:Geist,system-ui,sans-serif;overflow:hidden">
+<div style="position:absolute;top:-90px;left:120px;width:200px;height:300px;background:linear-gradient(180deg,var(--color-brand-tint),transparent 75%);transform:skewX(-36deg);filter:blur(16px);pointer-events:none"></div>
+<sc-if value="{{ showSignin }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Entrar" style="position:absolute;inset:0;overflow-y:auto;padding:90px 24px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:center;gap:10px"><div style="display:flex;gap:3px"><div style="width:9px;height:24px;background:var(--color-brand-primary);transform:skewX(-22deg);border-radius:2px"></div><div style="width:9px;height:24px;background:var(--color-brand-primary);opacity:.55;transform:skewX(-22deg);border-radius:2px"></div></div><span style="font-weight:800;letter-spacing:.3em;font-size:16px">INOVEO</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1">Bem-vindo de volta</div><div style="color:var(--color-text-secondary);font-size:15px;line-height:1.5">Entre para continuar seus treinos e registros.</div></div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">E-mail</span><input type="email" value="{{ siEmail }}" onChange="{{ onSiEmail }}" placeholder="voce@email.com" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:500;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Senha</span><input type="password" value="{{ siPw }}" onChange="{{ onSiPw }}" placeholder="••••••••" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:500;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <div style="font-size:13px;color:var(--color-feedback-error);font-weight:600;min-height:16px">{{ siErr }}</div>
+    <button onClick="{{ signIn }}" style="height:54px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px;width:100%" style-active="transform:scale(.98)">Entrar</button>
+    <button onClick="{{ toForgot }}" style="height:44px;color:var(--color-brand-primary);font-weight:700;font-size:14px">Esqueci minha senha</button>
+  </div>
+  <div style="margin-top:auto;display:flex;justify-content:center;gap:6px;font-size:14px;color:var(--color-text-secondary)"><span>Ainda não tem conta?</span><button onClick="{{ toRegister }}" style="color:var(--color-brand-primary);font-weight:700;font-size:14px">Criar conta</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ showRegister }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Criar conta" style="position:absolute;inset:0;overflow-y:auto;padding:60px 24px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+  <button onClick="{{ toSignin }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button>
+  <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px;font-weight:800;letter-spacing:-.02em">Criar conta</div><div style="color:var(--color-text-secondary);font-size:15px;line-height:1.5">Seus dados ficam privados. Só você vê seus treinos, medidas e refeições.</div></div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Nome</span><input value="{{ rgName }}" onChange="{{ onRgName }}" placeholder="Como quer ser chamado" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:500;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">E-mail</span><input type="email" value="{{ rgEmail }}" onChange="{{ onRgEmail }}" placeholder="voce@email.com" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:500;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Senha</span><input type="password" value="{{ rgPw }}" onChange="{{ onRgPw }}" placeholder="••••••••" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:500;outline:none" style-focus="border-color:var(--color-brand-primary)"><span style="font-size:12px;color:var(--color-text-tertiary)">{{ rgPwHint }}</span></label>
+    <button onClick="{{ toggleTerms }}" style="display:flex;gap:12px;align-items:flex-start;text-align:left;padding:6px 0"><span style="flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--color-brand-primary);background:{{ rgTermsBg }};display:flex;align-items:center;justify-content:center;color:var(--color-background-primary);font-family:'Material Symbols Rounded';font-size:18px;line-height:1">{{ rgTermsIcon }}</span><span style="font-size:14px;line-height:1.45;color:var(--color-text-secondary)">Li e aceito os <span style="color:var(--color-text-primary);font-weight:700">Termos de uso</span> e a <span style="color:var(--color-text-primary);font-weight:700">Política de privacidade</span>.</span></button>
+    <button onClick="{{ toggleHealth }}" style="display:flex;gap:12px;align-items:flex-start;text-align:left;padding:6px 0"><span style="flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--color-brand-primary);background:{{ rgHealthBg }};display:flex;align-items:center;justify-content:center;color:var(--color-background-primary);font-family:'Material Symbols Rounded';font-size:18px;line-height:1">{{ rgHealthIcon }}</span><span style="font-size:14px;line-height:1.45;color:var(--color-text-secondary)">Autorizo o uso dos meus <span style="color:var(--color-text-primary);font-weight:700">dados de saúde</span> (medidas, sono, alimentação) apenas para mostrar minha evolução no app.</span></button>
+    <button onClick="{{ register }}" style="height:54px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px;width:100%;margin-top:6px;opacity:{{ rgBtnOpacity }}">Criar conta</button>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ showForgot }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Recuperar senha" style="position:absolute;inset:0;overflow-y:auto;padding:60px 24px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+  <button onClick="{{ toSignin }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button>
+  <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px;font-weight:800;letter-spacing:-.02em">Recuperar senha</div><div style="color:var(--color-text-secondary);font-size:15px;line-height:1.5">Enviamos um link para você criar uma nova senha.</div></div>
+  <sc-if value="{{ fpNotSent }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">E-mail da conta</span><input type="email" value="{{ fpEmail }}" onChange="{{ onFpEmail }}" placeholder="voce@email.com" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:500;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+      <button onClick="{{ sendReset }}" style="height:54px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px;width:100%">Enviar link</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ fpSent }}" hint-placeholder-val="{{ false }}">
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+      <div style="width:48px;height:48px;border-radius:14px;background:var(--color-brand-soft);color:var(--color-brand-primary);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1">mark_email_read</span></div>
+      <div style="font-size:18px;font-weight:700">Verifique seu e-mail</div>
+      <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.5">Se existir uma conta com {{ fpEmail }}, o link chega em alguns minutos.</div>
+      <button onClick="{{ openReset }}" style="height:48px;padding:0 20px;border-radius:999px;background:var(--color-surface-elevated);font-weight:700;font-size:14px">Abrir link (demonstração)</button>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ showReset }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Nova senha" style="position:absolute;inset:0;overflow-y:auto;padding:60px 24px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+  <button onClick="{{ toSignin }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">close</span></button>
+  <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px;font-weight:800;letter-spacing:-.02em">Nova senha</div><div style="color:var(--color-text-secondary);font-size:15px;line-height:1.5">Escolha uma senha com pelo menos 8 caracteres.</div></div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Nova senha</span><input type="password" value="{{ rpPw }}" onChange="{{ onRpPw }}" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Confirmar senha</span><input type="password" value="{{ rpPw2 }}" onChange="{{ onRpPw2 }}" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <div style="font-size:13px;color:var(--color-feedback-error);font-weight:600;min-height:16px">{{ rpErr }}</div>
+    <button onClick="{{ saveReset }}" style="height:54px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px;width:100%">Salvar senha</button>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Início" style="position:absolute;inset:0;overflow-y:auto;padding:50px 18px 108px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:64px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="display:flex;align-items:center;gap:1px;height:22px;padding-left:4px"><span style="width:8px;height:22px;border-radius:2px;background:var(--color-brand-primary);transform:skewX(-26deg)"></span><span style="width:8px;height:22px;border-radius:2px;background:var(--color-brand-secondary);transform:skewX(26deg)"></span><span style="width:8px;height:22px;border-radius:2px;background:var(--color-brand-primary);transform:skewX(-26deg)"></span></div>
+      <span style="font-size:17px;font-weight:600;letter-spacing:.26em">INOVEO</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onClick="{{ openNotifs }}" aria-label="Notificações" style="position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--color-border-subtle);background:var(--color-surface-primary);display:flex;align-items:center;justify-content:center" style-active="transform:scale(.94)"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-variation-settings:'wght' 300">notifications</span><sc-if value="{{ notifDot }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--color-brand-primary);border:2px solid var(--color-surface-primary)"></span></sc-if></button>
+      <div style="position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;border:1px solid var(--color-border-strong);background:var(--color-surface-elevated);color:transparent"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--color-brand-primary);pointer-events:none">PS</span><image-slot id="avatar-pedro" shape="circle" placeholder=" " style="position:relative;width:44px;height:44px;font-size:0"></image-slot></div>
+    </div>
+  </div>
+  <div style="padding:8px 0 6px">
+    <div style="font-size:31px;font-weight:700;letter-spacing:-.025em;line-height:1.12">{{ greeting }}, <span style="color:var(--color-brand-primary)">Pedro!</span></div>
+    <div style="color:var(--color-text-secondary);margin-top:8px;font-size:15px;line-height:1.4">Continue evoluindo. Você está indo muito bem! 💪</div>
+  </div>
+  <button onClick="{{ openWeek }}" style="text-align:left;position:relative;overflow:hidden;min-height:100px;border-radius:20px;border:1px solid var(--color-border-subtle);background:linear-gradient(105deg,var(--color-surface-primary) 42%,var(--color-brand-tint) 140%);display:grid;grid-template-columns:minmax(0,1fr) 1px auto;align-items:center;gap:15px;padding:16px 18px" style-active="transform:scale(.985)">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;color:var(--color-brand-primary)">monitoring</span>Seu progresso esta semana</div>
+      <div style="font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums">{{ weekPct }}</div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--color-text-secondary);white-space:nowrap"><span style="font-family:'Material Symbols Rounded';font-size:15px;line-height:1;color:{{ weekDeltaColor }}">{{ weekDeltaIcon }}</span><span style="font-weight:700;color:{{ weekDeltaColor }}">{{ weekDelta }}</span>vs semana passada</div>
+    </div>
+    <div style="width:1px;height:60px;background:var(--color-border-subtle)"></div>
+    <div style="display:flex;align-items:flex-end;gap:8px;height:58px">
+      <sc-for list="{{ weekBars }}" as="b" hint-placeholder-count="6"><span style="width:9px;height:{{ b.h }};border-radius:5px;background:{{ b.bg }};transition:height .9s cubic-bezier(.2,.8,.2,1)"></span></sc-for>
+    </div>
+  </button>
+  <div style="position:relative;overflow:hidden;height:168px;border-radius:22px;border:1px solid var(--color-border-subtle);background:var(--color-surface-primary)">
+    <div style="position:absolute;top:0;right:0;bottom:0;width:64%;color:var(--color-text-tertiary);font-size:10px"><image-slot id="today-workout" shape="rect" placeholder="foto" style="width:100%;height:100%;filter:grayscale(1) brightness(.85)"></image-slot></div>
+    <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--color-surface-primary) 40%,color-mix(in srgb,var(--color-surface-primary) 85%,transparent) 60%,color-mix(in srgb,var(--color-surface-primary) 8%,transparent) 100%)"></div>
+    <div style="position:relative;height:100%;box-sizing:border-box;padding:18px 20px;display:flex;flex-direction:column;pointer-events:none">
+      <div style="display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-brand-primary)">fitness_center</span>{{ tdKicker }}</div>
+      <div style="font-size:23px;font-weight:700;letter-spacing:-.02em;margin-top:10px">{{ tdName }}</div>
+      <div style="display:flex;align-items:center;gap:16px;margin-top:8px;font-size:13px;color:var(--color-text-primary)">
+        <span style="display:flex;align-items:center;gap:6px"><span style="font-family:'Material Symbols Rounded';font-size:17px;line-height:1;color:var(--color-text-secondary)">{{ tdDurIcon }}</span><span style="font-variant-numeric:tabular-nums">{{ tdDur }}</span></span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="font-family:'Material Symbols Rounded';font-size:17px;line-height:1;color:var(--color-text-secondary)">{{ tdLevelIcon }}</span>{{ tdLevel }}</span>
+      </div>
+      <button onClick="{{ startToday }}" style="pointer-events:auto;margin-top:auto;align-self:flex-start;height:42px;min-width:172px;padding:0 22px;border-radius:999px;background:linear-gradient(90deg,#8EDCA3,#6FC787);color:#06140A;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px" style-active="transform:scale(.97)">
+        <sc-if value="{{ tdIdle }}" hint-placeholder-val="{{ true }}"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-variation-settings:'FILL' 1">play_arrow</span>{{ tdCta }}</sc-if>
+        <sc-if value="{{ tdLoading }}" hint-placeholder-val="{{ false }}">{{ spinner }}Preparando…</sc-if>
+      </button>
+    </div>
+    <button onClick="{{ openToday }}" aria-label="Ver treino" style="position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:rgba(10,12,11,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center" style-active="transform:scale(.92)"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;">chevron_right</span></button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+    <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="3">
+      <button onClick="{{ m.go }}" style="text-align:left;position:relative;overflow:hidden;height:108px;border-radius:18px;border:1px solid var(--color-border-subtle);background:var(--color-surface-primary);padding:12px 12px 0;box-sizing:border-box;display:flex;flex-direction:column" style-active="transform:scale(.97)">
+        <span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:{{ m.color }};font-variation-settings:{{ m.fill }}">{{ m.icon }}</span>
+        <div style="margin-top:9px;white-space:nowrap"><span style="font-size:18px;font-weight:700;letter-spacing:-.02em">{{ m.value }}</span><span style="font-size:14px;font-weight:600"> {{ m.unit }}</span></div>
+        <div style="font-size:11.5px;color:var(--color-text-secondary);margin-top:2px;white-space:nowrap">{{ m.label }}</div>
+        <svg viewBox="0 0 110 30" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:30px"><path d="{{ m.area }}" fill="var(--color-brand-soft)"></path><path d="{{ m.line }}" fill="none" stroke="var(--color-brand-primary)" stroke-width="1.6" stroke-linecap="round"></path><circle cx="{{ m.fx }}" cy="{{ m.fy }}" r="2" fill="var(--color-brand-primary)"></circle><circle cx="{{ m.lx }}" cy="{{ m.ly }}" r="2.6" fill="var(--color-brand-primary)"></circle></svg>
+      </button>
+    </sc-for>
+  </div>
+  <div style="border-radius:22px;border:1px solid var(--color-border-subtle);background:var(--color-surface-primary);padding:14px 18px 18px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;color:var(--color-brand-primary)">nutrition</span>Sua nutrição</div>
+      <button onClick="{{ goDiary }}" style="height:40px;color:var(--color-brand-primary);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:4px">Ver detalhes<span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;">arrow_forward</span></button>
+    </div>
+    <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:center;margin-top:8px">
+      <div style="position:relative;width:96px;height:96px">
+        <svg viewBox="0 0 100 100" style="width:96px;height:96px;transform:rotate(-90deg)"><defs><linearGradient id="inoRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6E8B7"></stop><stop offset="1" stop-color="#4FA867"></stop></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="var(--color-surface-elevated)" stroke-width="8"></circle><circle cx="50" cy="50" r="42" fill="none" stroke="url(#inoRing)" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="{{ nuDash }}" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"></circle></svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:22px;font-weight:700;letter-spacing:-.02em">{{ nuPct }}</span><span style="font-size:10px;color:var(--color-text-secondary);margin-top:1px">da meta diária</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{ nuRows }}" as="n" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="display:flex;align-items:center;gap:7px;font-size:13px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;color:{{ n.color }}">{{ n.icon }}</span><span style="flex:1;min-width:0">{{ n.label }}</span><span style="font-size:12.5px;white-space:nowrap"><span style="font-weight:700">{{ n.cur }}</span><span style="color:var(--color-text-secondary)">{{ n.goal }}</span></span></div>
+            <div style="height:5px;border-radius:3px;background:var(--color-surface-elevated);overflow:hidden"><div style="height:100%;width:{{ n.w }};background:{{ n.bar }};border-radius:3px;transition:width 1s cubic-bezier(.2,.8,.2,1)"></div></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <div style="border-radius:22px;border:1px solid var(--color-border-subtle);background:var(--color-surface-primary);padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px;font-size:16.5px;font-weight:600"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;">group</span>Comunidade</div>
+      <button onClick="{{ goCommunity }}" style="height:40px;color:var(--color-brand-primary);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:4px">Ver mais<span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;">arrow_forward</span></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="display:flex;align-items:center">
+        <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--color-surface-primary);background:var(--color-surface-elevated);color:transparent"><image-slot id="community-1" shape="circle" placeholder=" " style="width:34px;height:34px;font-size:0"></image-slot></div>
+        <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--color-surface-primary);background:var(--color-surface-elevated);color:var(--color-text-tertiary);margin-left:-9px"><image-slot id="community-2" shape="circle" placeholder=" " style="width:34px;height:34px;font-size:0"></image-slot></div>
+        <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--color-surface-primary);background:var(--color-surface-elevated);color:var(--color-text-tertiary);margin-left:-9px"><image-slot id="community-3" shape="circle" placeholder=" " style="width:34px;height:34px;font-size:0"></image-slot></div>
+        <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--color-surface-primary);background:var(--color-surface-elevated);color:var(--color-text-tertiary);margin-left:-9px"><image-slot id="community-4" shape="circle" placeholder=" " style="width:34px;height:34px;font-size:0"></image-slot></div>
+        <span style="margin-left:-9px;height:34px;padding:0 10px;border-radius:999px;background:var(--color-surface-elevated);border:2px solid var(--color-surface-primary);font-size:12px;font-weight:700;display:flex;align-items:center;box-sizing:border-box">+1,2k</span>
+      </div>
+      <div style="width:1px;height:30px;background:var(--color-border-subtle)"></div>
+      <div style="font-size:12.5px;color:var(--color-text-secondary);line-height:1.35">Pessoas evoluindo junto com você 💚</div>
+    </div>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ showTraining }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Treino" style="position:absolute;inset:0;overflow-y:auto;padding:64px 20px 130px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <sc-if value="{{ routeNav }}" hint-placeholder-val="{{ false }}"><div style="font-size:32px;font-weight:800;letter-spacing:-.03em;padding:4px 0">Treino</div></sc-if><sc-if value="{{ refNav }}" hint-placeholder-val="{{ true }}"><div style="font-size:32px;font-weight:800;letter-spacing:-.03em;padding:4px 0">Histórico</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--color-surface-elevated);border-radius:14px;padding:4px"><sc-for list="{{ histSegs }}" as="hs" hint-placeholder-count="3"><button onClick="{{ hs.go }}" style="height:40px;border-radius:10px;background:{{ hs.bg }};color:{{ hs.fg }};box-shadow:{{ hs.sh }};font-size:14px;font-weight:700">{{ hs.label }}</button></sc-for></div></sc-if>
+  <sc-if value="{{ hasActive }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ openActive }}" style="text-align:left;background:radial-gradient(130% 120% at 100% 0%,var(--color-brand-tint),transparent 60%),var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:18px;display:flex;align-items:center;gap:14px">
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--color-brand-primary)">Em andamento · {{ actClock }}</div><div style="font-size:20px;font-weight:800;margin-top:4px">{{ actName }}</div><div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px">{{ actSets }}</div></div>
+      <span style="width:50px;height:50px;border-radius:50%;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:26px;line-height:1;font-variation-settings:'FILL' 1">play_arrow</span>
+    </button>
+  </sc-if>
+  <sc-if value="{{ noActive }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ startFree }}" style="height:56px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">add</span>Iniciar treino livre</button>
+  </sc-if>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><div style="font-size:19px;font-weight:800">Meus planos</div><button onClick="{{ newPlan }}" style="height:36px;padding:0 14px;border-radius:999px;background:var(--color-surface-elevated);font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">add</span>Novo</button></div>
+  <sc-for list="{{ plans }}" as="pl" hint-placeholder-count="1">
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px 18px"><div><div style="font-size:17px;font-weight:800">{{ pl.name }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">{{ pl.meta }}</div></div><button onClick="{{ pl.edit }}" style="width:40px;height:40px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">edit</span></button></div>
+      <sc-for list="{{ pl.workouts }}" as="w" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 16px 12px 18px;border-top:1px solid var(--color-border-subtle)">
+          <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">{{ w.name }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.meta }}</div></div>
+          <button onClick="{{ w.start }}" style="height:38px;padding:0 14px;border-radius:999px;background:var(--color-brand-soft);color:var(--color-brand-primary);font-size:13px;font-weight:800;display:flex;align-items:center;gap:2px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;font-variation-settings:'FILL' 1">play_arrow</span>Iniciar</button>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+  <sc-if value="{{ hasArchived }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:13px;font-weight:700;color:var(--color-text-secondary)">Arquivados</div>
+      <sc-for list="{{ archived }}" as="a" hint-placeholder-count="1"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:16px;border:1px dashed var(--color-border-subtle)"><span style="font-size:14px;color:var(--color-text-secondary)">{{ a.name }}</span><button onClick="{{ a.restore }}" style="color:var(--color-brand-primary);font-size:13px;font-weight:700;height:36px">Restaurar</button></div></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ extras }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ openTemplates }}" style="text-align:left;background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px">
+      <span style="width:44px;height:44px;border-radius:14px;background:var(--color-brand-soft);color:var(--color-brand-primary);display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:24px;line-height:1">library_books</span>
+      <div style="flex:1"><div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700">Treinos prontos<sc-if value="{{ markExtras }}" hint-placeholder-val="{{ false }}"><span style="background:var(--color-brand-soft);color:var(--color-brand-primary);font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:6px">EXTRA</span></sc-if></div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">Modelos para copiar e ajustar</div></div>
+      <span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-text-tertiary)">chevron_right</span>
+    </button>
+  </sc-if>
+  <div style="font-size:19px;font-weight:800;margin-top:8px">Histórico</div>
+  <sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}"><div style="padding:28px;text-align:center;color:var(--color-text-secondary);font-size:14px;border:1px dashed var(--color-border-subtle);border-radius:20px">Suas sessões concluídas aparecem aqui.</div></sc-if>
+  <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden">
+    <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+      <button onClick="{{ h.open }}" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--color-border-subtle)">
+        <span style="width:42px;height:42px;border-radius:12px;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-brand-primary)">fitness_center</span>
+        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">{{ h.name }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">{{ h.date }}</div><div style="font-size:12px;color:var(--color-text-tertiary);margin-top:1px">{{ h.meta }}</div></div>
+        <span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-text-tertiary)">chevron_right</span>
+      </button>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ showProgress }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Progresso" style="position:absolute;inset:0;overflow-y:auto;padding:64px 20px 130px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <sc-if value="{{ routeNav }}" hint-placeholder-val="{{ false }}"><div style="font-size:32px;font-weight:800;letter-spacing:-.03em;padding:4px 0">Progresso</div></sc-if><sc-if value="{{ refNav }}" hint-placeholder-val="{{ true }}"><div style="font-size:32px;font-weight:800;letter-spacing:-.03em;padding:4px 0">Histórico</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--color-surface-elevated);border-radius:14px;padding:4px"><sc-for list="{{ histSegs }}" as="hs" hint-placeholder-count="3"><button onClick="{{ hs.go }}" style="height:40px;border-radius:10px;background:{{ hs.bg }};color:{{ hs.fg }};box-shadow:{{ hs.sh }};font-size:14px;font-weight:700">{{ hs.label }}</button></sc-for></div></sc-if>
+  <div style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">
+    <sc-for list="{{ mChips }}" as="c" hint-placeholder-count="7"><button onClick="{{ c.go }}" style="flex:none;height:40px;padding:0 16px;border-radius:999px;background:{{ c.bg }};color:{{ c.fg }};font-size:14px;font-weight:700">{{ c.label }}</button></sc-for>
+  </div>
+  <div style="background:radial-gradient(130% 120% at 100% 0%,var(--color-brand-tint),transparent 60%),var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+      <div><div style="font-size:14px;font-weight:600;color:var(--color-text-secondary)">{{ mLabel }}</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:2px"><span style="font-size:42px;font-weight:800;letter-spacing:-.03em">{{ mCur }}</span><span style="font-size:16px;font-weight:700;color:var(--color-text-secondary)">{{ mUnit }}</span></div><div style="font-size:13px;font-weight:700;color:var(--color-brand-primary);margin-top:2px">{{ mDelta }}</div></div>
+      <button onClick="{{ openMeasure }}" style="height:42px;padding:0 16px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-size:14px;font-weight:800;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">add</span>Registrar</button>
+    </div>
+    <sc-if value="{{ mHas }}" hint-placeholder-val="{{ true }}">
+      <svg viewBox="0 0 320 120" style="width:100%;height:120px;overflow:visible"><path d="{{ mArea }}" fill="var(--color-brand-soft)"></path><path d="{{ mLine }}" fill="none" stroke="var(--color-brand-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="{{ mLx }}" cy="{{ mLy }}" r="5" fill="var(--color-brand-primary)" stroke="var(--color-surface-primary)" stroke-width="3"></circle></svg>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-tertiary);font-weight:600"><span>{{ mFirstDate }}</span><span>{{ mLastDate }}</span></div>
+    </sc-if>
+    <sc-if value="{{ mNone }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 0;text-align:center;color:var(--color-text-secondary);font-size:14px">Nenhuma medição ainda. Registre a primeira.</div></sc-if>
+  </div>
+  <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden">
+    <sc-for list="{{ mRows }}" as="r" hint-placeholder-count="5">
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 8px 10px 18px;border-bottom:1px solid var(--color-border-subtle)">
+        <span style="width:64px;font-size:13px;color:var(--color-text-secondary);font-weight:600">{{ r.date }}</span>
+        <span style="flex:1;font-size:15px;font-weight:700">{{ r.val }}</span>
+        <span style="font-size:12px;color:var(--color-text-tertiary);font-weight:600">{{ r.delta }}</span>
+        <button onClick="{{ r.del }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--color-text-tertiary)"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">delete</span></button>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ extras }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <button onClick="{{ openDashboard }}" style="text-align:left;background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;color:var(--color-brand-primary)">dashboard</span><sc-if value="{{ markExtras }}" hint-placeholder-val="{{ false }}"><span style="background:var(--color-brand-soft);color:var(--color-brand-primary);font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:6px">EXTRA</span></sc-if></div><div style="font-size:15px;font-weight:700">Painel</div><div style="font-size:12px;color:var(--color-text-secondary)">Suas últimas 8 semanas</div></button>
+      <button onClick="{{ openMilestones }}" style="text-align:left;background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;color:var(--color-brand-primary)">workspace_premium</span><sc-if value="{{ markExtras }}" hint-placeholder-val="{{ false }}"><span style="background:var(--color-brand-soft);color:var(--color-brand-primary);font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:6px">EXTRA</span></sc-if></div><div style="font-size:15px;font-weight:700">Marcos</div><div style="font-size:12px;color:var(--color-text-secondary)">{{ msTotal }} sessões no total</div></button>
+    </div>
+  </sc-if>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><div style="font-size:19px;font-weight:800">Objetivos</div><button onClick="{{ newGoal }}" style="height:36px;padding:0 14px;border-radius:999px;background:var(--color-surface-elevated);font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">add</span>Novo</button></div>
+  <div style="display:flex;gap:8px"><sc-for list="{{ goalTabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="height:38px;padding:0 14px;border-radius:999px;background:{{ t.bg }};color:{{ t.fg }};font-size:13px;font-weight:700">{{ t.label }}</button></sc-for></div>
+  <sc-if value="{{ goalTabActive }}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{ activeGoals }}" as="g" hint-placeholder-count="3">
+      <button onClick="{{ g.open }}" style="text-align:left;background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:16px;font-weight:700">{{ g.title }}</span><span style="font-size:15px;font-weight:800;color:var(--color-brand-primary)">{{ g.pctLabel }}</span></div>
+        <div style="height:6px;border-radius:3px;background:var(--color-surface-elevated);overflow:hidden"><div style="height:100%;width:{{ g.w }};background:var(--color-brand-primary);border-radius:3px"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary)"><span>{{ g.sub }}</span><span>{{ g.deadline }}</span></div>
+      </button>
+    </sc-for>
+    <sc-if value="{{ noGoals }}" hint-placeholder-val="{{ false }}"><div style="padding:24px;text-align:center;color:var(--color-text-secondary);font-size:14px;border:1px dashed var(--color-border-subtle);border-radius:20px">Nenhum objetivo ativo.</div></sc-if>
+  </sc-if>
+  <sc-if value="{{ goalTabClosed }}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{ closedGoals }}" as="g" hint-placeholder-count="2">
+      <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px;display:flex;align-items:center;gap:12px">
+        <span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;color:{{ g.statusColor }};font-variation-settings:'FILL' 1">{{ g.statusIcon }}</span>
+        <div style="flex:1"><div style="font-size:15px;font-weight:700">{{ g.title }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">{{ g.closed }}</div></div>
+      </div>
+    </sc-for>
+  </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ showDiary }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Diário" style="position:absolute;inset:0;overflow-y:auto;padding:64px 20px 130px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <sc-if value="{{ routeNav }}" hint-placeholder-val="{{ false }}"><div style="font-size:32px;font-weight:800;letter-spacing:-.03em;padding:4px 0">Diário</div></sc-if><sc-if value="{{ refNav }}" hint-placeholder-val="{{ true }}"><div style="font-size:32px;font-weight:800;letter-spacing:-.03em;padding:4px 0">Histórico</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--color-surface-elevated);border-radius:14px;padding:4px"><sc-for list="{{ histSegs }}" as="hs" hint-placeholder-count="3"><button onClick="{{ hs.go }}" style="height:40px;border-radius:10px;background:{{ hs.bg }};color:{{ hs.fg }};box-shadow:{{ hs.sh }};font-size:14px;font-weight:700">{{ hs.label }}</button></sc-for></div></sc-if>
+  <div style="display:flex;align-items:center;justify-content:space-between;background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:999px;padding:4px">
+    <button onClick="{{ dPrev }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">chevron_left</span></button>
+    <div style="text-align:center"><div style="font-size:15px;font-weight:800">{{ dLabel }}</div><div style="font-size:12px;color:var(--color-text-secondary)">{{ dSub }}</div></div>
+    <button onClick="{{ dNext }}" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:{{ dNextOpacity }}"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">chevron_right</span></button>
+  </div>
+  <div style="background:radial-gradient(130% 120% at 100% 0%,var(--color-brand-tint),transparent 60%),var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px">
+    <div><div style="font-size:14px;font-weight:600;color:var(--color-text-secondary)">Total do dia</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:2px"><span style="font-size:42px;font-weight:800;letter-spacing:-.03em">{{ dKcal }}</span><span style="font-size:16px;font-weight:700;color:var(--color-text-secondary)">kcal</span></div><div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px">{{ dKcalGoal }}</div></div>
+    <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;gap:3px;background:var(--color-surface-elevated)"><div style="width:{{ dPw }};background:var(--color-brand-primary)"></div><div style="width:{{ dCw }};background:var(--color-data-hydration)"></div><div style="width:{{ dGw }};background:var(--color-text-secondary)"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <div><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);font-weight:600"><span style="width:8px;height:8px;border-radius:2px;background:var(--color-brand-primary)"></span>Proteínas</div><div style="font-size:18px;font-weight:800;margin-top:4px">{{ dP }}</div></div>
+      <div><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);font-weight:600"><span style="width:8px;height:8px;border-radius:2px;background:var(--color-data-hydration)"></span>Carboidratos</div><div style="font-size:18px;font-weight:800;margin-top:4px">{{ dC }}</div></div>
+      <div><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);font-weight:600"><span style="width:8px;height:8px;border-radius:2px;background:var(--color-text-secondary)"></span>Gorduras</div><div style="font-size:18px;font-weight:800;margin-top:4px">{{ dG }}</div></div>
+    </div>
+  </div>
+  <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:14px 12px 14px 18px;display:flex;align-items:center;gap:14px">
+    <span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;color:var(--color-data-hydration)">water_drop</span>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:13px;color:var(--color-text-secondary);font-weight:600;flex:1">Água</span><span style="font-size:16px;font-weight:800">{{ dWater }}</span><span style="font-size:13px;color:var(--color-text-secondary)">{{ dWaterGoal }}</span></div><div style="height:5px;border-radius:3px;background:var(--color-surface-elevated);overflow:hidden"><div style="height:100%;width:{{ dWaterW }};background:var(--color-data-hydration);border-radius:3px;transition:width .4s"></div></div></div>
+    <button onClick="{{ waterMinus }}" aria-label="Menos água" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;">remove</span></button>
+    <button onClick="{{ waterPlus }}" aria-label="Mais água" style="width:44px;height:44px;border-radius:50%;background:var(--color-data-hydration-soft);color:var(--color-data-hydration);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;">add</span></button>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px"><div style="font-size:19px;font-weight:800">Refeições</div><button onClick="{{ newMeal }}" style="height:36px;padding:0 14px;border-radius:999px;background:var(--color-surface-elevated);font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">add</span>Registrar</button></div>
+  <sc-if value="{{ dNoMeals }}" hint-placeholder-val="{{ false }}"><button onClick="{{ newMeal }}" style="padding:28px;text-align:center;color:var(--color-text-secondary);font-size:14px;border:1px dashed var(--color-border-subtle);border-radius:20px">Nenhuma refeição neste dia. Toque para registrar.</button></sc-if>
+  <sc-if value="{{ dHasMeals }}" hint-placeholder-val="{{ true }}">
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden">
+      <sc-for list="{{ dMeals }}" as="m" hint-placeholder-count="3">
+        <button onClick="{{ m.open }}" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--color-border-subtle)">
+          <span style="width:52px;font-size:13px;font-weight:700;color:var(--color-text-secondary);font-variant-numeric:tabular-nums">{{ m.time }}</span>
+          <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">{{ m.name }}</div><div style="font-size:12px;color:var(--color-text-tertiary);margin-top:2px">{{ m.macros }}</div></div>
+          <span style="font-size:14px;font-weight:800">{{ m.kcal }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <div style="font-size:19px;font-weight:800;margin-top:6px">Recuperação</div>
+  <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:6px 16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--color-border-subtle)">
+      <div><div style="font-size:13px;color:var(--color-text-secondary);font-weight:600">Sono</div><div style="font-size:18px;font-weight:800;margin-top:2px">{{ rSleep }}</div></div>
+      <div style="display:flex;gap:8px"><button onClick="{{ sleepMinus }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">remove</span></button><button onClick="{{ sleepPlus }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">add</span></button></div>
+    </div>
+    <div style="padding:12px 0;border-bottom:1px solid var(--color-border-subtle);display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:13px;color:var(--color-text-secondary);font-weight:600">Qualidade do sono</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"><sc-for list="{{ rQ }}" as="q" hint-placeholder-count="5"><button onClick="{{ q.go }}" style="height:44px;border-radius:12px;background:{{ q.bg }};color:{{ q.fg }};font-size:15px;font-weight:800">{{ q.n }}</button></sc-for></div>
+    </div>
+    <div style="padding:12px 0;border-bottom:1px solid var(--color-border-subtle);display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:13px;color:var(--color-text-secondary);font-weight:600">Como você se sente</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ rFeel }}" as="f" hint-placeholder-count="4"><button onClick="{{ f.go }}" style="height:40px;padding:0 16px;border-radius:999px;background:{{ f.bg }};color:{{ f.fg }};font-size:14px;font-weight:700">{{ f.label }}</button></sc-for></div>
+    </div>
+    <button onClick="{{ toggleRest }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 0;text-align:left"><div><div style="font-size:15px;font-weight:700">Dia de descanso</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">Pausa planejada, sem treino</div></div><span style="width:52px;height:32px;border-radius:16px;background:{{ rRestBg }};padding:3px;box-sizing:border-box;display:flex;transition:background .2s"><span style="width:26px;height:26px;border-radius:50%;background:#fff;transform:translateX({{ rRestX }});transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></span></button>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ showAccount }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Conta" style="position:absolute;inset:0;overflow-y:auto;padding:64px 20px 130px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="font-size:32px;font-weight:800;letter-spacing:-.03em;padding:4px 0">{{ acctTitle }}</div>
+  <button onClick="{{ editProfile }}" style="text-align:left;background:radial-gradient(130% 120% at 100% 0%,var(--color-brand-tint),transparent 60%),var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:24px;padding:18px;display:flex;align-items:center;gap:14px">
+    <span style="width:60px;height:60px;border-radius:50%;background:var(--color-surface-elevated);color:var(--color-brand-primary);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center">PS</span>
+    <div style="flex:1"><div style="font-size:18px;font-weight:800">Pedro Santos</div><div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px">pedro@email.com</div></div>
+    <span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-text-tertiary)">chevron_right</span>
+  </button>
+  <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:15px;font-weight:700">Aparência</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--color-surface-elevated);border-radius:14px;padding:4px"><sc-for list="{{ appearOpts }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.go }}" style="height:40px;border-radius:10px;background:{{ a.bg }};color:{{ a.fg }};box-shadow:{{ a.sh }};font-size:14px;font-weight:700">{{ a.label }}</button></sc-for></div>
+  </div>
+  <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden">
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;border-bottom:1px solid var(--color-border-subtle)"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-brand-primary)">lock</span><div><div style="font-size:15px;font-weight:700">Seus dados são privados</div><div style="font-size:13px;color:var(--color-text-secondary);margin-top:3px;line-height:1.45">Treinos, medidas, sono e refeições ficam visíveis só para você.</div></div></div>
+    <button onClick="{{ openFeedback }}" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--color-border-subtle)"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-text-secondary)">chat</span><span style="flex:1;font-size:15px;font-weight:600">Enviar feedback</span><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-text-tertiary)">chevron_right</span></button>
+    <button onClick="{{ signOut }}" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:16px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-text-secondary)">logout</span><span style="flex:1;font-size:15px;font-weight:600">Sair</span></button>
+  </div>
+  <button onClick="{{ openDelete }}" style="height:50px;border-radius:16px;color:var(--color-feedback-error);font-size:15px;font-weight:700;background:var(--color-feedback-error-soft)">Excluir conta</button>
+  <div style="text-align:center;font-size:12px;color:var(--color-text-tertiary)">Inoveo 1.0</div>
+</div>
+</sc-if>
+<sc-if value="{{ show_session }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Sessão" style="position:absolute;inset:0;overflow-y:auto;padding:58px 16px 140px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px">
+    <sc-if value="{{ svActive }}" hint-placeholder-val="{{ true }}"><button onClick="{{ minimize }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">keyboard_arrow_down</span></button></sc-if>
+    <sc-if value="{{ svDone }}" hint-placeholder-val="{{ false }}"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button></sc-if>
+    <div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ svName }}</div><div style="font-size:12px;color:var(--color-text-secondary);font-weight:600">{{ svSub }}</div></div>
+    <sc-if value="{{ svActive }}" hint-placeholder-val="{{ true }}"><button onClick="{{ openFinish }}" style="height:42px;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-size:14px;font-weight:800">Finalizar</button></sc-if>
+    <sc-if value="{{ svDone }}" hint-placeholder-val="{{ false }}"><button onClick="{{ deleteSession }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-feedback-error-soft);color:var(--color-feedback-error);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">delete</span></button></sc-if>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);background:radial-gradient(130% 140% at 100% 0%,var(--color-brand-tint),transparent 60%),var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:14px 4px">
+    <div style="text-align:center"><div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em">{{ svClock }}</div><div style="font-size:11px;color:var(--color-text-secondary);font-weight:600;margin-top:2px">Tempo</div></div>
+    <div style="text-align:center;border-left:1px solid var(--color-border-subtle);border-right:1px solid var(--color-border-subtle)"><div style="font-size:22px;font-weight:800;letter-spacing:-.02em">{{ svSets }}</div><div style="font-size:11px;color:var(--color-text-secondary);font-weight:600;margin-top:2px">Séries</div></div>
+    <div style="text-align:center"><div style="font-size:22px;font-weight:800;letter-spacing:-.02em">{{ svVol }}</div><div style="font-size:11px;color:var(--color-text-secondary);font-weight:600;margin-top:2px">Volume</div></div>
+  </div>
+  <sc-if value="{{ svEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 20px;text-align:center;color:var(--color-text-secondary);font-size:14px;line-height:1.5">Sessão sem exercícios. Adicione o primeiro para começar a registrar séries.</div></sc-if>
+  <sc-for list="{{ svEx }}" as="e" hint-placeholder-count="3">
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:14px 12px 8px">
+      <div style="display:flex;align-items:center;gap:8px;padding:0 4px 10px">
+        <button onClick="{{ e.open }}" style="flex:1;min-width:0;text-align:left"><div style="font-size:16px;font-weight:800;color:var(--color-brand-primary)">{{ e.name }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:1px">{{ e.group }} · ver evolução</div></button>
+        <button onClick="{{ e.remove }}" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--color-text-tertiary)"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">close</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:34px minmax(0,1fr) 62px 54px 44px;gap:6px;padding:0 4px 6px;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--color-text-tertiary)"><span>SÉRIE</span><span>ÚLTIMA VEZ</span><span style="text-align:center">KG</span><span style="text-align:center">REPS</span><span></span></div>
+      <sc-for list="{{ e.sets }}" as="st" hint-placeholder-count="3">
+        <div style="display:grid;grid-template-columns:34px minmax(0,1fr) 62px 54px 44px;gap:6px;align-items:center;padding:4px;border-radius:12px;background:{{ st.rowBg }}">
+          <span style="font-size:14px;font-weight:800;text-align:center">{{ st.n }}</span>
+          <span style="font-size:13px;color:var(--color-text-secondary);font-weight:600">{{ st.last }}</span>
+          <input inputmode="decimal" value="{{ st.kg }}" onChange="{{ st.onKg }}" placeholder="{{ st.phKg }}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--color-border-subtle);background:var(--color-background-input);color:var(--color-text-primary);text-align:center;font-size:15px;font-weight:700;outline:none" style-focus="border-color:var(--color-brand-primary)">
+          <input inputmode="numeric" value="{{ st.reps }}" onChange="{{ st.onReps }}" placeholder="{{ st.phReps }}" style="height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--color-border-subtle);background:var(--color-background-input);color:var(--color-text-primary);text-align:center;font-size:15px;font-weight:700;outline:none" style-focus="border-color:var(--color-brand-primary)">
+          <button onClick="{{ st.toggle }}" style="width:44px;height:44px;border-radius:12px;background:{{ st.chkBg }};color:{{ st.chkFg }};display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;font-weight:600">check</span></button>
+        </div>
+      </sc-for>
+      <button onClick="{{ e.addSet }}" style="width:100%;height:44px;margin-top:4px;color:var(--color-text-secondary);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">add</span>Adicionar série</button>
+    </div>
+  </sc-for>
+  <button onClick="{{ addExercise }}" style="height:54px;border-radius:18px;border:1.5px dashed var(--color-border-subtle);color:var(--color-brand-primary);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">add</span>Adicionar exercício</button>
+  <sc-if value="{{ svDone }}" hint-placeholder-val="{{ false }}"><button onClick="{{ saveFix }}" style="height:54px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px">Salvar correções</button></sc-if>
+</div>
+<sc-if value="{{ restOn }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:12px;right:12px;bottom:30px;z-index:15;background:var(--color-surface-sheet);border:1px solid var(--color-border-subtle);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden">
+    <div style="position:absolute;left:0;top:0;bottom:0;width:{{ restW }};background:var(--color-brand-soft);transition:width 1s linear"></div>
+    <div style="position:relative;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px">
+      <span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;color:var(--color-brand-primary)">timer</span>
+      <div style="flex:1"><div style="font-size:12px;color:var(--color-text-secondary);font-weight:700">Descanso</div><div style="font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em">{{ restClock }}</div></div>
+      <button onClick="{{ restPlus }}" style="height:44px;padding:0 14px;border-radius:999px;background:var(--color-surface-elevated);font-size:14px;font-weight:800">+15s</button>
+      <button onClick="{{ restSkip }}" style="height:44px;padding:0 16px;border-radius:999px;background:var(--color-brand-primary);color:var(--color-background-primary);font-size:14px;font-weight:800">Pular</button>
+    </div>
+  </div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ show_exercise }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Exercício" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button></div>
+  <div><div style="font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15">{{ exName }}</div><div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px">{{ exGroup }}</div></div>
+  <sc-if value="{{ exNone }}" hint-placeholder-val="{{ false }}"><div style="padding:28px;text-align:center;color:var(--color-text-secondary);font-size:14px;border:1px dashed var(--color-border-subtle);border-radius:20px">Ainda sem registros. Sua evolução aparece aqui depois da primeira sessão.</div></sc-if>
+  <sc-if value="{{ exHas }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div style="background:radial-gradient(130% 140% at 100% 0%,var(--color-brand-tint),transparent 60%),var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px"><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--color-brand-primary)"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1;font-variation-settings:'FILL' 1">trophy</span>Recorde pessoal</div><div style="font-size:20px;font-weight:800;margin-top:8px">{{ exPr }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">{{ exPrDate }}</div></div>
+      <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:700;color:var(--color-text-secondary)">1RM estimado</div><div style="font-size:20px;font-weight:800;margin-top:8px">{{ ex1rm }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">fórmula de Epley</div></div>
+    </div>
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:700">Carga máxima por sessão</span><span style="font-size:12px;font-weight:700;color:var(--color-brand-primary)">{{ exDelta }}</span></div>
+      <svg viewBox="0 0 320 120" style="width:100%;height:120px;overflow:visible"><path d="{{ exArea }}" fill="var(--color-brand-soft)"></path><path d="{{ exLine }}" fill="none" stroke="var(--color-brand-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="{{ exLx }}" cy="{{ exLy }}" r="5" fill="var(--color-brand-primary)" stroke="var(--color-surface-primary)" stroke-width="3"></circle></svg>
+    </div>
+    <div style="font-size:17px;font-weight:800;margin-top:4px">Sessões anteriores</div>
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden"><sc-for list="{{ exRows }}" as="r" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--color-border-subtle)"><span style="width:56px;font-size:13px;color:var(--color-text-secondary);font-weight:600">{{ r.d }}</span><span style="flex:1;font-size:14px;font-weight:700">{{ r.txt }}</span><span style="font-size:12px;color:var(--color-text-tertiary)">{{ r.vol }}</span></div></sc-for></div>
+  </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ show_plan }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Plano" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">close</span></button><div style="flex:1;font-size:18px;font-weight:800">{{ pdTitle }}</div><button onClick="{{ savePlan }}" style="height:42px;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-size:14px;font-weight:800">Salvar</button></div>
+  <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Nome do plano</span><input value="{{ pdName }}" onChange="{{ onPdName }}" placeholder="Ex.: Hipertrofia 4x" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:600;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+  <sc-for list="{{ pdWorkouts }}" as="w" hint-placeholder-count="2">
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:12px 12px 8px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:center;gap:6px"><input value="{{ w.name }}" onChange="{{ w.onName }}" style="flex:1;min-width:0;height:44px;background:transparent;border:none;border-bottom:1px solid var(--color-border-subtle);color:var(--color-text-primary);font-size:17px;font-weight:800;outline:none;padding:0 4px" style-focus="border-color:var(--color-brand-primary)"><button onClick="{{ w.remove }}" style="width:40px;height:40px;border-radius:50%;color:var(--color-text-tertiary);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">delete</span></button></div>
+      <sc-if value="{{ w.noEx }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--color-text-secondary);padding:8px 4px">Nenhum exercício ainda.</div></sc-if>
+      <sc-for list="{{ w.exs }}" as="x" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px;padding:2px 4px"><span style="width:22px;font-size:13px;font-weight:800;color:var(--color-text-tertiary)">{{ x.n }}</span><span style="flex:1;font-size:14px;font-weight:600">{{ x.name }}</span><button onClick="{{ x.remove }}" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--color-text-tertiary)"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">close</span></button></div></sc-for>
+      <button onClick="{{ w.addEx }}" style="height:44px;color:var(--color-brand-primary);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">add</span>Exercício</button>
+    </div>
+  </sc-for>
+  <button onClick="{{ addWorkout }}" style="height:52px;border-radius:18px;border:1.5px dashed var(--color-border-subtle);color:var(--color-text-primary);font-size:15px;font-weight:700">Adicionar treino ao plano</button>
+  <sc-if value="{{ pdExisting }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><button onClick="{{ archivePlan }}" style="height:48px;border-radius:999px;background:var(--color-surface-elevated);font-size:14px;font-weight:700">Arquivar</button><button onClick="{{ deletePlan }}" style="height:48px;border-radius:999px;background:var(--color-feedback-error-soft);color:var(--color-feedback-error);font-size:14px;font-weight:700">Excluir</button></div>
+  </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ show_goal }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Objetivo" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">close</span></button><div style="flex:1;font-size:18px;font-weight:800">{{ gdTitle }}</div><button onClick="{{ saveGoal }}" style="height:42px;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-size:14px;font-weight:800">Salvar</button></div>
+  <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Objetivo</span><input value="{{ gdName }}" onChange="{{ onGdName }}" placeholder="Ex.: Chegar a 80 kg" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:600;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+  <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Medição acompanhada</span><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ gdMetrics }}" as="m" hint-placeholder-count="7"><button onClick="{{ m.go }}" style="height:40px;padding:0 14px;border-radius:999px;background:{{ m.bg }};color:{{ m.fg }};font-size:14px;font-weight:700">{{ m.label }}</button></sc-for></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Valor-alvo ({{ gdUnit }})</span><input inputmode="decimal" value="{{ gdTarget }}" onChange="{{ onGdTarget }}" placeholder="0" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:700;outline:none" style-focus="border-color:var(--color-brand-primary)"><span style="font-size:12px;color:var(--color-text-tertiary)">{{ gdCurrent }}</span></label>
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Prazo</span><input value="{{ gdDeadline }}" onChange="{{ onGdDeadline }}" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:600;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+  </div>
+  <sc-if value="{{ gdExistingActive }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><button onClick="{{ completeGoal }}" style="height:48px;border-radius:999px;background:var(--color-brand-soft);color:var(--color-brand-primary);font-size:14px;font-weight:800">Concluir</button><button onClick="{{ abandonGoal }}" style="height:48px;border-radius:999px;background:var(--color-surface-elevated);font-size:14px;font-weight:700">Abandonar</button></div>
+  </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ show_meal }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Refeição" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">close</span></button><div style="flex:1"><div style="font-size:18px;font-weight:800">{{ mdTitle }}</div><div style="font-size:12px;color:var(--color-text-secondary)">{{ mdDay }}</div></div><button onClick="{{ saveMeal }}" style="height:42px;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-size:14px;font-weight:800">Salvar</button></div>
+  <div style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px"><sc-for list="{{ mdQuick }}" as="q" hint-placeholder-count="5"><button onClick="{{ q.go }}" style="flex:none;height:38px;padding:0 14px;border-radius:999px;background:{{ q.bg }};color:{{ q.fg }};font-size:13px;font-weight:700">{{ q.label }}</button></sc-for></div>
+  <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px">
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Refeição</span><input value="{{ mdName }}" onChange="{{ onMdName }}" placeholder="Nome" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 14px;color:var(--color-text-primary);font-size:16px;font-weight:600;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Horário</span><input value="{{ mdTime }}" onChange="{{ onMdTime }}" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 14px;color:var(--color-text-primary);font-size:16px;font-weight:600;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+  </div>
+  <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Calorias (kcal)</span><input inputmode="numeric" value="{{ mdKcal }}" onChange="{{ onMdKcal }}" placeholder="0" style="height:60px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:24px;font-weight:800;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Proteínas (g)</span><input inputmode="numeric" value="{{ mdP }}" onChange="{{ onMdP }}" placeholder="0" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 14px;color:var(--color-text-primary);font-size:16px;font-weight:700;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Carbos (g)</span><input inputmode="numeric" value="{{ mdC }}" onChange="{{ onMdC }}" placeholder="0" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 14px;color:var(--color-text-primary);font-size:16px;font-weight:700;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+    <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Gorduras (g)</span><input inputmode="numeric" value="{{ mdG }}" onChange="{{ onMdG }}" placeholder="0" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 14px;color:var(--color-text-primary);font-size:16px;font-weight:700;outline:none" style-focus="border-color:var(--color-brand-primary)"></label>
+  </div>
+  <sc-if value="{{ mdExisting }}" hint-placeholder-val="{{ false }}"><button onClick="{{ deleteMeal }}" style="height:48px;border-radius:999px;background:var(--color-feedback-error-soft);color:var(--color-feedback-error);font-size:14px;font-weight:700;margin-top:8px">Excluir refeição</button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ show_templates }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Treinos prontos" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button></div>
+  <div><div style="font-size:28px;font-weight:800;letter-spacing:-.02em">Treinos prontos</div><div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px;line-height:1.45">Copie um modelo para seus planos e ajuste como quiser.</div></div>
+  <sc-for list="{{ templates }}" as="t" hint-placeholder-count="4">
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden">
+      <div style="height:96px;background:repeating-linear-gradient(135deg,var(--color-surface-elevated) 0 10px,transparent 10px 20px);display:flex;align-items:flex-end;padding:10px 14px;box-sizing:border-box"><span style="font:500 10px ui-monospace,Menlo,monospace;color:var(--color-text-tertiary)">foto: treino</span></div>
+      <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:17px;font-weight:800">{{ t.name }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">{{ t.level }} · {{ t.days }}</div></div>
+          <sc-if value="{{ t.notAdded }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.add }}" style="flex:none;height:38px;padding:0 14px;border-radius:999px;background:var(--color-brand-soft);color:var(--color-brand-primary);font-size:13px;font-weight:800">Adicionar</button></sc-if>
+          <sc-if value="{{ t.added }}" hint-placeholder-val="{{ false }}"><span style="flex:none;height:38px;display:flex;align-items:center;gap:4px;color:var(--color-text-secondary);font-size:13px;font-weight:700"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">check</span>Adicionado</span></sc-if>
+        </div>
+        <div style="font-size:13px;color:var(--color-text-secondary);white-space:pre-line;line-height:1.6">{{ t.wk }}</div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ show_milestones }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Marcos" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button></div>
+  <div><div style="font-size:28px;font-weight:800;letter-spacing:-.02em">Marcos</div><div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px">{{ msTotal }} sessões desde 02 de setembro</div></div>
+  <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden">
+    <sc-for list="{{ milestones }}" as="m" hint-placeholder-count="7">
+      <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--color-border-subtle)">
+        <span style="width:44px;height:44px;border-radius:14px;background:{{ m.bg }};color:{{ m.fg }};display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:22px;line-height:1;font-variation-settings:'FILL' 1">{{ m.icon }}</span>
+        <div style="flex:1"><div style="font-size:15px;font-weight:700;color:{{ m.tc }}">{{ m.t }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">{{ m.d }}</div></div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ show_challenge }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Desafio" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button></div>
+  <div><div style="font-size:28px;font-weight:800;letter-spacing:-.02em">Desafio de dezembro</div><div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px;line-height:1.45">Superar o seu novembro: 13 sessões.</div></div>
+  <div style="background:radial-gradient(130% 120% at 100% 0%,var(--color-brand-tint),transparent 60%),var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:46px;font-weight:800;letter-spacing:-.03em">{{ chDone }}</span><span style="font-size:18px;font-weight:700;color:var(--color-text-secondary)">/ {{ chTarget }} sessões</span></div>
+    <div style="height:8px;border-radius:4px;background:var(--color-surface-elevated);overflow:hidden"><div style="height:100%;width:{{ chW }};background:var(--color-brand-primary);border-radius:4px"></div></div>
+    <div style="font-size:13px;color:var(--color-text-secondary)">Faltam {{ chLeft }}</div>
+  </div>
+  <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;padding:16px">
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"><sc-for list="{{ chCells }}" as="c" hint-placeholder-count="31"><div style="aspect-ratio:1;border-radius:10px;background:{{ c.bg }};color:{{ c.fg }};border:{{ c.bd }};box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{ c.d }}</div></sc-for></div>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ show_squad }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Squad" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 130px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <sc-if value="{{ sqBack }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button></div></sc-if>
+  <div><div style="font-size:28px;font-weight:800;letter-spacing:-.02em">{{ sqTitle }}</div><div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px;line-height:1.45">O squad vê só se você treinou e o que você escolher compartilhar. Cargas, medidas e refeições continuam privadas.</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--color-surface-elevated);border-radius:14px;padding:4px"><sc-for list="{{ squadTabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="height:40px;border-radius:10px;background:{{ t.bg }};color:{{ t.fg }};font-size:14px;font-weight:700">{{ t.label }}</button></sc-for></div>
+  <sc-if value="{{ sqIsSquad }}" hint-placeholder-val="{{ true }}">
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:22px;overflow:hidden">
+      <sc-for list="{{ members }}" as="m" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--color-border-subtle)"><span style="width:42px;height:42px;border-radius:50%;background:var(--color-surface-elevated);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center">{{ m.init }}</span><div style="flex:1"><div style="font-size:15px;font-weight:700">{{ m.name }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">{{ m.status }}</div></div><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;color:{{ m.ic }};font-variation-settings:'FILL' 1">{{ m.icon }}</span></div></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ sqIsFeed }}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{ feed }}" as="f" hint-placeholder-count="3">
+      <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+        <span style="width:42px;height:42px;border-radius:50%;background:var(--color-surface-elevated);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center">{{ f.init }}</span>
+        <div style="flex:1;min-width:0"><div style="font-size:14px;line-height:1.4"><span style="font-weight:800">{{ f.who }}</span> · {{ f.text }}</div><div style="font-size:12px;color:var(--color-text-tertiary);margin-top:2px">{{ f.when }}</div></div>
+        <button onClick="{{ f.react }}" style="height:44px;min-width:44px;display:flex;align-items:center;gap:4px;color:{{ f.rc }};font-size:13px;font-weight:700"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;font-variation-settings:{{ f.fill }}">favorite</span>{{ f.n }}</button>
+      </div>
+    </sc-for>
+  </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ show_dashboard }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Painel" style="position:absolute;inset:0;overflow-y:auto;padding:58px 20px 60px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:center;gap:10px;height:52px"><button onClick="{{ back }}" style="width:44px;height:44px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">arrow_back</span></button></div>
+  <div><div style="font-size:28px;font-weight:800;letter-spacing:-.02em">Painel</div><div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px">Você comparado a você, nas últimas 8 semanas.</div></div>
+  <div style="background:radial-gradient(130% 120% at 100% 0%,var(--color-brand-tint),transparent 60%),var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px">
+    <div style="font-size:14px;font-weight:600;color:var(--color-text-secondary)">Sessões por semana</div>
+    <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;height:130px;align-items:end">
+      <sc-for list="{{ dbWeeks }}" as="w" hint-placeholder-count="8"><div style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px"><span style="font-size:11px;font-weight:800;color:var(--color-text-secondary)">{{ w.n }}</span><div style="width:100%;height:{{ w.h }};background:{{ w.bg }};border-radius:8px;min-height:6px"></div><span style="font-size:10px;font-weight:700;color:var(--color-text-tertiary)">{{ w.lbl }}</span></div></sc-for>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:700;color:var(--color-text-secondary)">Sessões em dezembro</div><div style="font-size:24px;font-weight:800;margin-top:6px">{{ dbSessions }}</div></div>
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:700;color:var(--color-text-secondary)">Volume em dezembro</div><div style="font-size:24px;font-weight:800;margin-top:6px">{{ dbVol }}</div></div>
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:700;color:var(--color-text-secondary)">Sono médio</div><div style="font-size:24px;font-weight:800;margin-top:6px">{{ dbAvgSleep }}</div></div>
+    <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:700;color:var(--color-text-secondary)">Média diária</div><div style="font-size:24px;font-weight:800;margin-top:6px">{{ dbAvgKcal }} <span style="font-size:14px;color:var(--color-text-secondary)">kcal</span></div></div>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ showMini }}" hint-placeholder-val="{{ false }}">
+  <button onClick="{{ openActive }}" style="position:absolute;left:12px;right:12px;bottom:100px;z-index:19;height:56px;border-radius:18px;background:var(--color-surface-sheet);border:1px solid var(--color-border-subtle);box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;text-align:left">
+    <span style="width:8px;height:8px;border-radius:50%;background:var(--color-brand-primary);box-shadow:0 0 0 4px var(--color-brand-soft)"></span>
+    <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">{{ actName }}</div><div style="font-size:12px;color:var(--color-text-secondary)">{{ actSets }}</div></div>
+    <span style="font-size:15px;font-weight:800;font-variant-numeric:tabular-nums">{{ actClock }}</span>
+    <span style="width:40px;height:40px;border-radius:50%;background:var(--color-brand-primary);color:var(--color-background-primary);display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-variation-settings:'FILL' 1">play_arrow</span>
+  </button>
+</sc-if>
+<sc-if value="{{ showRefNav }}" hint-placeholder-val="{{ true }}">
+  <div style="position:absolute;left:0;right:0;bottom:0;height:88px;background:var(--color-background-nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--color-border-subtle);display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding:9px 4px 0;box-sizing:border-box;z-index:20">
+    <sc-for list="{{ navLeft }}" as="t" hint-placeholder-count="2">
+      <button onClick="{{ t.go }}" style="height:58px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;color:{{ t.color }}" style-active="transform:scale(.94)">
+        <span style="font-family:'Material Symbols Rounded';font-size:27px;line-height:1;font-variation-settings:{{ t.fill }}">{{ t.icon }}</span>
+        <span style="font-size:12px;font-weight:600">{{ t.label }}</span>
+        <span style="width:46px;height:3px;border-radius:2px;background:{{ t.bar }};margin-top:3px"></span>
+      </button>
+    </sc-for>
+    <div style="display:flex;justify-content:center"><button onClick="{{ openQuick }}" aria-label="Registrar" style="width:52px;height:48px;border-radius:15px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;display:flex;align-items:center;justify-content:center" style-active="transform:scale(.92)"><span style="font-family:'Material Symbols Rounded';font-size:32px;line-height:1;font-variation-settings:'wght' 500">add</span></button></div>
+    <sc-for list="{{ navRight }}" as="t" hint-placeholder-count="2">
+      <button onClick="{{ t.go }}" style="height:58px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;color:{{ t.color }}" style-active="transform:scale(.94)">
+        <span style="font-family:'Material Symbols Rounded';font-size:27px;line-height:1;font-variation-settings:{{ t.fill }}">{{ t.icon }}</span>
+        <span style="font-size:12px;font-weight:600">{{ t.label }}</span>
+        <span style="width:46px;height:3px;border-radius:2px;background:{{ t.bar }};margin-top:3px"></span>
+      </button>
+    </sc-for>
+  </div>
+</sc-if>
+<sc-if value="{{ showRouteNav }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:0;right:0;bottom:0;height:90px;background:var(--color-background-nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--color-border-subtle);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px 26px;box-sizing:border-box;z-index:20">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <button onClick="{{ t.go }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:{{ t.color }};position:relative">
+        <span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;font-variation-settings:{{ t.fill }}">{{ t.icon }}</span>
+        <span style="font-size:11px;font-weight:700">{{ t.label }}</span>
+        <span style="position:absolute;top:-7px;width:28px;height:3px;border-radius:0 0 3px 3px;background:{{ t.bar }}"></span>
+      </button>
+    </sc-for>
+  </div>
+</sc-if>
+<sc-if value="{{ anySheet }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:var(--color-overlay);z-index:40"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--color-surface-sheet);border-radius:30px 30px 0 0;border-top:1px solid var(--color-border-subtle);max-height:86%;display:flex;flex-direction:column;box-shadow:0 -20px 60px rgba(0,0,0,.3)">
+    <div style="display:flex;justify-content:center;padding:10px 0 4px"><span style="width:40px;height:5px;border-radius:3px;background:var(--color-surface-elevated)"></span></div>
+    <sc-if value="{{ sheetQuick }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 34px;display:flex;flex-direction:column;gap:2px">
+        <div style="font-size:22px;font-weight:700;margin-bottom:8px">Registrar</div>
+        <sc-for list="{{ quick }}" as="q" hint-placeholder-count="5">
+          <button onClick="{{ q.go }}" style="display:flex;align-items:center;gap:14px;padding:9px 0;text-align:left" style-active="opacity:.6">
+            <span style="width:46px;height:46px;border-radius:14px;background:var(--color-surface-elevated);color:{{ q.color }};display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:24px;line-height:1">{{ q.icon }}</span>
+            <div style="flex:1"><div style="font-size:15px;font-weight:600">{{ q.label }}</div><div style="font-size:12.5px;color:var(--color-text-secondary);margin-top:2px">{{ q.sub }}</div></div>
+            <span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-text-tertiary)">chevron_right</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sheetNotifs }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 34px;display:flex;flex-direction:column">
+        <div style="font-size:22px;font-weight:700;margin-bottom:6px">Notificações</div>
+        <sc-for list="{{ notifs }}" as="n" hint-placeholder-count="3">
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid var(--color-border-subtle)">
+            <span style="width:42px;height:42px;flex:none;border-radius:13px;background:var(--color-brand-soft);color:var(--color-brand-primary);display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:22px;line-height:1">{{ n.icon }}</span>
+            <div style="flex:1"><div style="font-size:15px;font-weight:600">{{ n.title }}</div><div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px">{{ n.sub }}</div></div>
+            <span style="font-size:12px;color:var(--color-text-tertiary)">{{ n.when }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sheetCatalog }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:6px 20px 12px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:20px;font-weight:800">Exercícios</div><button onClick="{{ closeSheet }}" style="width:40px;height:40px;border-radius:50%;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">close</span></button></div>
+        <div style="position:relative"><span style="position:absolute;left:14px;top:14px;font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:var(--color-text-tertiary)">search</span><input value="{{ catQ }}" onChange="{{ onCatQ }}" placeholder="Buscar exercício" style="height:50px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 14px 0 44px;color:var(--color-text-primary);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--color-brand-primary)"></div>
+        <div style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px"><sc-for list="{{ catGroups }}" as="g" hint-placeholder-count="6"><button onClick="{{ g.go }}" style="flex:none;height:36px;padding:0 14px;border-radius:999px;background:{{ g.bg }};color:{{ g.fg }};font-size:13px;font-weight:700">{{ g.label }}</button></sc-for></div>
+      </div>
+      <div style="overflow-y:auto;padding:0 20px 30px;display:flex;flex-direction:column">
+        <sc-if value="{{ customClosed }}" hint-placeholder-val="{{ true }}"><button onClick="{{ openCustom }}" style="height:50px;border-radius:14px;border:1.5px dashed var(--color-border-subtle);color:var(--color-brand-primary);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">add</span>Criar exercício personalizado</button></sc-if>
+        <sc-if value="{{ customOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:8px">
+            <input value="{{ customName }}" onChange="{{ onCustomName }}" placeholder="Nome do exercício" style="height:48px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:12px;padding:0 14px;color:var(--color-text-primary);font-size:15px;font-weight:600;outline:none" style-focus="border-color:var(--color-brand-primary)">
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ customGroups }}" as="g" hint-placeholder-count="5"><button onClick="{{ g.go }}" style="height:34px;padding:0 12px;border-radius:999px;background:{{ g.bg }};color:{{ g.fg }};font-size:12px;font-weight:700">{{ g.label }}</button></sc-for></div>
+            <button onClick="{{ saveCustom }}" style="height:46px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-size:14px;font-weight:800">Criar e adicionar</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ catEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:20px;text-align:center;color:var(--color-text-secondary);font-size:14px">Nada encontrado. Crie um exercício personalizado.</div></sc-if>
+        <sc-for list="{{ catList }}" as="x" hint-placeholder-count="8">
+          <button onClick="{{ x.pick }}" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-border-subtle);text-align:left">
+            <span style="width:40px;height:40px;border-radius:12px;background:var(--color-surface-elevated);display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:20px;line-height:1;color:var(--color-brand-primary)">fitness_center</span>
+            <div style="flex:1"><div style="font-size:15px;font-weight:700">{{ x.name }}</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:1px">{{ x.group }}</div></div>
+            <span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;color:var(--color-brand-primary)">add_circle</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sheetFinish }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 36px;display:flex;flex-direction:column;gap:16px">
+        <div style="font-size:22px;font-weight:800">Finalizar sessão?</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+          <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:16px;padding:14px"><div style="font-size:12px;color:var(--color-text-secondary);font-weight:700">Duração</div><div style="font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums">{{ finDur }}</div></div>
+          <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:16px;padding:14px"><div style="font-size:12px;color:var(--color-text-secondary);font-weight:700">Volume</div><div style="font-size:20px;font-weight:800;margin-top:4px">{{ finVol }}</div></div>
+          <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:16px;padding:14px"><div style="font-size:12px;color:var(--color-text-secondary);font-weight:700">Séries feitas</div><div style="font-size:20px;font-weight:800;margin-top:4px">{{ finSets }}</div></div>
+          <div style="background:var(--color-surface-primary);border:1px solid var(--color-border-subtle);border-radius:16px;padding:14px"><div style="font-size:12px;color:var(--color-text-secondary);font-weight:700">Exercícios</div><div style="font-size:20px;font-weight:800;margin-top:4px">{{ finEx }}</div></div>
+        </div>
+        <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.45">Séries não marcadas não são salvas.</div>
+        <sc-if value="{{ extras }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ toggleShare }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:4px 0"><div><div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700">Avisar o squad<sc-if value="{{ markExtras }}" hint-placeholder-val="{{ false }}"><span style="background:var(--color-brand-soft);color:var(--color-brand-primary);font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:6px">EXTRA</span></sc-if></div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">Só o nome do treino, sem cargas</div></div><span style="flex:none;width:52px;height:32px;border-radius:16px;background:{{ shareBg }};padding:3px;box-sizing:border-box;display:flex"><span style="width:26px;height:26px;border-radius:50%;background:#fff;transform:translateX({{ shareX }});transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></span></button>
+        </sc-if>
+        <button onClick="{{ finish }}" style="height:54px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px">Finalizar e salvar</button>
+        <button onClick="{{ discard }}" style="height:44px;color:var(--color-feedback-error);font-weight:700;font-size:14px">Descartar sessão</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sheetMeasure }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 36px;display:flex;flex-direction:column;gap:16px">
+        <div><div style="font-size:22px;font-weight:800">Registrar {{ mLabel }}</div><div style="font-size:13px;color:var(--color-text-secondary);margin-top:4px">Hoje, 10 de dezembro</div></div>
+        <div style="display:flex;align-items:center;gap:10px;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:18px;padding:0 18px"><input inputmode="decimal" value="{{ mInput }}" onChange="{{ onMInput }}" placeholder="{{ mPh }}" style="flex:1;min-width:0;height:72px;background:transparent;border:none;color:var(--color-text-primary);font-size:36px;font-weight:800;outline:none"><span style="font-size:18px;font-weight:700;color:var(--color-text-secondary)">{{ mUnit }}</span></div>
+        <button onClick="{{ saveMeasure }}" style="height:54px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px">Salvar</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sheetFeedback }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 36px;display:flex;flex-direction:column;gap:14px">
+        <div style="font-size:22px;font-weight:800">Enviar feedback</div>
+        <textarea value="{{ fbText }}" onChange="{{ onFbText }}" placeholder="O que podemos melhorar?" style="height:140px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:16px;padding:14px;color:var(--color-text-primary);font-size:15px;outline:none;resize:none" style-focus="border-color:var(--color-brand-primary)"></textarea>
+        <button onClick="{{ sendFeedback }}" style="height:54px;border-radius:999px;background:linear-gradient(180deg,#93E3A9,#62C47D);color:#06140A;font-weight:800;font-size:16px">Enviar</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sheetDelete }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 20px 36px;display:flex;flex-direction:column;gap:14px">
+        <div style="width:48px;height:48px;border-radius:14px;background:var(--color-feedback-error-soft);color:var(--color-feedback-error);display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1">warning</span></div>
+        <div style="font-size:22px;font-weight:800">Excluir conta</div>
+        <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.5">Todos os seus treinos, medidas, refeições e registros de recuperação serão apagados de forma permanente.</div>
+        <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--color-text-secondary)">Digite EXCLUIR para confirmar</span><input value="{{ delText }}" onChange="{{ onDelText }}" placeholder="EXCLUIR" style="height:52px;width:100%;box-sizing:border-box;background:var(--color-background-input);border:1px solid var(--color-border-subtle);border-radius:14px;padding:0 16px;color:var(--color-text-primary);font-size:16px;font-weight:700;outline:none;letter-spacing:.06em" style-focus="border-color:var(--color-feedback-error)"></label>
+        <button onClick="{{ confirmDelete }}" style="height:54px;border-radius:999px;background:var(--color-feedback-error);color:#fff;font-weight:800;font-size:16px;opacity:{{ delOpacity }}">Excluir conta</button>
+        <button onClick="{{ closeSheet }}" style="height:44px;font-weight:700;font-size:14px;color:var(--color-text-secondary)">Cancelar</button>
+      </div>
+    </sc-if>
+  </div>
+</sc-if>
+<sc-if value="{{ dialogOn }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:60;background:var(--color-overlay);display:flex;align-items:center;justify-content:center;padding:32px">
+    <div style="width:100%;background:var(--color-surface-sheet);border:1px solid var(--color-border-subtle);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+      <div style="font-size:19px;font-weight:800">{{ dgTitle }}</div>
+      <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.5">{{ dgBody }}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><button onClick="{{ dgCancel }}" style="height:48px;border-radius:999px;background:var(--color-surface-elevated);font-size:15px;font-weight:700">Cancelar</button><button onClick="{{ dgOk }}" style="height:48px;border-radius:999px;background:{{ dgColor }};color:var(--color-background-primary);font-size:15px;font-weight:800">{{ dgLabel }}</button></div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:20px;right:20px;bottom:{{ toastBottom }};z-index:70;display:flex;justify-content:center;pointer-events:none"><div style="background:var(--color-text-primary);color:var(--color-background-primary);border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.3)"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;color:var(--color-brand-primary)">check_circle</span>{{ toastMsg }}</div></div>
+</sc-if>
+</div>
+</x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;navStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Referência&quot;,&quot;Rotas do app&quot;],&quot;default&quot;:&quot;Referência&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Navegação&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Início&quot;,&quot;Entrar&quot;],&quot;default&quot;:&quot;Início&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Fluxo&quot;},&quot;sessionInProgress&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Fluxo&quot;},&quot;returning&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Fluxo&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Escuro&quot;,&quot;Claro&quot;,&quot;Sistema&quot;],&quot;default&quot;:&quot;Escuro&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Aparência&quot;},&quot;restSeconds&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:90,&quot;min&quot;:15,&quot;max&quot;:300,&quot;step&quot;:15,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Sessão&quot;},&quot;showExtras&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Extras do design anterior&quot;},&quot;markExtras&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Extras do design anterior&quot;}}">
+class Component extends DCLogic {
+  MEAS = [{k:'peso',label:'Peso',unit:'kg'},{k:'gordura',label:'Gordura',unit:'%'},{k:'cintura',label:'Cintura',unit:'cm'},{k:'quadril',label:'Quadril',unit:'cm'},{k:'peito',label:'Peito',unit:'cm'},{k:'braco',label:'Braço',unit:'cm'},{k:'coxa',label:'Coxa',unit:'cm'}];
+  MDATES = ['12 out','19 out','26 out','02 nov','16 nov','23 nov','07 dez'];
+  MVALS = {peso:[85,84.4,84.1,83.5,83,82.8,82.4],gordura:[22.1,21.6,21,20.7,20.2,19.9,19.5],cintura:[92,91,90.5,89.5,89,88.4,88],quadril:[101,100.5,100,100,99.4,99,98.8],peito:[104,104.5,105,105.2,105.8,106,106.4],braco:[36,36.2,36.5,36.6,37,37.2,37.4],coxa:[58,58.3,58.5,58.9,59.1,59.4,59.6]};
+  EX = [{id:'supino',name:'Supino reto',group:'Peito'},{id:'supinoinc',name:'Supino inclinado com halteres',group:'Peito'},{id:'crucifixo',name:'Crucifixo na máquina',group:'Peito'},{id:'remada',name:'Remada curvada',group:'Costas'},{id:'puxada',name:'Puxada alta',group:'Costas'},{id:'desenv',name:'Desenvolvimento',group:'Ombros'},{id:'elevlat',name:'Elevação lateral',group:'Ombros'},{id:'rosca',name:'Rosca direta',group:'Braços'},{id:'triceps',name:'Tríceps na corda',group:'Braços'},{id:'agach',name:'Agachamento livre',group:'Pernas'},{id:'legpress',name:'Leg press',group:'Pernas'},{id:'stiff',name:'Stiff',group:'Pernas'},{id:'panturrilha',name:'Panturrilha em pé',group:'Pernas'}];
+  BASE = {supino:60,supinoinc:24,crucifixo:45,remada:55,puxada:60,desenv:30,elevlat:10,rosca:14,triceps:25,agach:80,legpress:180,stiff:60,panturrilha:70};
+  HD = ['15 out','22 out','29 out','05 nov','12 nov','19 nov','26 nov','07 dez'];
+  GROUPS = ['Todos','Peito','Costas','Ombros','Braços','Pernas'];
+  TEMPLATES = [
+    {id:'t1',name:'Full body 3x',level:'Iniciante',days:'3 dias por semana',workouts:[{name:'Full body A',ex:['agach','supino','remada','desenv']},{name:'Full body B',ex:['legpress','supinoinc','puxada','rosca']}]},
+    {id:'t2',name:'Superior / Inferior',level:'Intermediário',days:'4 dias por semana',workouts:[{name:'Superior',ex:['supino','remada','desenv','rosca','triceps']},{name:'Inferior',ex:['agach','legpress','stiff','panturrilha']}]},
+    {id:'t3',name:'Empurrar · Puxar · Pernas',level:'Avançado',days:'6 dias por semana',workouts:[{name:'Empurrar',ex:['supino','supinoinc','desenv','elevlat','triceps']},{name:'Puxar',ex:['puxada','remada','rosca']},{name:'Pernas',ex:['agach','legpress','stiff','panturrilha']}]},
+    {id:'t4',name:'Em casa com halteres',level:'Iniciante',days:'3 dias por semana',workouts:[{name:'Casa A',ex:['supinoinc','elevlat','rosca','stiff']}]}
+  ];
+  state = this.initState();
+
+  hist(id){const b=this.BASE[id];if(!b)return[];return this.HD.map((d,i)=>{let kg=b*(0.8+0.028*i);kg=b>=20?Math.round(kg/2.5)*2.5:Math.round(kg);return{d,kg,reps:i%3===2?8:10}})}
+  last(id){const h=this.hist(id);return h[h.length-1]}
+  fmt(n,d=1){return Number(n).toLocaleString('pt-BR',{maximumFractionDigits:d})}
+  clock(ms){const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=x=>String(x).padStart(2,'0');return h?`${h}:${p(m)}:${p(s)}`:`${p(m)}:${p(s)}`}
+  mkSets(n,factor){return Array.from({length:n},()=>({kg:'',reps:'',done:false,factor}))}
+  makeActive(){return{id:'active',name:'Superior A',startedAt:Date.now()-23*60000-14000,exercises:['supino','remada','desenv','rosca','triceps'].map((e,i)=>({uid:'a'+i,exId:e,sets:[0,1,2].map(j=>{const l=this.last(e);return i===0&&j<2?{kg:String(l.kg),reps:String(l.reps),done:true}:{kg:'',reps:'',done:false}})}))}}
+  initState(){
+    const p=this.props||{};const measures={};
+    this.MEAS.forEach(m=>{measures[m.k]=this.MVALS[m.k].map((v,i)=>({id:m.k+i,date:this.MDATES[i],v}))});
+    const S=(id,name,ids,date,dur,week,day)=>({id,name,dateLabel:date,durMin:dur,week,day,exercises:ids.map((e,i)=>({uid:id+'-'+i,exId:e,sets:[0,1,2].map(()=>{const l=this.last(e);return{kg:String(l.kg),reps:String(l.reps),done:true}})}))});
+    return {
+      route:p.startScreen==='Entrar'?'signin':'tabs',tab:'home',stack:[],now:Date.now(),
+      session:p.sessionInProgress?this.makeActive():null,rest:null,
+      sheet:null,catTarget:null,catQ:'',catG:'Todos',customOpen:false,customName:'',customGroup:'Peito',customEx:[],
+      dialog:null,toast:null,
+      plans:[{id:'p1',name:'Hipertrofia 4x',archived:false,workouts:[{id:'w1',name:'Superior A',ex:['supino','remada','desenv','rosca','triceps']},{id:'w2',name:'Inferior A',ex:['agach','legpress','stiff','panturrilha']},{id:'w3',name:'Superior B',ex:['supinoinc','puxada','elevlat','crucifixo']}]}],
+      history:[S('h1','Inferior A',['agach','legpress','stiff','panturrilha'],'Ontem · qua, 09 dez',58,0,2),S('h1b','Superior B',['supinoinc','puxada','elevlat','crucifixo'],'ter, 08 dez',52,0,1),S('h2','Superior A',['supino','remada','desenv','rosca','triceps'],'seg, 07 dez',64,0,0),S('h3','Superior B',['supinoinc','puxada','elevlat','crucifixo'],'sáb, 05 dez',55,1,5),S('h4','Inferior A',['agach','legpress','stiff','panturrilha'],'qui, 03 dez',61,1,3),S('h5','Superior A',['supino','remada','desenv'],'ter, 01 dez',41,1,1)],
+      measures,mKey:'peso',mInput:'',
+      goals:[{id:'g1',title:'Chegar a 80 kg',metric:'peso',start:85,target:80,deadline:'31 mar 2027',status:'ativo'},{id:'g2',title:'Cintura com 85 cm',metric:'cintura',start:92,target:85,deadline:'30 jun 2027',status:'ativo'},{id:'g3',title:'Braço com 38 cm',metric:'braco',start:36,target:38,deadline:'31 mai 2027',status:'ativo'},{id:'g4',title:'Gordura abaixo de 20%',metric:'gordura',start:22.1,target:20,deadline:'31 dez 2026',status:'concluido',closed:'Concluído em 23 nov'},{id:'g5',title:'Coxa com 62 cm',metric:'coxa',start:58,target:62,deadline:'30 nov 2026',status:'abandonado',closed:'Abandonado em 01 dez'}],
+      goalTab:'ativos',
+      meals:{'0':[{id:'m1',name:'Café da manhã',time:'08:10',kcal:520,p:32,c:58,g:16},{id:'m2',name:'Almoço',time:'12:40',kcal:780,p:48,c:82,g:24},{id:'m3',name:'Lanche',time:'16:00',kcal:310,p:25,c:30,g:9},{id:'m7',name:'Pré-treino',time:'17:30',kcal:266,p:37,c:20,g:4}],'-1':[{id:'m4',name:'Café da manhã',time:'07:50',kcal:460,p:28,c:52,g:14},{id:'m5',name:'Almoço',time:'13:00',kcal:820,p:52,c:86,g:26},{id:'m6',name:'Jantar',time:'20:15',kcal:640,p:44,c:48,g:22}]},
+      recovery:{'0':{sleep:440,q:4,feel:'Bem',rest:false},'-1':{sleep:395,q:3,feel:'Normal',rest:true}},day:0,
+      appearance:p.theme||'Escuro',share:true,
+      siEmail:'pedro@email.com',siPw:'',siErr:'',rgName:'',rgEmail:'',rgPw:'',rgTerms:false,rgHealth:false,fpEmail:'',fpSent:false,rpPw:'',rpPw2:'',rpErr:'',
+      delText:'',fbText:'',planDraft:null,goalDraft:null,mealDraft:null,
+      squadTab:'Squad',reacted:{},templatesAdded:{},histTab:'training',water:{'0':2.1,'-1':2.6},notifSeen:false,starting:false,anim:false,burned:412,nutriGoals:{kcal:2400,protein:160,water:3},
+      feed:[{id:'f1',who:'Carla',init:'CM',text:'Concluiu Inferior A',when:'há 2 h',n:4},{id:'f2',who:'Ana',init:'AL',text:'Bateu um recorde pessoal no agachamento',when:'há 5 h',n:7},{id:'f3',who:'Bruno',init:'BR',text:'Voltou a treinar depois de 10 dias',when:'ontem',n:9}]
+    };
+  }
+  componentDidMount(){this._iv=setInterval(()=>this.setState({now:Date.now()}),1000);this._a=setTimeout(()=>this.setState({anim:true}),120)}
+  componentWillUnmount(){clearInterval(this._iv);clearTimeout(this._t)}
+  componentDidUpdate(pp){const p=this.props||{};if(pp&&pp.theme!==p.theme&&p.theme)this.setState({appearance:p.theme});if(pp&&pp.sessionInProgress!==p.sessionInProgress)this.setState({session:p.sessionInProgress?this.makeActive():null});if(pp&&pp.startScreen!==p.startScreen)this.setState({route:p.startScreen==='Entrar'?'signin':'tabs',stack:[]})}
+
+  push(e){this.setState(s=>({stack:s.stack.concat([e])}))}
+  pop(){this.setState(s=>({stack:s.stack.slice(0,-1)}))}
+  toast(m){this.setState({toast:m});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:null}),2400)}
+  ask(title,body,label,onOk,danger=true){this.setState({dialog:{title,body,label,onOk,danger}})}
+  allEx(){return this.EX.concat(this.state.customEx)}
+  exInfo(id){return this.allEx().find(x=>x.id===id)||{name:id,group:''}}
+  getSession(id){return id==='active'?this.state.session:this.state.history.find(h=>h.id===id)}
+  updSession(id,fn){this.setState(s=>id==='active'?{session:fn(s.session)}:{history:s.history.map(h=>h.id===id?fn(h):h)})}
+  updSet(sid,ui,si,patch){this.updSession(sid,ss=>({...ss,exercises:ss.exercises.map((e,i)=>i!==ui?e:{...e,sets:e.sets.map((st,j)=>j!==si?st:{...st,...patch})})}))}
+  toggleSet(sid,ui,si){
+    const ss=this.getSession(sid);const e=ss.exercises[ui];const st=e.sets[si];const l=this.last(e.exId);const done=!st.done;
+    const f=st.factor||1;const kg=l?String(f<1?Math.round(l.kg*f/2.5)*2.5:l.kg):'';
+    this.updSet(sid,ui,si,{done,kg:st.kg||(done?kg:''),reps:st.reps||(done&&l?String(l.reps):'')});
+    if(done&&sid==='active'){const t=(this.props.restSeconds??90)*1000;this.setState({rest:{end:Date.now()+t,total:t}})}
+  }
+  startSession(name,ids,factor){
+    if(this.state.session){this.setState({stack:[{type:'session',id:'active'}],tab:this.state.tab});return}
+    const s={id:'active',name,startedAt:Date.now(),exercises:ids.map((e,i)=>({uid:'a'+Date.now()+i,exId:e,sets:this.mkSets(3,factor)}))};
+    this.setState({session:s,stack:[{type:'session',id:'active'}],sheet:ids.length?null:'catalog',catTarget:ids.length?null:{kind:'session',id:'active'}});
+  }
+  finishSession(){
+    const s=this.state.session;if(!s)return;const dur=Math.max(1,Math.round((Date.now()-s.startedAt)/60000));
+    const done={...s,id:'h'+Date.now(),dateLabel:'Hoje · qui, 10 dez',durMin:dur,week:0,day:3,exercises:s.exercises.map(e=>({...e,sets:e.sets.filter(x=>x.done)})).filter(e=>e.sets.length)};
+    const extras=this.props.showExtras??true;
+    this.setState(st=>({history:[done].concat(st.history),session:null,rest:null,sheet:null,stack:[],tab:'training',feed:extras&&st.share?[{id:'f'+Date.now(),who:'Você',init:'PS',text:'Concluiu '+s.name,when:'agora',n:0}].concat(st.feed):st.feed}));
+    this.toast('Sessão salva no histórico');
+  }
+  pickEx(id,name){
+    const t=this.state.catTarget;if(!t)return;
+    if(t.kind==='session')this.updSession(t.id,ss=>({...ss,exercises:ss.exercises.concat([{uid:'u'+Date.now(),exId:id,sets:this.mkSets(3)}])}));
+    else this.setState(s=>({planDraft:{...s.planDraft,workouts:s.planDraft.workouts.map(w=>w.id===t.wid?{...w,ex:w.ex.concat([id])}:w)}}));
+    this.setState({sheet:null,catQ:'',customOpen:false,customName:''});this.toast((name||this.exInfo(id).name)+' adicionado');
+  }
+  chart(vals,w=320,h=120){
+    if(!vals.length)return{line:'',area:'',lx:0,ly:0};
+    let mn=Math.min(...vals),mx=Math.max(...vals);if(mx===mn){mx+=1;mn-=1}
+    const pad=10,n=vals.length;const pts=vals.map((v,i)=>[n===1?w/2:pad+i*(w-2*pad)/(n-1),pad+(1-(v-mn)/(mx-mn))*(h-2*pad)]);
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const l=pts[pts.length-1];return{line,area:line+` L ${l[0].toFixed(1)} ${h} L ${pts[0][0].toFixed(1)} ${h} Z`,lx:l[0],ly:l[1]};
+  }
+  curMeasure(k){const a=this.state.measures[k];return a.length?a[a.length-1].v:null}
+  goalPct(g){const c=this.curMeasure(g.metric);if(c==null)return 0;return Math.max(0,Math.min(1,(g.start-c)/(g.start-g.target)))}
+  dayInfo(off){const d=new Date(2026,11,10+off);const wd=['domingo','segunda','terça','quarta','quinta','sexta','sábado'][d.getDay()];const mo=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.getMonth()];const lbl=off===0?'Hoje':off===-1?'Ontem':wd[0].toUpperCase()+wd.slice(1);return{label:lbl,sub:`${wd}, ${d.getDate()} de ${mo}`}}
+  rec(){return this.state.recovery[String(this.state.day)]||{sleep:null,q:0,feel:'',rest:false}}
+  updRec(patch){this.setState(s=>({recovery:{...s.recovery,[String(s.day)]:{...(s.recovery[String(s.day)]||{sleep:420,q:0,feel:'',rest:false}),...patch}}}))}
+  set(k){return e=>this.setState({[k]:e.target.value})}
+  draft(k,f){return e=>{const v=e.target.value;this.setState(s=>({[k]:{...s[k],[f]:v}}))}}
+  chip(active){return{bg:active?'var(--color-brand-primary)':'var(--color-surface-elevated)',fg:active?'var(--color-background-primary)':'var(--color-text-primary)'}}
+
+  goTab(k){if(k==='home'){this.setState({tab:'home',anim:false});clearTimeout(this._a);this._a=setTimeout(()=>this.setState({anim:true}),80)}else this.setState({tab:k})}
+  addWater(d,day){this.setState(st=>{const k=String(day);return{water:{...st.water,[k]:Math.max(0,Math.round(((st.water[k]||0)+d)*100)/100)}}})}
+  spark(vals,w,h){const mn=Math.min(...vals),mx=Math.max(...vals);const r=(mx-mn)||1;const pts=vals.map((v,i)=>[3+i*(w-6)/(vals.length-1),h-5-(v-mn)/r*(h-13)]);let line='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=(b[0]-a[0])/2;line+=` C${(a[0]+dx).toFixed(1)} ${a[1].toFixed(1)} ${(b[0]-dx).toFixed(1)} ${b[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`}const l=pts[pts.length-1],f=pts[0];return{line,area:line+` L${l[0].toFixed(1)} ${h} L${f[0].toFixed(1)} ${h} Z`,lx:l[0].toFixed(1),ly:l[1].toFixed(1),fx:f[0].toFixed(1),fy:f[1].toFixed(1)}}
+  extraVals(v,s,p){
+    const refNav=(p.navStyle??'Referência')==='Referência';v.refNav=refNav;v.routeNav=!refNav;
+    const top=s.stack[s.stack.length-1];const onTab=s.route==='tabs'&&!top;const act=s.session;const extras=p.showExtras??true;
+    let tab=s.tab,hist=s.histTab||'training';
+    if(refNav&&['training','progress','diary'].includes(tab)){hist=tab;tab='history'}
+    if(!refNav&&tab==='history')tab=hist;
+    if(!refNav&&tab==='community')tab='home';
+    const inH=k=>onTab&&(tab===k||(tab==='history'&&hist===k));
+    v.showHome=onTab&&tab==='home';v.showTraining=inH('training');v.showProgress=inH('progress');v.showDiary=inH('diary');v.showAccount=onTab&&tab==='account';
+    const comm=onTab&&tab==='community';v.show_squad=!!v.show_squad||comm;v.sqBack=!comm;v.sqTitle=comm?'Comunidade':'Squad Manhã';
+    v.showRouteNav=onTab&&!refNav;v.showRefNav=onTab&&refNav;v.showMini=onTab&&!!act&&tab!=='home';v.acctTitle=refNav?'Perfil':'Conta';
+    const navI=(k,l,i)=>{const a=tab===k;return{label:l,icon:i,fill:a?"'FILL' 1":"'FILL' 0, 'wght' 300",color:a?'var(--color-brand-primary)':'var(--color-text-secondary)',bar:a?'var(--color-brand-primary)':'transparent',go:()=>this.goTab(k)}};
+    v.navLeft=[navI('home','Início','home'),navI('history','Histórico','bar_chart')];v.navRight=[navI('community','Comunidade','group'),navI('account','Perfil','settings')];
+    v.tabs=[['home','Início','home'],['training','Treino','fitness_center'],['progress','Progresso','monitoring'],['diary','Diário','menu_book'],['account','Conta','person']].map(([k,l,i])=>navI(k,l,i));
+    v.histSegs=[['training','Treinos'],['progress','Progresso'],['diary','Diário']].map(([k,l])=>({label:l,bg:hist===k?'var(--color-surface-primary)':'transparent',fg:hist===k?'var(--color-text-primary)':'var(--color-text-secondary)',sh:hist===k?'0 1px 3px rgba(0,0,0,.18)':'none',go:()=>this.setState({tab:'history',histTab:k})}));
+    v.goCommunity=()=>refNav?this.goTab('community'):this.push({type:'squad'});
+    v.openWeek=()=>extras?this.push({type:'dashboard'}):this.goTab('training');
+    v.notifDot=!s.notifSeen;v.openNotifs=()=>this.setState({sheet:'notifs',notifSeen:true});
+    // weekly progress: completed sets vs planned (4 sessions)
+    const planned=54;const setsOf=x=>x.exercises.reduce((a,e)=>a+e.sets.filter(t=>t.done!==false).length,0);
+    const actDone=act?act.exercises.reduce((a,e)=>a+e.sets.filter(t=>t.done).length,0):0;
+    const w0=s.history.filter(x=>x.week===0).reduce((a,x)=>a+setsOf(x),0)+actDone,w1=s.history.filter(x=>x.week===1).reduce((a,x)=>a+setsOf(x),0);
+    const cur=Math.min(100,Math.round(w0/planned*100)),prev=Math.min(100,Math.round(w1/planned*100)),dl=cur-prev;
+    v.weekPct=cur+'%';v.weekDelta=(dl>=0?'+':'−')+Math.abs(dl)+'%';v.weekDeltaIcon=dl>=0?'arrow_upward':'arrow_downward';v.weekDeltaColor=dl>=0?'var(--color-feedback-success)':'var(--color-feedback-error)';
+    const series=[38,44,52,57,prev,cur],mx=Math.max(...series,1);
+    const bgs=['var(--color-surface-elevated)','var(--color-surface-elevated)','var(--color-border-strong)','linear-gradient(180deg,rgba(116,208,138,.5),rgba(116,208,138,.1))','linear-gradient(180deg,rgba(134,214,155,.85),rgba(134,214,155,.22))','linear-gradient(180deg,#9BE7B0,#5DB876)'];
+    v.weekBars=series.map((n,i)=>({h:(s.anim?Math.max(10,n/mx*58):10)+'px',bg:bgs[i]}));
+    // today workout
+    const plan=s.plans.find(x=>!x.archived);const tw=plan?plan.workouts[0]:null;
+    v.tdKicker=act?'Sessão em andamento':'Seu treino de hoje';v.tdName=act?act.name:(tw?'Treino '+tw.name:'Treino livre');
+    v.tdDur=act?this.clock(s.now-act.startedAt):'~ 60 min';v.tdDurIcon=act?'timer':'schedule';v.tdLevel=act?v.actSets:'Intermediário';v.tdLevelIcon=act?'check_circle':'signal_cellular_alt';
+    v.tdCta=act?'Continuar treino':'Iniciar treino';v.tdLoading=!!s.starting;v.tdIdle=!s.starting;
+    v.startToday=()=>{if(act)return this.setState({stack:[{type:'session',id:'active'}]});if(s.starting)return;this.setState({starting:true});setTimeout(()=>{this.setState({starting:false});tw?this.startSession(tw.name,tw.ex):this.startSession('Treino livre',[])},650)};
+    v.spinner=React.createElement('span',{style:{fontFamily:"'Material Symbols Rounded'",fontSize:22,lineHeight:1,display:'inline-block',animation:'inoSpin .8s linear infinite'}},'progress_activity');
+    v.openToday=()=>this.goTab('training');
+    // metrics
+    const vol=x=>x.exercises.reduce((b,e)=>b+e.sets.filter(t=>t.done!==false).reduce((c,t)=>c+(+t.kg||0)*(+t.reps||0),0),0);
+    const weekVol=s.history.filter(x=>x.week===0).reduce((a,x)=>a+vol(x),0)+(act?vol({exercises:act.exercises.map(e=>({sets:e.sets.filter(t=>t.done)}))}):0);
+    const weekMin=s.history.filter(x=>x.week===0).reduce((a,x)=>a+x.durMin,0)+(act?Math.floor((s.now-act.startedAt)/60000):0);
+    const fK=n=>n>=1000?this.fmt(n/1000,1)+'k':this.fmt(n,0);const hm=m=>m>=60?`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}min`:`${m} min`;
+    const mk=(icon,color,fill,value,unit,label,vals,go)=>({icon,color,fill,value,unit,label,go,...this.spark(vals,110,30)});
+    v.metrics=[mk('local_fire_department','var(--color-data-energy)',"'FILL' 1",this.fmt(s.burned,0),'kcal','Calorias hoje',[250,280,262,320,300,356,372,s.burned],()=>this.goTab('diary')),
+      mk('fitness_center','var(--color-brand-primary)',"'FILL' 0",fK(weekVol),'kg','Volume na semana',[8,9.5,9,11,12.5,12,14,15+weekVol/10000],()=>this.goTab('training')),
+      mk('schedule','var(--color-brand-primary)',"'FILL' 0",hm(weekMin),'','Tempo na semana',[50,62,58,70,66,80,90,96+weekMin/30],()=>this.goTab('training'))];
+    // nutrition (today)
+    const m0=s.meals['0']||[];const kc=m0.reduce((a,m)=>a+(+m.kcal||0),0),pr=m0.reduce((a,m)=>a+(+m.p||0),0),wa=(s.water||{})['0']||0,G=s.nutriGoals;
+    const pc=x=>Math.min(1,x);const f1=n=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
+    v.nuPct=Math.round(kc/G.kcal*100)+'%';v.nuDash=(s.anim?263.9*(1-pc(kc/G.kcal)):263.9).toFixed(1);
+    v.nuRows=[{icon:'restaurant',color:'var(--color-text-secondary)',label:'Calorias',cur:this.fmt(kc,0),goal:' / '+this.fmt(G.kcal,0)+' kcal',w:(s.anim?pc(kc/G.kcal)*100:0)+'%',bar:'var(--color-brand-primary)'},
+      {icon:'egg_alt',color:'var(--color-brand-primary)',label:'Proteínas',cur:String(pr),goal:` / ${G.protein} g`,w:(s.anim?pc(pr/G.protein)*100:0)+'%',bar:'var(--color-brand-primary)'},
+      {icon:'water_drop',color:'var(--color-data-hydration)',label:'Água',cur:f1(wa),goal:` / ${f1(G.water)} L`,w:(s.anim?pc(wa/G.water)*100:0)+'%',bar:'var(--color-data-hydration)'}];
+    // diary water + goal
+    const wd=(s.water||{})[String(s.day)]||0;v.dWater=f1(wd)+' L';v.dWaterGoal='/ '+f1(G.water)+' L';v.dWaterW=Math.min(100,wd/G.water*100)+'%';
+    v.waterMinus=()=>this.addWater(-0.25,s.day);v.waterPlus=()=>this.addWater(0.25,s.day);v.dKcalGoal='Meta diária: '+this.fmt(G.kcal,0)+' kcal';
+    // quick actions + notifications
+    v.openQuick=()=>this.setState({sheet:'quick'});v.sheetQuick=s.sheet==='quick';v.sheetNotifs=s.sheet==='notifs';v.anySheet=!!s.sheet;
+    v.quick=[{icon:'fitness_center',color:'var(--color-brand-primary)',label:act?'Continuar sessão':'Iniciar treino livre',sub:act?act.name:'Monte a sessão enquanto treina',go:()=>{this.setState({sheet:null});act?this.setState({stack:[{type:'session',id:'active'}]}):this.startSession('Treino livre',[])}},
+      {icon:'restaurant',color:'var(--color-data-energy)',label:'Registrar refeição',sub:'Calorias e macros',go:()=>this.setState({sheet:null,mealDraft:{id:null,day:0,name:'',time:'12:00',kcal:'',p:'',c:'',g:''},stack:[{type:'meal'}]})},
+      {icon:'water_drop',color:'var(--color-data-hydration)',label:'Adicionar 250 ml de água',sub:'Hoje: '+f1(wa)+' L',go:()=>{this.addWater(0.25,0);this.setState({sheet:null});this.toast('250 ml de água registrados')}},
+      {icon:'straighten',color:'var(--color-text-primary)',label:'Registrar medição',sub:'Peso, cintura e outras 5',go:()=>this.setState({tab:'progress',histTab:'progress',sheet:'measure',mInput:''})},
+      {icon:'bedtime',color:'var(--color-data-hydration)',label:'Sono e recuperação',sub:'Como você está hoje',go:()=>this.setState({sheet:null,tab:'diary',histTab:'diary',day:0})}];
+    v.notifs=[{icon:'event',title:'Treino de hoje: Superior A',sub:'Do seu plano Hipertrofia 4x',when:'08:00'},{icon:'trophy',title:'Novo recorde pessoal',sub:'Supino reto · 60 kg × 10',when:'seg'},{icon:'favorite',title:'Carla reagiu à sua sessão',sub:'Inferior A',when:'ontem'}];
+  }
+  renderVals(){
+    const s=this.state,p=this.props||{};const extras=p.showExtras??true;
+    const sysDark=typeof window!=='undefined'&&window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)').matches:true;
+    const isDark=s.appearance==='Escuro'||(s.appearance==='Sistema'&&sysDark);
+    const top=s.stack[s.stack.length-1];const inTabs=s.route==='tabs';const onTab=inTabs&&!top;
+    const v={isDark,themeName:isDark?'dark':'light',extras,markExtras:extras&&(p.markExtras??true),
+      showSignin:s.route==='signin',showRegister:s.route==='register',showForgot:s.route==='forgot',showReset:s.route==='reset',
+      showHome:onTab&&s.tab==='home',showTraining:onTab&&s.tab==='training',showProgress:onTab&&s.tab==='progress',showDiary:onTab&&s.tab==='diary',showAccount:onTab&&s.tab==='account',
+      showTabBar:onTab,back:()=>this.pop()};
+    ['session','exercise','plan','goal','meal','templates','milestones','challenge','squad','dashboard'].forEach(t=>{v['show_'+t]=inTabs&&top&&top.type===t});
+    const ic=(a)=>a?"'FILL' 1":"'FILL' 0";
+    v.tabs=[['home','Início','home'],['training','Treino','fitness_center'],['progress','Progresso','monitoring'],['diary','Diário','menu_book'],['account','Conta','person']].map(([k,l,i])=>({label:l,icon:i,fill:ic(s.tab===k),color:s.tab===k?'var(--color-brand-primary)':'var(--color-text-secondary)',bar:s.tab===k?'var(--color-brand-primary)':'transparent',go:()=>this.setState({tab:k})}));
+    // auth
+    Object.assign(v,{siEmail:s.siEmail,siPw:s.siPw,siErr:s.siErr,onSiEmail:this.set('siEmail'),onSiPw:this.set('siPw'),
+      signIn:()=>{if(!/\S+@\S+\.\S+/.test(s.siEmail))return this.setState({siErr:'Informe um e-mail válido.'});if(s.siPw.length<6)return this.setState({siErr:'A senha tem pelo menos 6 caracteres.'});this.setState({route:'tabs',tab:'home',stack:[],siErr:'',siPw:''})},
+      toRegister:()=>this.setState({route:'register'}),toForgot:()=>this.setState({route:'forgot',fpSent:false}),toSignin:()=>this.setState({route:'signin'}),
+      rgName:s.rgName,rgEmail:s.rgEmail,rgPw:s.rgPw,onRgName:this.set('rgName'),onRgEmail:this.set('rgEmail'),onRgPw:this.set('rgPw'),
+      rgTermsBg:s.rgTerms?'var(--color-brand-primary)':'transparent',rgTermsIcon:s.rgTerms?'check':'',rgHealthBg:s.rgHealth?'var(--color-brand-primary)':'transparent',rgHealthIcon:s.rgHealth?'check':'',
+      toggleTerms:()=>this.setState({rgTerms:!s.rgTerms}),toggleHealth:()=>this.setState({rgHealth:!s.rgHealth}),
+      rgPwHint:s.rgPw&&s.rgPw.length<8?'Use pelo menos 8 caracteres':'Mínimo de 8 caracteres'});
+    const rgOk=s.rgName.trim()&&/\S+@\S+\.\S+/.test(s.rgEmail)&&s.rgPw.length>=8&&s.rgTerms&&s.rgHealth;
+    v.rgBtnOpacity=rgOk?1:.4;v.register=()=>{if(!rgOk)return;this.setState({route:'tabs',tab:'home',stack:[]});this.toast('Conta criada')};
+    Object.assign(v,{fpEmail:s.fpEmail,onFpEmail:this.set('fpEmail'),fpSent:s.fpSent,fpNotSent:!s.fpSent,sendReset:()=>{if(!/\S+@\S+\.\S+/.test(s.fpEmail))return this.toast('Informe um e-mail válido');this.setState({fpSent:true})},
+      openReset:()=>this.setState({route:'reset',rpPw:'',rpPw2:'',rpErr:''}),rpPw:s.rpPw,rpPw2:s.rpPw2,rpErr:s.rpErr,onRpPw:this.set('rpPw'),onRpPw2:this.set('rpPw2'),
+      saveReset:()=>{if(s.rpPw.length<8)return this.setState({rpErr:'Use pelo menos 8 caracteres.'});if(s.rpPw!==s.rpPw2)return this.setState({rpErr:'As senhas não coincidem.'});this.setState({route:'signin',rpErr:''});this.toast('Senha alterada. Entre com a nova senha')}});
+    // home
+    const h=new Date().getHours();v.greeting=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+    const act=s.session;v.hasActive=!!act;v.noActive=!act;
+    if(act){const all=act.exercises.flatMap(e=>e.sets);v.actName=act.name;v.actClock=this.clock(s.now-act.startedAt);v.actSets=`${all.filter(x=>x.done).length} de ${all.length} séries`;v.actPct=(all.length?all.filter(x=>x.done).length/all.length*100:0)+'%'}
+    v.openActive=()=>this.setState({stack:[{type:'session',id:'active'}]});
+    v.startFree=()=>this.startSession('Treino livre',[]);
+    const wk=s.plans.filter(x=>!x.archived).flatMap(x=>x.workouts);
+    v.quickWorkouts=wk.slice(0,3).map(w=>({name:w.name,go:()=>this.startSession(w.name,w.ex)}));
+    const thisWeek=s.history.filter(x=>x.week===0);const lastWeek=s.history.filter(x=>x.week===1).length;
+    v.weekCount=thisWeek.length;v.weekCompare=`semana passada: ${lastWeek}`;v.weekUp=thisWeek.length>=lastWeek;
+    v.weekDays=['S','T','Q','Q','S','S','D'].map((d,i)=>{const t=thisWeek.some(x=>x.day===i);const today=i===3;return{d,bg:t?'var(--color-brand-primary)':today?'var(--color-brand-soft)':'var(--color-surface-elevated)',fg:t?'var(--color-background-primary)':today?'var(--color-brand-primary)':'var(--color-text-tertiary)',icon:t?'check':'',border:today&&!t?'1.5px dashed var(--color-brand-primary)':'1.5px solid transparent'}});
+    const meals0=s.meals['0']||[];const r0=s.recovery['0']||{};
+    v.homeKcal=this.fmt(meals0.reduce((a,m)=>a+Number(m.kcal||0),0),0);v.homeMeals=meals0.length+(meals0.length===1?' refeição':' refeições');
+    v.homeSleep=r0.sleep?`${Math.floor(r0.sleep/60)}h ${String(r0.sleep%60).padStart(2,'0')}`:'—';v.homeSleepQ=r0.q?`qualidade ${r0.q}/5`:'não registrado';
+    v.homeFeel=r0.rest?'Descanso':(r0.feel||'—');v.homeFeelSub=r0.rest?'dia de descanso':'como se sente';
+    v.goDiary=()=>this.setState({tab:'diary',day:0});v.goProgress=()=>this.setState({tab:'progress'});v.goAccount=()=>this.setState({tab:'account'});v.goTraining=()=>this.setState({tab:'training'});
+    const mapGoal=g=>{const m=this.MEAS.find(x=>x.k===g.metric)||{unit:''};const c=this.curMeasure(g.metric);const pct=this.goalPct(g);return{title:g.title,pctLabel:Math.round(pct*100)+'%',w:Math.round(pct*100)+'%',sub:`${this.fmt(c)} ${m.unit} agora · alvo ${this.fmt(g.target)} ${m.unit}`,deadline:'até '+g.deadline,closed:g.closed||'',statusColor:g.status==='concluido'?'var(--color-brand-primary)':'var(--color-text-secondary)',statusIcon:g.status==='concluido'?'check_circle':'do_not_disturb_on',open:()=>this.setState({goalDraft:{...g,target:String(g.target)},stack:s.stack.concat([{type:'goal'}])})}};
+    const active=s.goals.filter(g=>g.status==='ativo');const closed=s.goals.filter(g=>g.status!=='ativo');
+    v.activeGoals=active.map(mapGoal);v.hasGoals=active.length>0;v.noGoals=!active.length;v.homeGoals=active.slice(0,2).map(mapGoal);
+    v.closedGoals=closed.map(mapGoal);v.goalTabActive=s.goalTab==='ativos';v.goalTabClosed=s.goalTab!=='ativos';
+    v.goalTabs=[['ativos',`Ativos · ${active.length}`],['encerrados',`Encerrados · ${closed.length}`]].map(([k,l])=>({label:l,...this.chip(s.goalTab===k),go:()=>this.setState({goalTab:k})}));
+    v.newGoal=()=>this.setState({goalDraft:{id:null,title:'',metric:'peso',target:'',deadline:'30 jun 2027',status:'ativo'},stack:s.stack.concat([{type:'goal'}])});
+    v.returning=extras&&!!p.returning&&!act;
+    v.startComeback=()=>{this.startSession('Superior A',['supino','remada','desenv','rosca'],0.8);this.toast('Cargas sugeridas a 80% da última vez')};
+    // training
+    v.plans=s.plans.filter(x=>!x.archived).map(pl=>({name:pl.name,meta:pl.workouts.length+(pl.workouts.length===1?' treino':' treinos'),edit:()=>this.setState({planDraft:JSON.parse(JSON.stringify(pl)),stack:[{type:'plan'}]}),workouts:pl.workouts.map(w=>({name:w.name,meta:w.ex.length+' exercícios · '+w.ex.slice(0,2).map(e=>this.exInfo(e).name).join(', ')+(w.ex.length>2?'…':''),start:()=>this.startSession(w.name,w.ex)}))}));
+    const arch=s.plans.filter(x=>x.archived);v.hasArchived=arch.length>0;v.archived=arch.map(pl=>({name:pl.name,restore:()=>{this.setState(st=>({plans:st.plans.map(x=>x.id===pl.id?{...x,archived:false}:x)}));this.toast('Plano restaurado')}}));
+    v.newPlan=()=>this.setState({planDraft:{id:null,name:'',archived:false,workouts:[{id:'w'+Date.now(),name:'Treino A',ex:[]}]},stack:[{type:'plan'}]});
+    v.history=s.history.map(x=>{const sets=x.exercises.reduce((a,e)=>a+e.sets.length,0);const vol=x.exercises.reduce((a,e)=>a+e.sets.reduce((b,t)=>b+(+t.kg||0)*(+t.reps||0),0),0);return{name:x.name,date:x.dateLabel,meta:`${x.durMin} min · ${sets} séries · ${this.fmt(vol/1000)} t`,open:()=>this.push({type:'session',id:x.id})}});
+    v.hasHistory=s.history.length>0;v.noHistory=!s.history.length;
+    v.openTemplates=()=>this.push({type:'templates'});
+    // session
+    if(top&&top.type==='session'){const ss=this.getSession(top.id);if(ss){const isA=top.id==='active';const all=ss.exercises.flatMap(e=>e.sets);const dn=all.filter(x=>x.done);const vol=dn.reduce((a,t)=>a+(+t.kg||0)*(+t.reps||0),0);
+      Object.assign(v,{svName:ss.name,svActive:isA,svDone:!isA,svSub:isA?'Em andamento':ss.dateLabel,svClock:isA?this.clock(s.now-ss.startedAt):ss.durMin+' min',svSets:`${dn.length}/${all.length}`,svVol:this.fmt(vol,0)+' kg',svEmpty:!ss.exercises.length,
+        svEx:ss.exercises.map((e,ui)=>{const info=this.exInfo(e.exId);const l=this.last(e.exId);return{name:info.name,group:info.group,open:()=>this.push({type:'exercise',id:e.exId}),
+          remove:()=>this.ask('Remover exercício?',`${info.name} e suas séries saem desta sessão.`,'Remover',()=>this.updSession(top.id,x=>({...x,exercises:x.exercises.filter((_,i)=>i!==ui)}))),
+          addSet:()=>this.updSession(top.id,x=>({...x,exercises:x.exercises.map((q,i)=>i!==ui?q:{...q,sets:q.sets.concat([{kg:'',reps:'',done:false,factor:q.sets[0]&&q.sets[0].factor}])})})),
+          sets:e.sets.map((st,si)=>{const f=st.factor||1;const lk=l?(f<1?Math.round(l.kg*f/2.5)*2.5:l.kg):null;return{n:si+1,last:l?`${this.fmt(l.kg)} × ${l.reps}`:'—',kg:st.kg,reps:st.reps,phKg:lk!=null?this.fmt(lk):'kg',phReps:l?String(l.reps):'reps',
+            onKg:ev=>this.updSet(top.id,ui,si,{kg:ev.target.value}),onReps:ev=>this.updSet(top.id,ui,si,{reps:ev.target.value}),toggle:()=>this.toggleSet(top.id,ui,si),
+            rowBg:st.done?'var(--color-brand-soft)':'transparent',chkBg:st.done?'var(--color-brand-primary)':'var(--color-surface-elevated)',chkFg:st.done?'var(--color-background-primary)':'var(--color-text-tertiary)'}})}}),
+        addExercise:()=>this.setState({sheet:'catalog',catTarget:{kind:'session',id:top.id}}),
+        minimize:()=>this.setState({stack:[]}),openFinish:()=>this.setState({sheet:'finish'}),
+        saveFix:()=>{this.pop();this.toast('Correções salvas')},
+        deleteSession:()=>this.ask('Excluir sessão?','Ela sai do histórico e dos gráficos de evolução. Não dá para desfazer.','Excluir',()=>{this.setState(st=>({history:st.history.filter(x=>x.id!==top.id),stack:st.stack.slice(0,-1)}));this.toast('Sessão excluída')}),
+        finDur:isA?this.clock(s.now-ss.startedAt):'',finSets:String(dn.length),finVol:this.fmt(vol,0)+' kg',finEx:String(ss.exercises.filter(e=>e.sets.some(x=>x.done)).length)});
+      if(isA&&s.rest){const rem=s.rest.end-s.now;v.restOn=rem>0;v.restClock=this.clock(rem);v.restW=Math.max(0,rem/s.rest.total*100)+'%'}}}
+    v.restPlus=()=>this.setState(st=>st.rest?{rest:{end:st.rest.end+15000,total:st.rest.total+15000}}:{});v.restSkip=()=>this.setState({rest:null});
+    v.finish=()=>this.finishSession();v.closeSheet=()=>this.setState({sheet:null,customOpen:false});
+    v.discard=()=>this.ask('Descartar sessão?','Nenhuma série desta sessão será salva.','Descartar',()=>{this.setState({session:null,rest:null,sheet:null,stack:[]});this.toast('Sessão descartada')});
+    v.shareOn=s.share;v.shareBg=s.share?'var(--color-brand-primary)':'var(--color-surface-elevated)';v.shareX=s.share?'20px':'0px';v.toggleShare=()=>this.setState({share:!s.share});
+    v.showMini=onTab&&!!act&&s.tab!=='home';
+    // catalog
+    v.sheetCatalog=s.sheet==='catalog';v.sheetFinish=s.sheet==='finish';v.sheetDelete=s.sheet==='delete';v.sheetMeasure=s.sheet==='measure';v.sheetFeedback=s.sheet==='feedback';v.anySheet=!!s.sheet;
+    v.catQ=s.catQ;v.onCatQ=this.set('catQ');
+    v.catGroups=this.GROUPS.map(g=>({label:g,...this.chip(s.catG===g),go:()=>this.setState({catG:g})}));
+    const q=s.catQ.trim().toLowerCase();
+    v.catList=this.allEx().filter(e=>(s.catG==='Todos'||e.group===s.catG)&&(!q||e.name.toLowerCase().includes(q))).map(e=>({name:e.name,group:e.group+(e.custom?' · personalizado':''),pick:()=>this.pickEx(e.id,e.name)}));
+    v.catEmpty=!v.catList.length;v.customOpen=s.customOpen;v.customClosed=!s.customOpen;v.openCustom=()=>this.setState({customOpen:true,customName:s.catQ});
+    v.customName=s.customName;v.onCustomName=this.set('customName');
+    v.customGroups=this.GROUPS.slice(1).map(g=>({label:g,...this.chip(s.customGroup===g),go:()=>this.setState({customGroup:g})}));
+    v.saveCustom=()=>{const n=s.customName.trim();if(!n)return this.toast('Dê um nome ao exercício');const id='c'+Date.now();this.setState(st=>({customEx:st.customEx.concat([{id,name:n,group:st.customGroup,custom:true}])}));this.pickEx(id,n)};
+    // exercise detail
+    if(top&&top.type==='exercise'){const info=this.exInfo(top.id);const hh=this.hist(top.id);const c=this.chart(hh.map(x=>x.kg));const pr=hh.reduce((a,x)=>!a||x.kg>a.kg?x:a,null);
+      Object.assign(v,{exName:info.name,exGroup:info.group,exHas:hh.length>0,exNone:!hh.length,exLine:c.line,exArea:c.area,exLx:c.lx,exLy:c.ly,
+        exPr:pr?`${this.fmt(pr.kg)} kg × ${pr.reps}`:'',exPrDate:pr?'em '+pr.d:'',ex1rm:pr?this.fmt(pr.kg*(1+pr.reps/30),0)+' kg':'',
+        exFirst:hh.length?this.fmt(hh[0].kg)+' kg':'',exDelta:hh.length?'+'+this.fmt(hh[hh.length-1].kg-hh[0].kg)+' kg desde '+hh[0].d:'',
+        exRows:hh.slice().reverse().map(x=>({d:x.d,txt:`3 × ${x.reps} · ${this.fmt(x.kg)} kg`,vol:this.fmt(x.kg*x.reps*3,0)+' kg'}))})}
+    // plan edit
+    if(s.planDraft&&top&&top.type==='plan'){const d=s.planDraft;
+      Object.assign(v,{pdTitle:d.id?'Editar plano':'Novo plano',pdExisting:!!d.id,pdName:d.name,onPdName:e=>this.setState({planDraft:{...d,name:e.target.value}}),
+        pdWorkouts:d.workouts.map(w=>({name:w.name,onName:e=>{const val=e.target.value;this.setState(st=>({planDraft:{...st.planDraft,workouts:st.planDraft.workouts.map(x=>x.id===w.id?{...x,name:val}:x)}}))},
+          remove:()=>this.setState(st=>({planDraft:{...st.planDraft,workouts:st.planDraft.workouts.filter(x=>x.id!==w.id)}})),
+          addEx:()=>this.setState({sheet:'catalog',catTarget:{kind:'plan',wid:w.id}}),noEx:!w.ex.length,
+          exs:w.ex.map((e,i)=>({n:i+1,name:this.exInfo(e).name,remove:()=>this.setState(st=>({planDraft:{...st.planDraft,workouts:st.planDraft.workouts.map(x=>x.id===w.id?{...x,ex:x.ex.filter((_,j)=>j!==i)}:x)}}))}))})),
+        addWorkout:()=>this.setState(st=>({planDraft:{...st.planDraft,workouts:st.planDraft.workouts.concat([{id:'w'+Date.now(),name:'Treino '+'ABCDEFG'[st.planDraft.workouts.length],ex:[]}])}})),
+        savePlan:()=>{if(!d.name.trim())return this.toast('Dê um nome ao plano');this.setState(st=>({plans:d.id?st.plans.map(x=>x.id===d.id?d:x):st.plans.concat([{...d,id:'p'+Date.now()}]),stack:st.stack.slice(0,-1)}));this.toast('Plano salvo')},
+        archivePlan:()=>{this.setState(st=>({plans:st.plans.map(x=>x.id===d.id?{...x,archived:true}:x),stack:st.stack.slice(0,-1)}));this.toast('Plano arquivado')},
+        deletePlan:()=>this.ask('Excluir plano?','Os treinos deste plano serão apagados. Sessões já feitas continuam no histórico.','Excluir',()=>{this.setState(st=>({plans:st.plans.filter(x=>x.id!==d.id),stack:st.stack.slice(0,-1)}));this.toast('Plano excluído')})})}
+    // progress
+    const mm=this.MEAS.find(x=>x.k===s.mKey);const ent=s.measures[s.mKey];const c=this.chart(ent.map(x=>x.v));
+    Object.assign(v,{mChips:this.MEAS.map(m=>({label:m.label,...this.chip(s.mKey===m.k),go:()=>this.setState({mKey:m.k})})),mLabel:mm.label,mUnit:mm.unit,
+      mCur:ent.length?this.fmt(ent[ent.length-1].v):'—',mHas:ent.length>0,mNone:!ent.length,mLine:c.line,mArea:c.area,mLx:c.lx,mLy:c.ly,
+      mDelta:ent.length>1?`${ent[ent.length-1].v-ent[0].v>0?'+':'−'}${this.fmt(Math.abs(ent[ent.length-1].v-ent[0].v))} ${mm.unit} desde ${ent[0].date}`:'Primeiro registro',
+      mFirstDate:ent.length?ent[0].date:'',mLastDate:ent.length?ent[ent.length-1].date:'',
+      mRows:ent.slice().reverse().map((x,i,arr)=>{const prev=arr[i+1];const dl=prev?x.v-prev.v:0;return{date:x.date,val:this.fmt(x.v)+' '+mm.unit,delta:prev?(dl>0?'+':dl<0?'−':'')+this.fmt(Math.abs(dl)):'',del:()=>this.ask('Excluir medição?',`${mm.label} de ${x.date} (${this.fmt(x.v)} ${mm.unit}) será removida.`,'Excluir',()=>{this.setState(st=>({measures:{...st.measures,[s.mKey]:st.measures[s.mKey].filter(y=>y.id!==x.id)}}));this.toast('Medição excluída')})}}),
+      openMeasure:()=>this.setState({sheet:'measure',mInput:''}),mInput:s.mInput,onMInput:this.set('mInput'),mPh:ent.length?this.fmt(ent[ent.length-1].v):'0',
+      saveMeasure:()=>{const n=parseFloat(String(s.mInput).replace(',','.'));if(isNaN(n)||n<=0)return this.toast('Informe um valor válido');this.setState(st=>({measures:{...st.measures,[s.mKey]:st.measures[s.mKey].concat([{id:s.mKey+Date.now(),date:'10 dez',v:n}])},sheet:null}));this.toast(mm.label+' registrado')}});
+    v.openDashboard=()=>this.push({type:'dashboard'});v.openMilestones=()=>this.push({type:'milestones'});v.openChallenge=()=>this.push({type:'challenge'});v.openSquad=()=>this.push({type:'squad'});
+    // goal edit
+    if(s.goalDraft&&top&&top.type==='goal'){const g=s.goalDraft;const m=this.MEAS.find(x=>x.k===g.metric);
+      Object.assign(v,{gdTitle:g.id?'Editar objetivo':'Novo objetivo',gdExistingActive:!!g.id&&g.status==='ativo',gdName:g.title,onGdName:this.draft('goalDraft','title'),gdTarget:g.target,onGdTarget:this.draft('goalDraft','target'),gdDeadline:g.deadline,onGdDeadline:this.draft('goalDraft','deadline'),
+        gdUnit:m.unit,gdCurrent:`Atual: ${this.fmt(this.curMeasure(g.metric))} ${m.unit}`,gdMetrics:this.MEAS.map(x=>({label:x.label,...this.chip(g.metric===x.k),go:()=>this.setState(st=>({goalDraft:{...st.goalDraft,metric:x.k}}))})),
+        saveGoal:()=>{const t=parseFloat(String(g.target).replace(',','.'));if(!g.title.trim()||isNaN(t))return this.toast('Preencha nome e valor-alvo');const ng={...g,target:t,start:g.id?g.start:this.curMeasure(g.metric)};this.setState(st=>({goals:g.id?st.goals.map(x=>x.id===g.id?ng:x):st.goals.concat([{...ng,id:'g'+Date.now()}]),stack:st.stack.slice(0,-1)}));this.toast('Objetivo salvo')},
+        completeGoal:()=>{this.setState(st=>({goals:st.goals.map(x=>x.id===g.id?{...x,status:'concluido',closed:'Concluído em 10 dez'}:x),stack:st.stack.slice(0,-1),goalTab:'encerrados'}));this.toast('Objetivo concluído')},
+        abandonGoal:()=>this.ask('Abandonar objetivo?','Ele vai para Encerrados. Você pode criar outro quando quiser.','Abandonar',()=>{this.setState(st=>({goals:st.goals.map(x=>x.id===g.id?{...x,status:'abandonado',closed:'Abandonado em 10 dez'}:x),stack:st.stack.slice(0,-1)}))})})}
+    // diary
+    const di=this.dayInfo(s.day);const meals=s.meals[String(s.day)]||[];const r=this.rec();
+    const P=meals.reduce((a,m)=>a+Number(m.p||0),0),C=meals.reduce((a,m)=>a+Number(m.c||0),0),G=meals.reduce((a,m)=>a+Number(m.g||0),0);const mt=P*4+C*4+G*9||1;
+    Object.assign(v,{dLabel:di.label,dSub:di.sub,dPrev:()=>this.setState({day:s.day-1}),dNext:()=>s.day<0&&this.setState({day:s.day+1}),dNextOpacity:s.day<0?1:.3,
+      dKcal:this.fmt(meals.reduce((a,m)=>a+Number(m.kcal||0),0),0),dP:P+' g',dC:C+' g',dG:G+' g',dPw:(P*4/mt*100)+'%',dCw:(C*4/mt*100)+'%',dGw:(G*9/mt*100)+'%',
+      dMeals:meals.map(m=>({name:m.name,time:m.time,kcal:this.fmt(m.kcal,0)+' kcal',macros:`P ${m.p} · C ${m.c} · G ${m.g}`,open:()=>this.setState({mealDraft:{...m,day:s.day},stack:[{type:'meal'}]})})),dHasMeals:meals.length>0,dNoMeals:!meals.length,
+      newMeal:()=>this.setState({mealDraft:{id:null,day:s.day,name:'',time:'12:00',kcal:'',p:'',c:'',g:''},stack:[{type:'meal'}]}),
+      rSleep:r.sleep!=null?`${Math.floor(r.sleep/60)}h ${String(r.sleep%60).padStart(2,'0')}min`:'—',sleepMinus:()=>this.updRec({sleep:Math.max(0,(r.sleep??420)-15)}),sleepPlus:()=>this.updRec({sleep:Math.min(900,(r.sleep??420)+15)}),
+      rQ:[1,2,3,4,5].map(n=>({n,bg:r.q>=n?'var(--color-data-hydration)':'var(--color-surface-elevated)',fg:r.q>=n?'var(--color-background-primary)':'var(--color-text-secondary)',go:()=>this.updRec({q:n})})),
+      rFeel:['Cansado','Normal','Bem','Ótimo'].map(f=>({label:f,...this.chip(r.feel===f),go:()=>this.updRec({feel:f})})),
+      rRestBg:r.rest?'var(--color-brand-primary)':'var(--color-surface-elevated)',rRestX:r.rest?'20px':'0px',toggleRest:()=>this.updRec({rest:!r.rest})});
+    if(s.mealDraft&&top&&top.type==='meal'){const md=s.mealDraft;
+      Object.assign(v,{mdTitle:md.id?'Editar refeição':'Registrar refeição',mdExisting:!!md.id,mdName:md.name,mdTime:md.time,mdKcal:md.kcal,mdP:md.p,mdC:md.c,mdG:md.g,
+        onMdName:this.draft('mealDraft','name'),onMdTime:this.draft('mealDraft','time'),onMdKcal:this.draft('mealDraft','kcal'),onMdP:this.draft('mealDraft','p'),onMdC:this.draft('mealDraft','c'),onMdG:this.draft('mealDraft','g'),
+        mdQuick:['Café da manhã','Almoço','Lanche','Jantar','Ceia'].map(n=>({label:n,...this.chip(md.name===n),go:()=>this.setState(st=>({mealDraft:{...st.mealDraft,name:n}}))})),
+        mdDay:this.dayInfo(md.day).label+' · '+this.dayInfo(md.day).sub,
+        saveMeal:()=>{if(!md.name.trim()||md.kcal==='')return this.toast('Preencha nome e kcal');const k=String(md.day);const nm={id:md.id||'m'+Date.now(),name:md.name,time:md.time,kcal:+md.kcal||0,p:+md.p||0,c:+md.c||0,g:+md.g||0};this.setState(st=>{const arr=st.meals[k]||[];return{meals:{...st.meals,[k]:md.id?arr.map(x=>x.id===md.id?nm:x):arr.concat([nm]).sort((a,b)=>a.time.localeCompare(b.time))},stack:[]}});this.toast('Refeição salva')},
+        deleteMeal:()=>this.ask('Excluir refeição?',`${md.name} sai do diário deste dia.`,'Excluir',()=>{const k=String(md.day);this.setState(st=>({meals:{...st.meals,[k]:(st.meals[k]||[]).filter(x=>x.id!==md.id)},stack:[]}));this.toast('Refeição excluída')})})}
+    // account
+    v.appearOpts=['Sistema','Claro','Escuro'].map(a=>({label:a,bg:s.appearance===a?'var(--color-surface-primary)':'transparent',fg:s.appearance===a?'var(--color-text-primary)':'var(--color-text-secondary)',sh:s.appearance===a?'0 1px 3px rgba(0,0,0,.18)':'none',go:()=>this.setState({appearance:a})}));
+    v.openFeedback=()=>this.setState({sheet:'feedback',fbText:''});v.fbText=s.fbText;v.onFbText=this.set('fbText');v.sendFeedback=()=>{if(!s.fbText.trim())return this.toast('Escreva sua mensagem');this.setState({sheet:null});this.toast('Obrigado pelo feedback')};
+    v.signOut=()=>this.ask('Sair da conta?','Você precisará entrar de novo neste aparelho.','Sair',()=>this.setState({route:'signin',stack:[],tab:'home'}),false);
+    v.openDelete=()=>this.setState({sheet:'delete',delText:''});v.delText=s.delText;v.onDelText=this.set('delText');v.delOk=s.delText.trim().toUpperCase()==='EXCLUIR';v.delOpacity=v.delOk?1:.4;
+    v.confirmDelete=()=>{if(!v.delOk)return;this.setState({sheet:null,route:'signin',stack:[],session:null});this.toast('Conta e dados excluídos')};
+    v.editProfile=()=>this.toast('Edição de perfil abre aqui');
+    // dialog & toast
+    v.dialogOn=!!s.dialog;if(s.dialog){v.dgTitle=s.dialog.title;v.dgBody=s.dialog.body;v.dgLabel=s.dialog.label;v.dgColor=s.dialog.danger?'var(--color-feedback-error)':'var(--color-brand-primary)';v.dgOk=()=>{const f=s.dialog.onOk;this.setState({dialog:null});f&&f()}}
+    v.dgCancel=()=>this.setState({dialog:null});v.toastOn=!!s.toast;v.toastMsg=s.toast||'';v.toastBottom=onTab?'108px':'40px';
+    // extras
+    v.templates=this.TEMPLATES.map(t=>({name:t.name,level:t.level,days:t.days,wk:t.workouts.map(w=>w.name+' · '+w.ex.length+' exercícios').join('\n'),added:!!s.templatesAdded[t.id],notAdded:!s.templatesAdded[t.id],
+      add:()=>{this.setState(st=>({plans:st.plans.concat([{id:'p'+Date.now(),name:t.name,archived:false,workouts:t.workouts.map((w,i)=>({id:'w'+Date.now()+i,name:w.name,ex:w.ex.slice()}))}]),templatesAdded:{...st.templatesAdded,[t.id]:true}}));this.toast('Adicionado aos seus planos')}}));
+    const total=34+s.history.length;v.msTotal=String(total);
+    v.milestones=[{t:'Primeira sessão',d:'02 set',done:true},{t:'10 sessões',d:'28 set',done:true},{t:'25 sessões',d:'09 nov',done:true},{t:'4 semanas seguidas treinando',d:'30 nov',done:true},{t:'Novo recorde no supino',d:'07 dez',done:true},{t:'50 sessões',d:`faltam ${50-total}`,done:false},{t:'−5 kg desde o início',d:`faltam ${this.fmt(5-(85-this.curMeasure('peso')))} kg`,done:false}].map(m=>({...m,bg:m.done?'var(--color-brand-primary)':'var(--color-surface-elevated)',fg:m.done?'var(--color-background-primary)':'var(--color-text-tertiary)',icon:m.done?'workspace_premium':'lock',tc:m.done?'var(--color-text-primary)':'var(--color-text-secondary)'}));
+    const decDays=[1,3,5,7,8,9].concat(s.history.some(x=>x.day===3&&x.week===0)?[10]:[]);const dec=decDays.length,nov=13;
+    v.chDone=String(dec);v.chTarget=String(nov+1);v.chW=Math.min(100,dec/(nov+1)*100)+'%';v.chLeft=`${Math.max(0,nov+1-dec)} sessões em 21 dias`;
+    v.chCells=Array.from({length:31},(_,i)=>{const d=i+1;const t=decDays.includes(d);const today=d===10;return{d,bg:t?'var(--color-brand-primary)':'var(--color-surface-elevated)',fg:t?'var(--color-background-primary)':d>10?'var(--color-text-tertiary)':'var(--color-text-secondary)',bd:today?'1.5px solid var(--color-brand-primary)':'1.5px solid transparent'}});
+    v.squadTabs=['Squad','Feed'].map(t=>({label:t,bg:s.squadTab===t?'var(--color-surface-primary)':'transparent',fg:s.squadTab===t?'var(--color-text-primary)':'var(--color-text-secondary)',go:()=>this.setState({squadTab:t})}));
+    v.sqIsSquad=s.squadTab==='Squad';v.sqIsFeed=s.squadTab==='Feed';
+    const meDone=s.history.some(x=>x.day===3&&x.week===0);
+    v.members=[{n:'Ana Lima',i:'AL',t:true},{n:'Bruno Reis',i:'BR',t:false},{n:'Carla Mota',i:'CM',t:true},{n:'Você',i:'PS',t:meDone}].map(m=>({name:m.n,init:m.i,status:m.t?'Treinou hoje':'Ainda não treinou hoje',icon:m.t?'check_circle':'radio_button_unchecked',ic:m.t?'var(--color-brand-primary)':'var(--color-text-tertiary)'}));
+    v.sqCount=`${[true,false,true,meDone].filter(Boolean).length} de 4 treinaram hoje`;
+    v.feed=s.feed.map(f=>{const on=!!s.reacted[f.id];return{who:f.who,init:f.init,text:f.text,when:f.when,n:String(f.n+(on?1:0)),fill:on?"'FILL' 1":"'FILL' 0",rc:on?'var(--color-brand-primary)':'var(--color-text-secondary)',react:()=>this.setState(st=>({reacted:{...st.reacted,[f.id]:!st.reacted[f.id]}}))}});
+    const wks=[2,3,3,4,2,3,4,thisWeek.length];const mx=Math.max(...wks,4);
+    v.dbWeeks=wks.map((n,i)=>({n:String(n),h:(n/mx*100)+'%',bg:i===wks.length-1?'var(--color-brand-primary)':'var(--color-surface-elevated)',lbl:i===wks.length-1?'atual':'S'+(i+1)}));
+    v.dbAvgSleep='7h 05';v.dbAvgKcal=this.fmt(1720,0);v.dbVol=this.fmt(s.history.filter(x=>x.dateLabel.includes('dez')).reduce((a,x)=>a+x.exercises.reduce((b,e)=>b+e.sets.reduce((c2,t)=>c2+(+t.kg||0)*(+t.reps||0),0),0),0)/1000)+' t';
+    v.dbSessions=String(dec);
+    this.extraVals(v,s,p);
+    return v;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+import { useId } from 'react';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { Icon, type IconName } from './icon';
+import { Press } from './press';
+import { DSText } from './text';
+import { useDS } from './theme';
+import { fixed, fontFamily, radius, touch } from './tokens';
+
+type Common = {
+  title: string;
+  onPress?: () => void;
+  disabled?: boolean;
+  /** Carregando: indicador girando e, se houver, o texto de espera ("Preparando…"). */
+  loading?: boolean;
+  loadingTitle?: string;
+  /** Concluído: ícone de confirmação antes do texto. */
+  done?: boolean;
+  icon?: IconName;
+  style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
+};
+
+/**
+ * Botão primário: pílula com degradê #93E3A9 → #62C47D e texto `onBrand` (igual nos dois temas). `lg` = 54 / 16·800
+ * (ações de tela) e `md` = 42 / 14·800 (dentro de cards), como no protótipo.
+ */
+export function PrimaryButton({ title, size = 'lg', loading, loadingTitle, done, icon, disabled, onPress, style, accessibilityLabel }: Common & { size?: 'lg' | 'md' }) {
+  const { c } = useDS();
+  const id = useId().replace(/:/g, '');
+  const height = size === 'lg' ? 54 : 42;
+  const label = size === 'lg' ? 16 : 14;
+  const leading = loading ? 'progress' : done ? 'check' : icon;
+  return (
+    <Press
+      onPress={onPress}
+      disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={{ busy: !!loading }}
+      style={[{ height, borderRadius: radius.pill, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: size === 'lg' ? 22 : 18 }, style]}>
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
+            <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        {leading === 'progress' ? <ActivityIndicator size="small" color={c.text.onBrand} /> : null}
+        {leading && leading !== 'progress' ? <Icon name={leading as IconName} size={label + 4} color={c.text.onBrand} /> : null}
+        <DSText tone="onBrand" style={{ fontFamily: fontFamily[800], fontSize: label }} numberOfLines={1}>
+          {loading && loadingTitle ? loadingTitle : title}
+        </DSText>
+      </View>
+    </Press>
+  );
+}
+
+/** Botão secundário: pílula 48 em `surface.elevated`, texto 14·700 (protótipo). `danger` usa a cor de erro. */
+export function SecondaryButton({ title, loading, loadingTitle, done, icon, disabled, onPress, danger, style, accessibilityLabel }: Common & { danger?: boolean }) {
+  const { c } = useDS();
+  const color = danger ? c.feedback.error : c.text.primary;
+  const leading = loading ? 'progress' : done ? 'check' : icon;
+  return (
+    <Press
+      onPress={onPress}
+      disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={{ busy: !!loading }}
+      style={[{ height: 48, borderRadius: radius.pill, backgroundColor: danger ? c.feedback.errorSoft : c.surface.elevated, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
+      {leading === 'progress' ? <ActivityIndicator size="small" color={color} /> : null}
+      {leading && leading !== 'progress' ? <Icon name={leading as IconName} size={18} color={color} /> : null}
+      <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color }} numberOfLines={1}>
+        {loading && loadingTitle ? loadingTitle : title}
+      </DSText>
+    </Press>
+  );
+}
+
+/** Link de ação ("Ver detalhes →", "Esqueci minha senha"): texto `brand.primary`, altura de toque 44. */
+export function TextButton({ title, onPress, icon, disabled, style, accessibilityLabel }: Omit<Common, 'loading' | 'done'>) {
+  const { c } = useDS();
+  return (
+    <Press
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      style={[{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: 4 }, style]}>
+      <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color: c.brand.primary }}>{title}</DSText>
+      {icon ? <Icon name={icon} size={18} color={c.brand.primary} /> : null}
+    </Press>
+  );
+}
+
+/**
+ * Botão só com ícone: círculo de 44 em `surface.elevated`, ícone 22 (protótipo). `outline` = fundo `surface.primary`
+ * com borda (sino do Início). `selected` usa `brand.soft` e ícone `brand.primary`. Exige `accessibilityLabel`.
+ */
+export function IconButton({
+  icon,
+  onPress,
+  accessibilityLabel,
+  variant = 'elevated',
+  selected,
+  disabled,
+  badge,
+}: {
+  icon: IconName;
+  onPress?: () => void;
+  accessibilityLabel: string;
+  variant?: 'elevated' | 'outline';
+  selected?: boolean;
+  disabled?: boolean;
+  /** Ponto de aviso no canto (notificações). */
+  badge?: boolean;
+}) {
+  const { c } = useDS();
+  return (
+    <Press
+      onPress={onPress}
+      disabled={disabled}
+      pressedScale={0.94}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: !!selected }}
+      style={{
+        width: touch.min,
+        height: touch.min,
+        borderRadius: touch.min / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: selected ? c.brand.soft : variant === 'outline' ? c.surface.primary : c.surface.elevated,
+        borderWidth: variant === 'outline' ? 1 : 0,
+        borderColor: c.border.subtle,
+      }}>
+      <Icon name={icon} size={22} color={selected ? c.brand.primary : c.text.primary} />
+      {badge ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: 9,
+            right: 10,
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            backgroundColor: c.brand.primary,
+            borderWidth: 2,
+            borderColor: c.surface.primary,
+          }}
+        />
+      ) : null}
+    </Press>
+  );
+}

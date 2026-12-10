@@ -16,7 +16,8 @@ export async function readAppearance(): Promise<Appearance> {
   } catch {
     value = null;
   }
-  return value === 'light' || value === 'dark' ? value : 'system';
+  // Primeiro uso: escuro (design INOVEO, plano 1.4).
+  return value === 'light' || value === 'system' ? value : 'dark';
 }
 
 export async function writeAppearance(value: Appearance): Promise<void> {

@@ -95,10 +95,10 @@ type ThemeValue = {
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
-/** Tema claro/escuro: segue o sistema, salvo escolha do usuário em Conta › Aparência (guardada no aparelho). */
+/** Tema claro/escuro: escuro no primeiro uso; depois, a escolha do usuário em Conta › Aparência (guardada no aparelho). */
 export function ThemeProvider({ children }: PropsWithChildren) {
   const system = useColorScheme();
-  const [appearance, setState] = useState<Appearance>('system');
+  const [appearance, setState] = useState<Appearance>('dark');
   useEffect(() => {
     readAppearance().then(setState);
   }, []);
