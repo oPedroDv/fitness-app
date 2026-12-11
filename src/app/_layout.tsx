@@ -21,6 +21,7 @@ import { useState } from 'react';
 import { createQueryClient } from '@/api/query-client';
 import { SessionProvider, useSession } from '@/auth/session';
 import { ThemeProvider, ToastProvider, useTheme } from '@/ui';
+import { ConfirmProvider, useDS } from '@/ui/inoveo';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -54,16 +55,19 @@ export default function RootLayout() {
 /** Tema da navegação (fundo entre transições) com as cores do design, claro ou escuro. */
 function ThemedApp() {
   const { colors: c, scheme } = useTheme();
+  const { c: ds } = useDS();
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,
-    colors: { ...base.colors, primary: c.accent, background: c.bg, card: c.bg, text: c.text, border: c.line },
+    colors: { ...base.colors, primary: c.accent, background: ds.background.primary, card: ds.background.primary, text: c.text, border: c.line },
   };
   return (
     <NavigationTheme value={theme}>
       <ToastProvider>
-        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-        <RootNavigator />
+        <ConfirmProvider>
+          <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+          <RootNavigator />
+        </ConfirmProvider>
       </ToastProvider>
     </NavigationTheme>
   );

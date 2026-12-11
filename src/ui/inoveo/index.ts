@@ -20,3 +20,6 @@ export * as ds from './tokens';
 export { BrandMark } from './brand-mark';
 export { DSScreen } from './screen';
 export { Sparkline, sparkPath } from './sparkline';
+export { ConfirmProvider, useConfirm } from './confirm';
+export { StackHeader as DSStackHeader } from './stack-header';
+export { RadialTint } from './radial-tint';

@@ -1,16 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '@/api/client';
+import type { operations } from '@/api/schema';
 import { unwrap } from '@/api/errors';
 import type { PlanInput, RecordingType, SetInput } from '@/api/types';
 import { deviceTimeZone } from '@/lib/format';
 
 // ---------- Exercícios
 
-export function useExerciseSearch(q: string) {
+export type MuscleGroup = NonNullable<NonNullable<operations['search']['parameters']['query']>['muscleGroup']>;
+
+/** Catálogo (UC-TR-01/02): busca por nome e, opcionalmente, por grupo muscular. */
+export function useExerciseSearch(q: string, muscleGroup?: MuscleGroup) {
   return useQuery({
-    queryKey: ['exercises', q],
-    queryFn: () => unwrap(api.GET('/api/v1/exercises', { params: { query: { q: q || undefined, size: 50 } } })),
+    queryKey: ['exercises', q, muscleGroup],
+    queryFn: () =>
+      unwrap(api.GET('/api/v1/exercises', { params: { query: { q: q || undefined, muscleGroup, size: 50 } } })),
   });
 }
 

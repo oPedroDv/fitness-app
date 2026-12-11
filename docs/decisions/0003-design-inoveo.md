@@ -48,3 +48,17 @@ instalado, no lugar de Material Symbols Rounded (sem peso fino nem variante arre
   - Nutrição sem anel de meta: kcal do dia e totais de proteínas, carboidratos e gorduras.
   - Treino de hoje sem foto (o app não tem imagens) e sem "nível": mostra a duração média das vezes anteriores e o
     número de exercícios.
+
+## Fase 4 — Treino e sessão (2026-12-11)
+- Aba Treino, sessão (em andamento e concluída), folhas de catálogo e de finalizar, evolução por exercício e editor
+  de plano no visual INOVEO. Lógica e rotas iguais.
+- Confirmações passam a usar o diálogo do protótipo (`useConfirm`, provedor na raiz); os avisos (`useToast`) usam o
+  `Toast` novo em todo o app. As telas ainda não migradas continuam com a confirmação do sistema.
+- Sessão: resumo Tempo · Séries · Volume; grade Série · Última vez · valores · check, com carga antes das repetições;
+  descanso flutuante com barra de tempo. Observações continuam na sessão (o protótipo não as mostra).
+- Concluída: leitura com "Corrigir registros"; excluir no cabeçalho. Histórico mostra duração e nº de exercícios (o
+  resumo da API não traz séries nem volume).
+- Evolução: recorde, 1RM estimado (Epley, só em força), gráfico por sessão e sessões anteriores.
+- Editor de plano mantém os parâmetros planejados por exercício (o protótipo só lista os nomes). "Excluir" só aparece
+  para plano nunca usado; o usado só pode ser arquivado, como o backend exige.
+- Catálogo ganhou filtro por grupo muscular (parâmetro `muscleGroup`, que a API já tinha).

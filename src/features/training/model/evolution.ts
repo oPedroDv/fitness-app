@@ -44,3 +44,9 @@ export function formatEvolutionChange(change: number | undefined, unit: string |
   const sign = change > 0 ? '+' : '−';
   return `${sign}${formatEvolutionValue(Math.abs(change), unit)}`;
 }
+
+/** 1RM estimado pela fórmula de Epley: carga × (1 + repetições ÷ 30). Só para força. */
+export function epley(loadKg: number | undefined, reps: number | undefined): number | null {
+  if (loadKg == null || reps == null || reps < 1) return null;
+  return reps === 1 ? loadKg : Math.round(loadKg * (1 + reps / 30) * 10) / 10;
+}

@@ -1,12 +1,13 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useDS } from './theme';
 
 /**
- * Tela rolável das abas no visual INOVEO: fundo `background.primary`, área segura no topo, margem lateral
- * `padding` (18 no Início, como no protótipo) e `gap` entre blocos.
+ * Tela rolável no visual INOVEO: fundo `background.primary`, área segura no topo, margem lateral `padding` (18 no
+ * Início, 20 nas abas, 16 na sessão, como no protótipo) e `gap` entre blocos. `header` fica fixo acima da rolagem;
+ * `overlay` flutua sobre ela (ex.: descanso da sessão).
  */
 export function DSScreen({
   children,
@@ -14,20 +15,34 @@ export function DSScreen({
   gap = 14,
   refreshing,
   onRefresh,
-}: PropsWithChildren<{ padding?: number; gap?: number; refreshing?: boolean; onRefresh?: () => void }>) {
+  header,
+  overlay,
+  bottomInset = 28,
+}: PropsWithChildren<{
+  padding?: number;
+  gap?: number;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  header?: ReactNode;
+  overlay?: ReactNode;
+  bottomInset?: number;
+}>) {
   const { c } = useDS();
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: c.background.primary }}>
       <View style={{ height: insets.top }} />
+      {header ? <View style={{ paddingHorizontal: padding, paddingTop: 4 }}>{header}</View> : null}
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         refreshControl={
           onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.brand.primary} /> : undefined
         }
-        contentContainerStyle={{ paddingHorizontal: padding, paddingTop: 6, paddingBottom: 28, gap }}>
+        contentContainerStyle={{ paddingHorizontal: padding, paddingTop: header ? 10 : 6, paddingBottom: bottomInset + insets.bottom, gap }}>
         {children}
       </ScrollView>
+      {overlay}
     </View>
   );
 }

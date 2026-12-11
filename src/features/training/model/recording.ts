@@ -106,3 +106,29 @@ export function describeSet(set: SetInput): string {
   if (set.durationSeconds != null) parts.push(minutes(set.durationSeconds));
   return parts.join(' · ');
 }
+
+/** Série em forma curta, para a coluna "Última vez" (protótipo: "60 × 10"). */
+export function describeSetShort(set: SetInput | undefined): string {
+  if (!set) return '—';
+  if (set.loadKg != null && set.reps != null) return `${formatNumber(set.loadKg)} × ${set.reps}`;
+  const parts: string[] = [];
+  if (set.reps != null) parts.push(`${set.reps}`);
+  if (set.distanceKm != null) parts.push(`${formatNumber(set.distanceKm)} km`);
+  if (set.durationSeconds != null) parts.push(minutes(set.durationSeconds));
+  return parts.join(' · ') || '—';
+}
+
+/** Volume das séries: soma de carga × repetições das que têm os dois (como no backend, UC-TR-24). */
+export function volumeOf(sets: SetInput[]): number {
+  return sets.reduce((sum, s) => sum + (s.loadKg != null && s.reps != null ? s.loadKg * s.reps : 0), 0);
+}
+
+/** Cabeçalho curto da coluna de cada campo da série (protótipo: KG, REPS). */
+export const SHORT_COLUMN: Record<FieldKey, string> = {
+  sets: 'SÉRIES',
+  reps: 'REPS',
+  loadKg: 'KG',
+  restSeconds: 'DESC.',
+  durationSeconds: 'MIN',
+  distanceKm: 'KM',
+};

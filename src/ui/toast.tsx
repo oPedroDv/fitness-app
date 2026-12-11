@@ -1,14 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { View } from 'react-native';
 
-import { T } from './text';
-import { radius, useColors } from './theme';
+import { Toast } from './inoveo/toast';
 
 const ToastContext = createContext<(message: string) => void>(() => {});
 
-/** Aviso curto de confirmação ("Plano salvo"): fundo text, texto bg, some em 2,4 s. */
+/** Aviso curto de confirmação ("Plano salvo") no visual INOVEO (`Toast`), acima da barra; some em 2,4 s. */
 export function ToastProvider({ children }: PropsWithChildren) {
-  const c = useColors();
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const show = useCallback((text: string) => {
@@ -21,24 +19,8 @@ export function ToastProvider({ children }: PropsWithChildren) {
     <ToastContext.Provider value={show}>
       {children}
       {message ? (
-        <View
-          pointerEvents="none"
-          accessible
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={{
-            position: 'absolute',
-            left: 20,
-            right: 20,
-            bottom: 100,
-            backgroundColor: c.text,
-            borderRadius: radius.control,
-            paddingVertical: 14,
-            paddingHorizontal: 16,
-          }}>
-          <T variant="bodySm" weight="semibold" align="center" style={{ color: c.bg }}>
-            {message}
-          </T>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 20, right: 20, bottom: 100, alignItems: 'center' }}>
+          <Toast message={message} />
         </View>
       ) : null}
     </ToastContext.Provider>
