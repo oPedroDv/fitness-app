@@ -62,3 +62,17 @@ instalado, no lugar de Material Symbols Rounded (sem peso fino nem variante arre
 - Editor de plano mantém os parâmetros planejados por exercício (o protótipo só lista os nomes). "Excluir" só aparece
   para plano nunca usado; o usado só pode ser arquivado, como o backend exige.
 - Catálogo ganhou filtro por grupo muscular (parâmetro `muscleGroup`, que a API já tinha).
+
+## Fases 5 e 6 — Progresso, Diário, Acesso e Conta (2026-12-11)
+- Progresso: medição com gráfico de área e folha "Registrar"; histórico com variação e exclusão; objetivos em abas
+  Ativos e Encerrados. Diário: navegação por dia em pílula, total com barra de macros, refeições e recuperação.
+- Sem metas nem água (decisões da fase 0): o total do dia não mostra "Meta diária" e não há card de água.
+- "Como você se sente" mantém a escala 1–5 da API (Muito ruim … Muito boa) em vez dos 4 rótulos do protótipo.
+- Editor de objetivo mantém Tipo e Descrição, que a API usa; editor de refeição mantém o tipo (chips) e a descrição.
+- Acesso: textos do protótipo; validação de e-mail antes de enviar (Entrar, Recuperar) e confirmação de senha em
+  Nova senha. Textos dos aceites seguem os atuais (em validação jurídica).
+- Conta: o card do perfil abre o formulário de perfil logo abaixo; feedback continua como link externo
+  (`EXPO_PUBLIC_FEEDBACK_URL`), sem a folha do protótipo, porque não há API de feedback; exclusão de conta pede a senha,
+  como a API exige, em vez de digitar "EXCLUIR".
+- Degradês em SVG medem o pai e desenham em pixels (`FillSvg`): no nativo, tamanho em % cortava os botões.
+- Componentes novos: `AreaChart`, `PillButton`, `FillSvg`.

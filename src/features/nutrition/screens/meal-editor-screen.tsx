@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
 import type { Meal, MealType } from '@/api/types';
 import { formatDate, localDate, localDateTimeToIso, parseDecimal, splitLocal, toInput } from '@/lib/format';
-import { Button, ChipGroup, confirm, FieldError, Loading, Screen, StackHeader, T, TextField, useToast } from '@/ui';
+import { useToast } from '@/ui';
+import { ChipGroup, DSScreen, DSStackHeader, DSText, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
+import { fontFamily } from '@/ui/inoveo/tokens';
 
 import { useCorrectMeal, useDeleteMeal, useMeal, useRecordMeal } from '../api';
 import { MEAL_TYPE, NUTRIENTS, suggestedType } from '../model/meal';
@@ -22,12 +24,20 @@ function nowTime() {
 export function MealEditorScreen() {
   const params = useLocalSearchParams<{ id?: string; date?: string }>();
   const existing = useMeal(params.id);
-  if (params.id && existing.isPending) return <Loading />;
+  const { c } = useDS();
+  if (params.id && existing.isPending) {
+    return (
+      <View style={{ flex: 1, backgroundColor: c.background.primary, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={c.brand.primary} />
+      </View>
+    );
+  }
   return <Editor id={params.id} meal={existing.data} initialDate={params.date} />;
 }
 
 function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDate?: string }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const record = useRecordMeal();
   const correct = useCorrectMeal(id ?? '');
   const remove = useDeleteMeal();
@@ -71,89 +81,88 @@ function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDa
   const error = (field: string) => localErrors[field] ?? fieldError(save.error, field);
   const nutrientError = NUTRIENTS.map((n) => error(n.key)).find(Boolean);
 
+  const failure =
+    bannerMessage(save.error, ['type', 'eatenAt', 'description', 'energyKcal', ...NUTRIENTS.map((n) => n.key)]) ?? remove.error?.message;
+  const onDelete = async () => {
+    if (!id) return;
+    if (await confirm('Excluir refeição?', 'A refeição sairá do histórico e do resumo do dia.', 'Excluir', { danger: true })) {
+      remove.mutate(id, {
+        onSuccess: () => {
+          toast('Refeição excluída');
+          router.back();
+        },
+      });
+    }
+  };
+  const nutrientLabel: Record<(typeof NUTRIENTS)[number]['key'], string> = {
+    proteinGrams: 'Proteínas (g)',
+    carbohydrateGrams: 'Carbos (g)',
+    fatGrams: 'Gorduras (g)',
+  };
+
   return (
-    <Screen
+    <DSScreen
+      padding={20}
       gap={16}
+      bottomInset={40}
       header={
-        <StackHeader
-          title={id ? 'Editar refeição' : 'Nova refeição'}
-          back="‹ Cancelar"
+        <DSStackHeader
+          icon="close"
+          backLabel="Cancelar"
           onBack={() => router.back()}
-          action="Salvar"
-          onAction={submit}
-          actionDisabled={save.isPending}
+          title={id ? 'Editar refeição' : 'Nova refeição'}
+          subtitle={formatDate(date)}
+          right={<PrimaryButton size="md" title="Salvar" loading={save.isPending} onPress={submit} style={{ paddingHorizontal: 18 }} />}
         />
       }>
-      <View style={{ gap: 8 }}>
-        <T variant="label" color="muted">Tipo · {formatDate(date)}</T>
-        <ChipGroup options={TYPES} value={type} onChange={setType} />
-        <FieldError message={error('type')} />
+      <ChipGroup scroll options={TYPES} value={type} onChange={setType} />
+      {error('type') ? <DSText variant="caption" tone="error">{error('type')}</DSText> : null}
+      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+        <View style={{ flex: 2, minWidth: 0 }}>
+          <TextField label="Refeição" value={description} onChangeText={setDescription} placeholder="O que você comeu" error={error('description')} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <TextField
+            label="Horário"
+            value={time}
+            onChangeText={setTime}
+            placeholder="HH:MM"
+            keyboardType="numbers-and-punctuation"
+            error={error('eatenAt')}
+            style={{ fontFamily: fontFamily[600] }}
+          />
+        </View>
       </View>
-      <TextField
-        label="Horário"
-        value={time}
-        onChangeText={setTime}
-        placeholder="HH:MM"
-        keyboardType="numbers-and-punctuation"
-        error={error('eatenAt')}
-        style={{ width: 140 }}
-      />
-      <TextField
-        label="Descrição"
-        value={description}
-        onChangeText={setDescription}
-        placeholder="O que você comeu"
-        multiline
-        error={error('description')}
-      />
       <TextField
         label="Calorias (kcal)"
         value={values.energyKcal}
         onChangeText={(t) => setValues((v) => ({ ...v, energyKcal: t }))}
-        placeholder="Opcional"
+        placeholder="0"
         keyboardType="decimal-pad"
         error={error('energyKcal')}
+        style={{ height: 60, fontFamily: fontFamily[800], fontSize: 24, fontVariant: ['tabular-nums'] }}
       />
-      <View style={{ gap: 4 }}>
-        <T variant="label" color="muted">Macronutrientes (g, opcional)</T>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
           {NUTRIENTS.map((n) => (
             <View key={n.key} style={{ flex: 1, minWidth: 0 }}>
               <TextField
-                label={n.label}
-                smallLabel
-                look="cell"
-                height={48}
+                label={nutrientLabel[n.key]}
                 value={values[n.key]}
                 onChangeText={(t) => setValues((v) => ({ ...v, [n.key]: t }))}
+                placeholder="0"
                 keyboardType="decimal-pad"
                 accessibilityLabel={`${n.label} em gramas`}
+                style={{ paddingHorizontal: 14, fontFamily: fontFamily[700], fontVariant: ['tabular-nums'] }}
               />
             </View>
           ))}
         </View>
-        <FieldError message={nutrientError} />
+        {nutrientError ? <DSText variant="caption" tone="error">{nutrientError}</DSText> : null}
       </View>
-      <FieldError
-        message={bannerMessage(save.error, ['type', 'eatenAt', 'description', 'energyKcal', ...NUTRIENTS.map((n) => n.key)]) ?? remove.error?.message}
-      />
-      <Button title="Salvar refeição" onPress={submit} loading={save.isPending} />
-      {id ? (
-        <Button
-          title="Excluir refeição"
-          variant="danger"
-          onPress={async () => {
-            if (await confirm('Excluir refeição', 'A refeição sairá do histórico e do resumo do dia.', 'Excluir')) {
-              remove.mutate(id, {
-                onSuccess: () => {
-                  toast('Refeição excluída');
-                  router.back();
-                },
-              });
-            }
-          }}
-        />
-      ) : null}
-    </Screen>
+      <DSText variant="caption" tone="tertiary">Calorias e macronutrientes são opcionais.</DSText>
+      {failure ? <DSText variant="caption" tone="error">{failure}</DSText> : null}
+      {id ? <SecondaryButton title="Excluir refeição" danger loading={remove.isPending} onPress={onDelete} style={{ marginTop: 8 }} /> : null}
+    </DSScreen>
   );
 }

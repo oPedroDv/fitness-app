@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { Animated, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { DSText, Icon, Press, useDS } from '@/ui/inoveo';
+import { FillSvg } from '@/ui/inoveo/fill-svg';
 import { fixed, fontFamily } from '@/ui/inoveo/tokens';
 
 import { useEntrance } from './use-entrance';
@@ -48,15 +49,19 @@ export function WeeklyProgressCard({ series, current, delta, hasPlan }: { series
         paddingVertical: 16,
         paddingHorizontal: 18,
       }}>
-      <Svg width="100%" height="100%" style={{ position: 'absolute', left: 0, top: 0 }} preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id="weekTint" x1="0" y1="0.37" x2="1" y2="0.63">
-            <Stop offset="0.42" stopColor={c.brand.tint} stopOpacity={0} />
-            <Stop offset="1" stopColor={c.brand.tint} stopOpacity={0.59} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#weekTint)" />
-      </Svg>
+      <FillSvg>
+        {(w, h) => (
+          <>
+            <Defs>
+              <LinearGradient id="weekTint" x1="0" y1="0.37" x2="1" y2="0.63">
+                <Stop offset="0.42" stopColor={c.brand.tint} stopOpacity={0} />
+                <Stop offset="1" stopColor={c.brand.tint} stopOpacity={0.59} />
+              </LinearGradient>
+            </Defs>
+            <Rect width={w} height={h} fill="url(#weekTint)" />
+          </>
+        )}
+      </FillSvg>
 
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -104,15 +109,19 @@ export function WeeklyProgressCard({ series, current, delta, hasPlan }: { series
                 backgroundColor: typeof fill === 'string' ? fill : undefined,
               }}>
               {typeof fill === 'string' ? null : (
-                <Svg width="100%" height="100%" preserveAspectRatio="none">
-                  <Defs>
-                    <LinearGradient id={`bar${i}`} x1="0" y1="0" x2="0" y2="1">
-                      <Stop offset="0" stopColor={fill[0]} />
-                      <Stop offset="1" stopColor={fill[1]} />
-                    </LinearGradient>
-                  </Defs>
-                  <Rect width="100%" height="100%" fill={`url(#bar${i})`} />
-                </Svg>
+                <FillSvg>
+                  {(w, h) => (
+                    <>
+                      <Defs>
+                        <LinearGradient id={`bar${i}`} x1="0" y1="0" x2="0" y2="1">
+                          <Stop offset="0" stopColor={fill[0]} />
+                          <Stop offset="1" stopColor={fill[1]} />
+                        </LinearGradient>
+                      </Defs>
+                      <Rect width={w} height={h} fill={`url(#bar${i})`} />
+                    </>
+                  )}
+                </FillSvg>
               )}
             </Animated.View>
           );

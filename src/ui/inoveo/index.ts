@@ -23,3 +23,5 @@ export { Sparkline, sparkPath } from './sparkline';
 export { ConfirmProvider, useConfirm } from './confirm';
 export { StackHeader as DSStackHeader } from './stack-header';
 export { RadialTint } from './radial-tint';
+export { AreaChart } from './area-chart';
+export { PillButton } from './pill-button';

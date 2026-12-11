@@ -5,7 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { PlanSummary } from '@/api/types';
 import { formatDuration } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
-import { DSScreen, DSText, EmptyState, Icon, IconButton, Press, PrimaryButton, RadialTint, useDS } from '@/ui/inoveo';
+import { DSScreen, DSText, EmptyState, Icon, IconButton, PillButton, Press, PrimaryButton, RadialTint, useDS } from '@/ui/inoveo';
 import { fixed, fontFamily, radius } from '@/ui/inoveo/tokens';
 
 import { useCurrentSession, usePlan, usePlans, useSessionHistory, useStartSession } from '../api';
@@ -67,14 +67,14 @@ export function TrainingScreen() {
             </DSText>
           </View>
           <View style={{ width: 50, height: 50, borderRadius: 25, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-            <Svg width="100%" height="100%" style={{ position: 'absolute' }}>
+            <Svg width={50} height={50} style={{ position: 'absolute', left: 0, top: 0 }}>
               <Defs>
                 <LinearGradient id="playGrad" x1="0" y1="0" x2="0" y2="1">
                   <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
                   <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
                 </LinearGradient>
               </Defs>
-              <Rect width="100%" height="100%" fill="url(#playGrad)" />
+              <Rect width={50} height={50} fill="url(#playGrad)" />
             </Svg>
             <Icon name="play-arrow" size={26} color={c.text.onBrand} />
           </View>
@@ -98,14 +98,7 @@ export function TrainingScreen() {
         <DSText accessibilityRole="header" style={sectionTitle}>
           Meus planos
         </DSText>
-        <Press
-          onPress={() => router.push('/plan/edit')}
-          accessibilityRole="button"
-          accessibilityLabel="Novo plano"
-          style={{ height: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.surface.elevated, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Icon name="add" size={18} color={c.text.primary} />
-          <DSText style={{ fontFamily: fontFamily[700], fontSize: 13 }}>Novo</DSText>
-        </Press>
+        <PillButton title="Novo" accessibilityLabel="Novo plano" onPress={() => router.push('/plan/edit')} />
       </View>
       {plans.error ? (
         <DSText variant="caption" tone="error">

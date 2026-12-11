@@ -4,7 +4,9 @@ import { View } from 'react-native';
 import { bannerMessage, fieldError } from '@/api/errors';
 import type { Modality, Profile } from '@/api/types';
 import { parseBrDate, toBrDate } from '@/lib/format';
-import { Button, Card, ChipGroup, FieldError, Segmented, T, TextField, useToast } from '@/ui';
+import { useToast } from '@/ui';
+import { ChipGroup, DSText, PrimaryButton, SegmentedControl, TextField, useDS } from '@/ui/inoveo';
+import { fontFamily } from '@/ui/inoveo/tokens';
 
 import { useSaveProfile } from '../api';
 import { cmToMeters, EXPERIENCE_LEVEL, metersToCm, MODALITY, SEX, type Level, type Sex } from '../model/profile';
@@ -18,6 +20,7 @@ const SEXES = [
 
 /** UC-PR-01/03: perfil (modalidades, nível, altura; nascimento e sexo opcionais). Use com `key` do perfil carregado. */
 export function ProfileCard({ profile }: { profile: Profile | undefined }) {
+  const { c } = useDS();
   const toast = useToast();
   const save = useSaveProfile();
   const p = profile?.configured ? profile : undefined;
@@ -53,53 +56,47 @@ export function ProfileCard({ profile }: { profile: Profile | undefined }) {
   };
   const error = (field: string) => localErrors[field] ?? fieldError(save.error, field);
 
+  const label = { fontFamily: fontFamily[600], fontSize: 13, color: c.text.secondary } as const;
+  const err = (message?: string) => (message ? <DSText variant="caption" tone="error">{message}</DSText> : null);
+
   return (
-    <Card gap={16}>
+    <View style={{ backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, borderRadius: 22, padding: 16, gap: 16 }}>
       <View style={{ gap: 8 }}>
-        <T variant="label" color="muted">Modalidades que pratica</T>
-        <ChipGroup options={MODALITIES} values={modalities} onToggle={edit(setModalities)} />
-        <FieldError message={error('modalities')} />
+        <DSText style={label}>Modalidades que pratica</DSText>
+        <ChipGroup
+          options={MODALITIES}
+          values={modalities}
+          onChange={(v) => edit(setModalities)(modalities.includes(v) ? modalities.filter((m) => m !== v) : [...modalities, v])}
+        />
+        {err(error('modalities'))}
       </View>
       <View style={{ gap: 8 }}>
-        <T variant="label" color="muted">Nível de experiência</T>
-        <Segmented options={LEVELS} value={level} onChange={(v) => v && edit(setLevel)(v)} />
-        <FieldError message={error('experienceLevel')} />
+        <DSText style={label}>Nível de experiência</DSText>
+        <SegmentedControl options={LEVELS} value={level} onChange={(v) => edit(setLevel)(v)} accessibilityLabel="Nível de experiência" />
+        {err(error('experienceLevel'))}
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <T weight="semibold" size={15}>Altura</T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ width: 84 }}>
-            <TextField
-              value={height}
-              onChangeText={edit(setHeight)}
-              keyboardType="decimal-pad"
-              placeholder="1,75"
-              accessibilityLabel="Altura em metros"
-              look="cell"
-              background="bg"
-              height={48}
-            />
-          </View>
-          <T color="muted">m</T>
+      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <TextField label="Altura (m)" value={height} onChangeText={edit(setHeight)} keyboardType="decimal-pad" placeholder="1,75" error={error('heightCm')} />
+        </View>
+        <View style={{ flex: 1.4, minWidth: 0 }}>
+          <TextField
+            label="Nascimento (opcional)"
+            value={birthDate}
+            onChangeText={edit(setBirthDate)}
+            placeholder="DD/MM/AAAA"
+            keyboardType="numbers-and-punctuation"
+            error={error('birthDate')}
+          />
         </View>
       </View>
-      <FieldError message={error('heightCm')} />
-      <TextField
-        label="Data de nascimento (opcional)"
-        value={birthDate}
-        onChangeText={edit(setBirthDate)}
-        placeholder="DD/MM/AAAA"
-        keyboardType="numbers-and-punctuation"
-        background="bg"
-        error={error('birthDate')}
-      />
       <View style={{ gap: 8 }}>
-        <T variant="label" color="muted">Sexo (opcional)</T>
-        <Segmented options={SEXES} value={sex} onChange={(v) => v && edit(setSex)(v)} />
-        <FieldError message={error('sex')} />
+        <DSText style={label}>Sexo (opcional)</DSText>
+        <SegmentedControl options={SEXES} value={sex} onChange={(v) => edit(setSex)(v)} accessibilityLabel="Sexo" />
+        {err(error('sex'))}
       </View>
-      <FieldError message={bannerMessage(save.error, ['modalities', 'experienceLevel', 'heightCm', 'birthDate', 'sex'])} />
-      {dirty || !p ? <Button title="Salvar perfil" onPress={submit} loading={save.isPending} /> : null}
-    </Card>
+      {err(bannerMessage(save.error, ['modalities', 'experienceLevel', 'heightCm', 'birthDate', 'sex']))}
+      {dirty || !p ? <PrimaryButton size="md" title="Salvar perfil" onPress={submit} loading={save.isPending} loadingTitle="Salvando…" /> : null}
+    </View>
   );
 }

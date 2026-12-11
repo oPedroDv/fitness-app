@@ -3,59 +3,84 @@ import { View } from 'react-native';
 
 import type { Goal } from '@/api/types';
 import { formatDate, formatValue } from '@/lib/format';
-import { Card, Eyebrow, ProgressBar, T, useColors } from '@/ui';
+import { DSText, Icon, LinearProgress, Press, useDS } from '@/ui/inoveo';
+import { fontFamily } from '@/ui/inoveo/tokens';
 
 import { useGoalProgress } from '../api';
 import { GOAL_STATUS, GOAL_TYPE, goalPercent } from '../model/goal';
 
-/** Objetivo: Início | Atual | Meta a partir das medições (UC-PG-04). Encerrado: card tracejado. */
-export function GoalCard({ goal, compact, static: still }: { goal: Goal; compact?: boolean; static?: boolean }) {
-  const c = useColors();
+/**
+ * Objetivo no protótipo (Progresso). Ativo: título, % em marca, barra e "atual · alvo" com o prazo; os valores vêm das
+ * medições (UC-PG-04, ADR 0014). Encerrado: ícone do status, título e data.
+ */
+export function GoalCard({ goal, static: still }: { goal: Goal; static?: boolean }) {
+  const { c } = useDS();
   const progress = useGoalProgress(goal.id!, !!goal.target);
   const p = progress.data;
   const closed = goal.status !== 'ACTIVE';
   const percent = goalPercent(p);
   const unit = p?.unit ?? goal.target?.unit;
-  const meta = closed
-    ? `${GOAL_STATUS[goal.status!]}${goal.closedAt ? ` em ${formatDate(goal.closedAt)}` : ''}`
-    : [GOAL_TYPE[goal.type!], goal.deadline ? `até ${formatDate(goal.deadline)}` : undefined].filter(Boolean).join(' · ');
+  const open = still ? undefined : () => router.push(`/goal/edit?id=${goal.id}`);
+  const box = {
+    backgroundColor: c.surface.primary,
+    borderWidth: 1,
+    borderColor: c.border.subtle,
+    borderRadius: 20,
+    padding: 16,
+  } as const;
+
+  if (closed) {
+    const done = goal.status === 'COMPLETED';
+    return (
+      <Press
+        onPress={open}
+        disabled={!open}
+        pressedScale={1}
+        accessibilityRole={open ? 'button' : undefined}
+        accessibilityLabel={`Objetivo ${goal.title}, ${GOAL_STATUS[goal.status!].toLowerCase()}`}
+        style={[box, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+        <Icon name={done ? 'check-circle' : 'do-not-disturb-on'} size={26} color={done ? c.brand.primary : c.text.secondary} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <DSText style={{ fontFamily: fontFamily[700], fontSize: 15 }}>{goal.title}</DSText>
+          <DSText variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+            {`${GOAL_STATUS[goal.status!]}${goal.closedAt ? ` em ${formatDate(goal.closedAt)}` : ''}`}
+          </DSText>
+        </View>
+      </Press>
+    );
+  }
+
+  const sub = goal.target
+    ? p?.hasData
+      ? `${formatValue(p.current?.value, unit)} agora · alvo ${formatValue(goal.target.targetValue, unit)}`
+      : progress.isPending
+        ? ''
+        : `Alvo ${formatValue(goal.target.targetValue, unit)} · sem medições desde a criação`
+    : GOAL_TYPE[goal.type!];
 
   return (
-    <Card
-      onPress={still ? undefined : () => router.push(`/goal/edit?id=${goal.id}`)}
-      label={`Objetivo ${goal.title}`}
-      gap={10}
-      style={closed ? { borderStyle: 'dashed', backgroundColor: 'transparent' } : undefined}>
-      <View style={{ gap: 2 }}>
-        <T weight="bold" size={17} color={closed ? 'muted' : 'text'}>{goal.title}</T>
-        <T variant="small" color="muted">{meta}</T>
+    <Press
+      onPress={open}
+      disabled={!open}
+      pressedScale={1}
+      accessibilityRole={open ? 'button' : undefined}
+      accessibilityLabel={`Objetivo ${goal.title}${percent !== undefined ? `, ${Math.round(percent)}%` : ''}`}
+      style={[box, { gap: 10 }]}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+        <DSText style={{ flex: 1, fontFamily: fontFamily[700], fontSize: 16 }}>{goal.title}</DSText>
+        {percent !== undefined ? (
+          <DSText numeric style={{ fontFamily: fontFamily[800], fontSize: 15, color: c.brand.primary }}>
+            {`${Math.round(percent)}%`}
+          </DSText>
+        ) : null}
       </View>
-      {goal.target ? (
-        compact ? (
-          <T variant="bodySm" numeric>
-            Atual {formatValue(p?.current?.value, unit)} · Meta {formatValue(goal.target.targetValue, unit)}
-          </T>
-        ) : (
-          <View style={{ flexDirection: 'row' }}>
-            {[
-              ['Início', p?.initial?.value],
-              ['Atual', p?.current?.value],
-              ['Meta', goal.target.targetValue],
-            ].map(([label, value], i) => (
-              <View key={label as string} style={{ flex: 1, gap: 2, borderLeftWidth: i ? 1 : 0, borderLeftColor: c.line, paddingLeft: i ? 12 : 0 }}>
-                <Eyebrow>{label as string}</Eyebrow>
-                <T weight="extrabold" size={18} numeric color={i === 1 ? 'text' : 'muted'}>
-                  {formatValue(value as number | undefined, unit)}
-                </T>
-              </View>
-            ))}
-          </View>
-        )
-      ) : null}
-      {goal.target && !p?.hasData && !progress.isPending ? (
-        <T variant="small" color="muted">Sem medições desde a criação. Registre em Progresso.</T>
-      ) : null}
-      {percent !== undefined && !closed ? <ProgressBar percent={percent} label={`Andamento de ${goal.title}`} /> : null}
-    </Card>
+      {percent !== undefined ? <LinearProgress percent={percent} /> : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+        <DSText variant="caption" tone="secondary" numeric style={{ flexShrink: 1 }}>{sub}</DSText>
+        {goal.deadline ? (
+          <DSText variant="caption" tone="secondary" numeric numberOfLines={1} style={{ flexShrink: 0 }}>{`até ${formatDate(goal.deadline)}`}</DSText>
+        ) : null}
+      </View>
+    </Press>
   );
 }

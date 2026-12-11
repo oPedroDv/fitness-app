@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { MealsSection } from '@/features/nutrition';
 import { RecoveryCard } from '@/features/recovery';
 import { formatDate, localDate } from '@/lib/format';
-import { Muted, radius, Screen, T, useColors } from '@/ui';
+import { DSScreen, DSText, Icon, Press, useDS } from '@/ui/inoveo';
+import { fontFamily, radius } from '@/ui/inoveo/tokens';
 
 function dayTitle(offset: number, date: string): string {
   if (offset === 0) return 'Hoje';
@@ -13,46 +14,49 @@ function dayTitle(offset: number, date: string): string {
   return weekday.charAt(0).toUpperCase() + weekday.slice(1);
 }
 
-/** Aba Diário: alimentação e recuperação de um dia; sem dias futuros (RN-NU-02, RN-RC-01). */
+/** Aba Diário (protótipo): alimentação e recuperação de um dia; sem dias futuros (RN-NU-02, RN-RC-01). */
 export function DiaryScreen() {
-  const c = useColors();
+  const { c } = useDS();
   const [offset, setOffset] = useState(0);
   const date = localDate(offset);
   const isToday = offset === 0;
-  const arrow = (label: string, glyph: string, onPress: () => void, disabled = false) => (
-    <Pressable
+  const arrow = (label: string, icon: 'chevron-left' | 'chevron-right', onPress: () => void, disabled = false) => (
+    <Press
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
-      style={{
-        width: 48,
-        height: 48,
-        borderRadius: radius.control,
-        borderWidth: 1,
-        borderColor: c.line,
-        backgroundColor: c.surface,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: disabled ? 0.35 : 1,
-      }}>
-      <T size={22} weight="bold">{glyph}</T>
-    </Pressable>
+      style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : 1 }}>
+      <Icon name={icon} size={24} color={c.text.primary} />
+    </Press>
   );
 
   return (
-    <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        {arrow('Dia anterior', '‹', () => setOffset((o) => o - 1))}
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <T variant="h1" size={26} accessibilityRole="header">{dayTitle(offset, date)}</T>
-          <Muted size={14}>{formatDate(date)}</Muted>
+    <DSScreen padding={20} gap={16}>
+      <DSText accessibilityRole="header" variant="titlePage" style={{ paddingVertical: 4 }}>
+        Diário
+      </DSText>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          backgroundColor: c.surface.primary,
+          borderWidth: 1,
+          borderColor: c.border.subtle,
+          borderRadius: radius.pill,
+          padding: 4,
+        }}>
+        {arrow('Dia anterior', 'chevron-left', () => setOffset((o) => o - 1))}
+        <View style={{ alignItems: 'center' }} accessible accessibilityRole="header" accessibilityLabel={`${dayTitle(offset, date)}, ${formatDate(date)}`}>
+          <DSText style={{ fontFamily: fontFamily[800], fontSize: 15 }}>{dayTitle(offset, date)}</DSText>
+          <DSText tone="secondary" numeric style={{ fontSize: 12 }}>{formatDate(date)}</DSText>
         </View>
-        {arrow('Próximo dia', '›', () => setOffset((o) => o + 1), isToday)}
+        {arrow('Próximo dia', 'chevron-right', () => setOffset((o) => o + 1), isToday)}
       </View>
       <MealsSection date={date} />
       <RecoveryCard key={date} date={date} />
-    </Screen>
+    </DSScreen>
   );
 }

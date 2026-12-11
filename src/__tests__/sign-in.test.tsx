@@ -41,8 +41,18 @@ it('entra com e-mail e senha e guarda o token', async () => {
 it('mostra a mensagem genérica de credenciais inválidas', async () => {
   mockPost.mockResolvedValue({ error: { detail: 'E-mail ou senha inválidos.' }, response: response(401) });
   await renderSignIn();
+  await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@example.com');
   await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha inválidos.');
   expect(mockSignIn).not.toHaveBeenCalled();
+});
+
+it('pede um e-mail válido antes de enviar', async () => {
+  await renderSignIn();
+  await fireEvent.changeText(screen.getByLabelText('E-mail'), 'ana@');
+  await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Informe um e-mail válido.');
+  expect(mockPost).not.toHaveBeenCalled();
 });

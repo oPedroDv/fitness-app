@@ -1,6 +1,8 @@
 import { useId } from 'react';
-import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { FillSvg } from './fill-svg';
 
 import { Icon, type IconName } from './icon';
 import { Press } from './press';
@@ -40,15 +42,19 @@ export function PrimaryButton({ title, size = 'lg', loading, loadingTitle, done,
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ busy: !!loading }}
       style={[{ height, borderRadius: radius.pill, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: size === 'lg' ? 22 : 18 }, style]}>
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
-            <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
+      <FillSvg>
+        {(w, h) => (
+          <>
+            <Defs>
+              <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
+                <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
+              </LinearGradient>
+            </Defs>
+            <Rect width={w} height={h} fill={`url(#${id})`} />
+          </>
+        )}
+      </FillSvg>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
         {leading === 'progress' ? <ActivityIndicator size="small" color={c.text.onBrand} /> : null}
         {leading && leading !== 'progress' ? <Icon name={leading as IconName} size={label + 4} color={c.text.onBrand} /> : null}

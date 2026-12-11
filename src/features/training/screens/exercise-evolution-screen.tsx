@@ -1,9 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { formatDate, formatNumber } from '@/lib/format';
-import { DSScreen, DSStackHeader, DSText, EmptyState, Icon, Press, RadialTint, sparkPath, useDS } from '@/ui/inoveo';
+import { AreaChart, DSScreen, DSStackHeader, DSText, EmptyState, Icon, Press, RadialTint, useDS } from '@/ui/inoveo';
 import { fontFamily } from '@/ui/inoveo/tokens';
 
 import { useExercise, useExerciseEvolution } from '../api';
@@ -25,7 +24,6 @@ export function ExerciseEvolutionScreen() {
   const name = exercise.data?.name ?? 'Exercício';
   const group = exercise.data?.custom ? 'Personalizado' : MUSCLE_GROUP[exercise.data?.muscleGroup ?? ''];
   const oneRm = unit === 'kg' ? epley(best?.value, best?.reps) : null;
-  const chart = points.length > 1 ? sparkPath(points.map((p) => p.value ?? 0), 320, 120) : null;
   const card = { backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle } as const;
 
   return (
@@ -90,20 +88,13 @@ export function ExerciseEvolutionScreen() {
               </DSText>
             ) : null}
           </View>
-          {chart ? (
-            <View
-              accessible
-              accessibilityLabel={`Evolução de ${name}: de ${formatEvolutionValue(points[0].value, unit)} a ${formatEvolutionValue(points[points.length - 1].value, unit)}`}>
-              <Svg width="100%" height={120} viewBox="0 0 320 120" preserveAspectRatio="none">
-                <Path d={chart.area} fill={c.brand.soft} />
-                <Path d={chart.line} fill="none" stroke={c.brand.primary} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-                <Circle cx={chart.last[0]} cy={chart.last[1]} r={5} fill={c.brand.primary} stroke={c.surface.primary} strokeWidth={3} />
-              </Svg>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-                <DSText variant="captionSm" tone="tertiary">{shortDate(points[0].startedAt)}</DSText>
-                <DSText variant="captionSm" tone="tertiary">{shortDate(points[points.length - 1].startedAt)}</DSText>
-              </View>
-            </View>
+          {points.length > 1 ? (
+            <AreaChart
+              values={points.map((p) => p.value ?? 0)}
+              firstLabel={shortDate(points[0].startedAt)}
+              lastLabel={shortDate(points[points.length - 1].startedAt)}
+              accessibilityLabel={`Evolução de ${name}: de ${formatEvolutionValue(points[0].value, unit)} a ${formatEvolutionValue(points[points.length - 1].value, unit)}`}
+            />
           ) : (
             <DSText tone="secondary" style={{ fontSize: 13 }}>Com mais um treino, o gráfico aparece.</DSText>
           )}
