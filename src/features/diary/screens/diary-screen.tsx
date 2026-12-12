@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { MealsSection } from '@/features/nutrition';
@@ -15,7 +15,7 @@ function dayTitle(offset: number, date: string): string {
 }
 
 /** Aba Diário (protótipo): alimentação e recuperação de um dia; sem dias futuros (RN-NU-02, RN-RC-01). */
-export function DiaryScreen() {
+export function DiaryScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const { c } = useDS();
   const [offset, setOffset] = useState(0);
   const date = localDate(offset);
@@ -37,6 +37,7 @@ export function DiaryScreen() {
       <DSText accessibilityRole="header" variant="titlePage" style={{ paddingVertical: 4 }}>
         Diário
       </DSText>
+      {switcher}
       <View
         style={{
           flexDirection: 'row',

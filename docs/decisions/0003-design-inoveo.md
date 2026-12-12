@@ -13,6 +13,7 @@ decisões em aberto na fase 0, porque mudam o escopo, e pede uma biblioteca de c
 **Escopo (fase 0).**
 - Sem metas nutricionais: o card de nutrição mostra só totais e macros, sem anel de "% da meta" (regra atual do produto).
 - Comunidade fica para depois: não entra na barra inferior nem no Início até existir backend social.
+  - **Atualização 2026-12-12:** com o backend social pronto (ADR 0022 do backend), a Comunidade entra na barra no lugar do Diário; o Diário fica no segmentado Progresso · Diário da aba Progresso (`/diary` redireciona).
 - O card "Calorias hoje" (gasto) sai: o app não tem fonte para esse dado.
 - Nenhum extra agora (treinos prontos, painel, marcos, desafio, retorno, squad, feed): só as fases 1 a 7.
 - Registro de água sai por ora: não existe no backend nem no escopo do MVP.

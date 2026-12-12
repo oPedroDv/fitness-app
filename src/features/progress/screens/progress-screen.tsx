@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, TextInput, View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
@@ -32,7 +32,7 @@ const todayLong = () => {
 const sectionTitle = { fontFamily: fontFamily[800], fontSize: 19 } as const;
 
 /** Aba Progresso (protótipo): medições com evolução (UC-PG-01..03) e objetivos ativos e encerrados (UC-PG-04). */
-export function ProgressScreen() {
+export function ProgressScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const { c } = useDS();
   const toast = useToast();
   const confirm = useConfirm();
@@ -91,6 +91,7 @@ export function ProgressScreen() {
       <DSText accessibilityRole="header" variant="titlePage" style={{ paddingVertical: 4 }}>
         Progresso
       </DSText>
+      {switcher}
 
       <ChipGroup scroll options={(metrics.data ?? []).map((m) => ({ value: m.code!, label: m.name! }))} value={metricCode} onChange={setMetricCode} />
       {metrics.error || evolution.error ? (

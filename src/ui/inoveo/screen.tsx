@@ -7,7 +7,7 @@ import { useDS } from './theme';
 /**
  * Tela rolável no visual INOVEO: fundo `background.primary`, área segura no topo, margem lateral `padding` (18 no
  * Início, 20 nas abas, 16 na sessão, como no protótipo) e `gap` entre blocos. `header` fica fixo acima da rolagem;
- * `overlay` flutua sobre ela (ex.: descanso da sessão).
+ * `overlay` flutua sobre ela (ex.: descanso da sessão); `onEndReached` carrega a página seguinte de uma lista.
  */
 export function DSScreen({
   children,
@@ -18,6 +18,7 @@ export function DSScreen({
   header,
   overlay,
   bottomInset = 28,
+  onEndReached,
 }: PropsWithChildren<{
   padding?: number;
   gap?: number;
@@ -26,6 +27,8 @@ export function DSScreen({
   header?: ReactNode;
   overlay?: ReactNode;
   bottomInset?: number;
+  /** Chamado ao chegar perto do fim da rolagem (feed por cursor). */
+  onEndReached?: () => void;
 }>) {
   const { c } = useDS();
   const insets = useSafeAreaInsets();
@@ -35,6 +38,14 @@ export function DSScreen({
       {header ? <View style={{ paddingHorizontal: padding, paddingTop: 4 }}>{header}</View> : null}
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={onEndReached ? 200 : undefined}
+        onScroll={
+          onEndReached
+            ? ({ nativeEvent: { layoutMeasurement, contentOffset, contentSize } }) => {
+                if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 400) onEndReached();
+              }
+            : undefined
+        }
         automaticallyAdjustKeyboardInsets
         refreshControl={
           onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.brand.primary} /> : undefined

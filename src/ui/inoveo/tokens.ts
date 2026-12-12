@@ -7,10 +7,17 @@ export type Scheme = 'light' | 'dark';
 
 const dark = {
   background: { primary: '#090B0A', secondary: '#0E1210', input: '#0E1210', nav: 'rgba(11,14,12,0.94)' },
-  surface: { primary: '#121614', elevated: '#1C211E', sheet: '#151A17' },
+  surface: {
+    primary: '#121614',
+    elevated: '#1C211E',
+    sheet: '#151A17',
+    /** protótipo (Comunidade): fundo do card do desafio e dos anexos dos posts */
+    highlight: '#101713',
+    attach: '#171C19',
+  },
   overlay: 'rgba(0,0,0,0.6)',
-  border: { subtle: 'rgba(255,255,255,0.07)', strong: 'rgba(255,255,255,0.13)' },
-  text: { primary: '#EEF2EF', secondary: '#8F9993', /** fase 7: #5E6862 → contraste 4,5:1 */ tertiary: '#77847C', onBrand: '#06140A' },
+  border: { subtle: 'rgba(255,255,255,0.07)', strong: 'rgba(255,255,255,0.13)', /** protótipo */ brand: 'rgba(116,208,138,0.28)' },
+  text: { primary: '#EEF2EF', secondary: '#8F9993', /** fase 7: #5E6862 → contraste 4,5:1 */ tertiary: '#77847C', onBrand: '#06140A', /** protótipo */ soft: '#CDD3CF' },
   brand: {
     primary: '#74D08A',
     secondary: '#4E9C64',
@@ -25,20 +32,20 @@ const dark = {
     /** protótipo */
     errorSoft: 'rgba(240,122,107,0.12)',
   },
-  data: { energy: '#F2A541', hydration: '#6F9FDC' },
+  data: { energy: '#F2A541', hydration: '#6F9FDC', /** protótipo */ achievement: '#F4BE45' },
 };
 
 export type DSColors = typeof dark;
 
 const light: DSColors = {
   background: { primary: '#F2F4F2', secondary: '#E9EDEA', input: '#F6F8F6', nav: 'rgba(255,255,255,0.94)' },
-  surface: { primary: '#FFFFFF', elevated: '#E8ECE9', sheet: '#FFFFFF' },
+  surface: { primary: '#FFFFFF', elevated: '#E8ECE9', sheet: '#FFFFFF', /** protótipo */ highlight: '#EEF7F1', attach: '#F4F6F4' },
   overlay: 'rgba(10,20,14,0.35)',
-  border: { subtle: 'rgba(12,24,16,0.08)', strong: 'rgba(12,24,16,0.14)' },
-  text: { primary: '#0E1410', secondary: '#56605A', /** fase 7: #8A938E → contraste 4,5:1 */ tertiary: '#69726D', onBrand: '#06140A' },
+  border: { subtle: 'rgba(12,24,16,0.08)', strong: 'rgba(12,24,16,0.14)', /** protótipo */ brand: 'rgba(30,138,67,0.24)' },
+  text: { primary: '#0E1410', secondary: '#56605A', /** fase 7: #8A938E → contraste 4,5:1 */ tertiary: '#69726D', onBrand: '#06140A', /** protótipo */ soft: '#2E3631' },
   brand: { /** fase 7: #1E8A43 → contraste 4,5:1 */ primary: '#1B7A3B', secondary: '#57B070', soft: 'rgba(46,160,87,0.12)', tint: 'rgba(80,190,110,0.18)' },
   feedback: { success: '#1B7A3B', warning: '#C77A12', /** fase 7: #C8442F → contraste 4,5:1 */ error: '#C5432E', errorSoft: 'rgba(200,68,47,0.1)' },
-  data: { energy: '#D9822B', hydration: '#2F6FB5' },
+  data: { energy: '#D9822B', hydration: '#2F6FB5', /** protótipo */ achievement: '#B7820A' },
 };
 
 export const colors: Record<Scheme, DSColors> = { dark, light };
@@ -47,6 +54,8 @@ export const colors: Record<Scheme, DSColors> = { dark, light };
 export const fixed = {
   /** Botão primário: degradê vertical (plano 1.1). */
   primaryGradient: ['#93E3A9', '#62C47D'] as const,
+  /** protótipo (Comunidade): chip ativo e botões Participar/Entrar, degradê horizontal */
+  chipGradient: ['#8EDCA3', '#6FC787'] as const,
   /** Anel de progresso: degradê diagonal (protótipo). */
   ringGradient: ['#A6E8B7', '#4FA867'] as const,
   /** Bolinha do interruptor (protótipo). */

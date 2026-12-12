@@ -7,7 +7,8 @@ const TABS: Record<string, { label: string; icon: TabItem['icon'] }> = {
   index: { label: 'Início', icon: 'home' },
   training: { label: 'Treino', icon: 'fitness-center' },
   progress: { label: 'Progresso', icon: 'timeline' },
-  diary: { label: 'Diário', icon: 'menu-book' },
+  // Comunidade no lugar do Diário (decisão de 2026-12-12); o Diário fica no segmentado de Progresso.
+  community: { label: 'Comunidade', icon: 'group' },
   account: { label: 'Conta', icon: 'person' },
 };
 

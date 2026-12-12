@@ -1,0 +1,126 @@
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, TextInput, View } from 'react-native';
+
+import { useAccount } from '@/features/account';
+import { Avatar, BrandMark, DSScreen, DSText, Icon, Press, ds, useDS } from '@/ui/inoveo';
+import { router } from 'expo-router';
+
+import { useCurrentChallenge, useFeed, useGroups } from '../api';
+import { ChallengeCard } from '../components/challenge-card';
+import { FilterChips, type CommunityFilter } from '../components/filter-chips';
+import { GroupRow } from '../components/group-row';
+import { PostCard } from '../components/post-card';
+import { initialsOf } from '../model/format';
+
+/** Busca com espera de 300 ms (COMUNIDADE-BACKEND §7). */
+function useDebounced(value: string, ms = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return debounced;
+}
+
+/**
+ * Aba Comunidade (protótipo, ADR 0022): cabeçalho, título, busca, chips Todos · Desafios · Conquistas · Grupos, card
+ * do Desafio da Semana e o feed por cursor. Conquistas ficam vazias nesta entrega (CM-14).
+ */
+export function CommunityScreen() {
+  const { c } = useDS();
+  const account = useAccount();
+  const [filter, setFilter] = useState<CommunityFilter>('Todos');
+  const [query, setQuery] = useState('');
+  const q = useDebounced(query).trim();
+  const searching = q.length >= 2;
+
+  const showFeed = filter === 'Todos' || filter === 'Conquistas';
+  const feed = useFeed(filter === 'Conquistas' ? 'achievements' : 'all', q, showFeed);
+  const challenge = useCurrentChallenge();
+  const groups = useGroups('mine', filter === 'Grupos');
+  const discover = useGroups('discover', filter === 'Grupos');
+
+  const posts = feed.data?.pages.flatMap((page) => page.items ?? []) ?? [];
+  const showChallenge = ((filter === 'Todos' && !searching) || filter === 'Desafios') && !!challenge.data;
+  const allGroups = [...(groups.data ?? []), ...(discover.data ?? [])];
+
+  const emptyCard = (message: string) => (
+    <View style={{ paddingVertical: 28, paddingHorizontal: 20, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border.subtle }}>
+      <DSText style={{ textAlign: 'center', fontFamily: ds.fontFamily[500], fontSize: 13, color: c.text.secondary }}>{message}</DSText>
+    </View>
+  );
+
+  return (
+    <DSScreen
+      padding={18}
+      gap={0}
+      refreshing={feed.isRefetching || challenge.isRefetching}
+      onRefresh={() => Promise.all([feed.refetch(), challenge.refetch(), groups.refetch(), discover.refetch()])}
+      onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}>
+      <View style={{ height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <BrandMark />
+        <Press onPress={() => router.push('/account')} accessibilityRole="button" accessibilityLabel="Abrir Conta" pressedScale={0.94}>
+          <Avatar initials={initialsOf(account.data?.displayName)} size={38} />
+        </Press>
+      </View>
+      <DSText accessibilityRole="header" style={{ fontFamily: ds.fontFamily[700], fontSize: 30.5, lineHeight: 34, letterSpacing: -0.61 }}>
+        Comunidade
+      </DSText>
+      <DSText style={{ marginTop: 4, fontFamily: ds.fontFamily[500], fontSize: 14, lineHeight: 18, color: c.text.secondary }}>
+        Evolua junto com pessoas que têm{'\n'}os mesmos objetivos que você.
+      </DSText>
+
+      <View style={{ marginTop: 13, height: 38, borderRadius: 19, backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 9, paddingLeft: 14, paddingRight: 6 }}>
+        <Icon name="search" size={21} color={c.text.soft} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Buscar na comunidade..."
+          placeholderTextColor={c.text.tertiary}
+          accessibilityLabel="Buscar na comunidade"
+          returnKeyType="search"
+          style={{ flex: 1, minWidth: 0, height: '100%', padding: 0, color: c.text.primary, fontFamily: ds.fontFamily[500], fontSize: 13 }}
+        />
+        {query ? (
+          <Press onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Limpar busca" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.surface.elevated, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="close" size={16} color={c.text.primary} />
+          </Press>
+        ) : null}
+      </View>
+
+      <View style={{ marginTop: 12.5 }}>
+        <FilterChips value={filter} onChange={setFilter} />
+      </View>
+
+      {showChallenge ? (
+        <View style={{ marginTop: 12.5 }}>
+          <ChallengeCard challenge={challenge.data!} />
+        </View>
+      ) : null}
+      {filter === 'Desafios' && challenge.isSuccess && !challenge.data ? <View style={{ marginTop: 16 }}>{emptyCard('Nenhum desafio ativo agora.')}</View> : null}
+
+      {filter === 'Grupos' ? (
+        <View style={{ marginTop: 12.5, gap: 10 }}>
+          {allGroups.map((group) => (
+            <GroupRow key={group.id} group={group} />
+          ))}
+          {groups.isSuccess && !allGroups.length ? emptyCard('Você ainda não participa de nenhum grupo.') : null}
+        </View>
+      ) : null}
+
+      {showFeed ? (
+        <View style={{ marginTop: 16.5, gap: 13.5 }}>
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} />
+          ))}
+          {feed.isPending ? <ActivityIndicator color={c.brand.primary} /> : null}
+          {feed.isError ? emptyCard(feed.error.message) : null}
+          {feed.isSuccess && !posts.length
+            ? emptyCard(searching ? `Nada encontrado para “${q}”.` : filter === 'Conquistas' ? 'Nenhuma conquista publicada ainda.' : 'Nenhuma publicação por aqui ainda.')
+            : null}
+          {feed.isFetchingNextPage ? <ActivityIndicator color={c.brand.primary} /> : null}
+        </View>
+      ) : null}
+    </DSScreen>
+  );
+}
