@@ -147,7 +147,7 @@ export function HomeScreen() {
         protein={meals.data?.proteinGrams}
         carbs={meals.data?.carbohydrateGrams}
         fat={meals.data?.fatGrams}
-        onOpen={() => router.push('/diary')}
+        onOpen={() => router.push('/dashboard')}
       />
       {summary.error ? (
         <DSText variant="caption" tone="error" style={{ color: c.feedback.error }}>

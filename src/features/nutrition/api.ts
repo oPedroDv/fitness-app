@@ -14,6 +14,15 @@ export function useDailyMeals(date: string) {
   });
 }
 
+/** UC-NU-05: totais de nutrição por semana (segunda a domingo), da mais antiga à atual. */
+export function useWeeklyNutrition(weeks = 8) {
+  return useQuery({
+    queryKey: ['meals', 'weekly-summary', weeks],
+    queryFn: () =>
+      unwrap(api.GET('/api/v1/meals/weekly-summary', { params: { query: { zone: deviceTimeZone(), weeks } } })),
+  });
+}
+
 function useInvalidateMeals() {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: ['meals'] });

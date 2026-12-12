@@ -17,6 +17,15 @@ export function useRecoveryOf(date: string) {
   });
 }
 
+/** Registros de recuperação de um período (até 100, o máximo de uma página), para médias como o sono do Painel. */
+export function useRecoveryRange(from: string, to: string) {
+  return useQuery({
+    queryKey: ['recovery-range', from, to],
+    queryFn: async () =>
+      (await unwrap(api.GET('/api/v1/recovery-records', { params: { query: { from, to, size: 100 } } }))).items ?? [],
+  });
+}
+
 /** Cria ou atualiza o registro do dia (o id vem do registro já existente, se houver). */
 export function useSaveRecovery() {
   const client = useQueryClient();
@@ -25,7 +34,10 @@ export function useSaveRecovery() {
       id
         ? unwrap(api.PUT('/api/v1/recovery-records/{id}', { params: { path: { id } }, body }))
         : unwrap(api.POST('/api/v1/recovery-records', { body })),
-    onSuccess: (record) => client.setQueryData(['recovery', record.date], record),
+    onSuccess: (record) => {
+      client.setQueryData(['recovery', record.date], record);
+      void client.invalidateQueries({ queryKey: ['recovery-range'] });
+    },
   });
 }
 
@@ -34,6 +46,7 @@ export function useDeleteRecovery() {
   return useMutation({
     mutationFn: (id: string) =>
       unwrap(api.DELETE('/api/v1/recovery-records/{id}', { params: { path: { id } } })),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['recovery'] }),
+    onSuccess: () =>
+      Promise.all([client.invalidateQueries({ queryKey: ['recovery'] }), client.invalidateQueries({ queryKey: ['recovery-range'] })]),
   });
 }

@@ -85,3 +85,12 @@ instalado, no lugar de Material Symbols Rounded (sem peso fino nem variante arre
 - Botões e controles: todos com nome acessível (varredura automática nas telas principais). Fonte do sistema
   respeitada (nada desliga a escala); rótulos estreitos encolhem até 80% em vez de cortar (só no nativo).
 - Histórico mostra o dia como no protótipo ("Ontem · qua, 09 dez"); aviso de privacidade com o texto do protótipo.
+
+## Fase 8 — Painel (2026-12-12)
+- Primeiro extra: tela "Painel" do protótipo (`/dashboard`), aberta pelo "Ver detalhes" do card de nutrição do Início
+  (decisão do responsável), sem feature flag. Sessões por semana, sessões e volume do mês, sono médio e média diária
+  de kcal nas últimas 8 semanas.
+- Seção "Nutrição" abaixo (não está no protótipo; decisão do responsável): kcal média por dia em cada semana e média
+  diária de macronutrientes, contando só os dias com o valor informado. Sem metas.
+- Backend: `GET /meals/weekly-summary` (UC-NU-05) e `GET /sessions/totals` (UC-TR-25). Sono médio vem do histórico de
+  recuperação (até 100 registros).

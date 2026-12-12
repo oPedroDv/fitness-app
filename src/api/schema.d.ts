@@ -548,6 +548,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["totals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/last-performances": {
         parameters: {
             query?: never;
@@ -604,6 +620,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["evolution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meals/weekly-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["weeklySummary_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1093,6 +1125,20 @@ export interface components {
             /** Format: int32 */
             durationSeconds?: number;
         };
+        PeriodTotalsView: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            zone?: string;
+            /** Format: int32 */
+            sessions?: number;
+            /** Format: int32 */
+            setsDone?: number;
+            volumeKg?: number;
+            /** Format: int32 */
+            durationSeconds?: number;
+        };
         "ExerciseHistoryViews.LastPerformanceView": {
             /** Format: uuid */
             exerciseId?: string;
@@ -1182,6 +1228,28 @@ export interface components {
             totalItems?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        WeeklyNutritionView: {
+            zone?: string;
+            weeks?: components["schemas"]["WeeklyNutritionView.Week"][];
+        };
+        "WeeklyNutritionView.Nutrient": {
+            total?: number;
+            unit?: string;
+            /** Format: int32 */
+            days?: number;
+        };
+        "WeeklyNutritionView.Week": {
+            /** Format: date */
+            weekStart?: string;
+            /** Format: int32 */
+            daysLogged?: number;
+            /** Format: int32 */
+            meals?: number;
+            energyKcal?: components["schemas"]["WeeklyNutritionView.Nutrient"];
+            proteinGrams?: components["schemas"]["WeeklyNutritionView.Nutrient"];
+            carbohydrateGrams?: components["schemas"]["WeeklyNutritionView.Nutrient"];
+            fatGrams?: components["schemas"]["WeeklyNutritionView.Nutrient"];
         };
         DailySummaryView: {
             /** Format: date */
@@ -2562,6 +2630,30 @@ export interface operations {
             };
         };
     };
+    totals: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                zone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PeriodTotalsView"];
+                };
+            };
+        };
+    };
     lastPerformances: {
         parameters: {
             query: {
@@ -2644,6 +2736,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["EvolutionView"];
+                };
+            };
+        };
+    };
+    weeklySummary_1: {
+        parameters: {
+            query?: {
+                zone?: string;
+                weeks?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeeklyNutritionView"];
                 };
             };
         };

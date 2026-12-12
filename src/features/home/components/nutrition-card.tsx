@@ -8,7 +8,7 @@ type Total = { total?: number } | undefined;
 
 /**
  * "Sua nutrição" sem metas e sem água (ADR 0003): kcal do dia em destaque e as linhas de macronutrientes com os
- * totais informados. Sem refeições, estado vazio. "Ver detalhes" abre o Diário.
+ * totais informados. Sem refeições, estado vazio. "Ver detalhes" abre o Painel.
  */
 export function NutritionCard({
   mealCount,

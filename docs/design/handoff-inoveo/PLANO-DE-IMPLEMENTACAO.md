@@ -194,7 +194,7 @@ Ordem sugerida, da menor para a maior dependência de backend:
 3. **Painel** — últimas 8 semanas: sessões, volume, sono médio, média de kcal.
 4. **Desafio** — sempre contra o próprio mês anterior.
 5. **Retorno** — após X dias sem treinar, sugerir recomeço com cargas a 80%.
-6. **Squad e Feed** — exige backend social. Regras: o squad vê só se a pessoa treinou e o nome do treino, nunca cargas, medidas ou refeições; compartilhar é opcional a cada sessão; sem ranking entre pessoas.
+6. **Squad e Feed** — exige backend social (ADR 0022). Regras: o squad vê só se a pessoa treinou e o que ela escolher publicar; cargas, séries e refeições nunca entram num post; o peso só aparece se a pessoa escolher incluí-lo naquele post, e o anexo com números exige o consentimento de compartilhamento, aceito uma vez por conta na primeira publicação com números e revogável em Conta (sem ele, o composer não oferece o anexo); compartilhar é opcional a cada sessão; sem ranking entre pessoas.
 
 ---
 

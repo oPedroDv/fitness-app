@@ -121,11 +121,19 @@ export function useCurrentSession() {
 }
 
 /** Resumo semanal do Início (UC-TR-24): 6 semanas, plano de referência e próximo treino. Invalidado com `['sessions']`. */
-export function useWeeklySummary() {
+export function useWeeklySummary(weeks?: number) {
   return useQuery({
-    queryKey: ['sessions', 'weekly-summary'],
+    queryKey: ['sessions', 'weekly-summary', weeks ?? 'default'],
     queryFn: () =>
-      unwrap(api.GET('/api/v1/sessions/weekly-summary', { params: { query: { zone: deviceTimeZone() } } })),
+      unwrap(api.GET('/api/v1/sessions/weekly-summary', { params: { query: { zone: deviceTimeZone(), weeks } } })),
+  });
+}
+
+/** UC-TR-25: totais das sessões concluídas entre duas datas (inclusive), no fuso do aparelho. */
+export function usePeriodTotals(from: string, to: string) {
+  return useQuery({
+    queryKey: ['sessions', 'totals', from, to],
+    queryFn: () => unwrap(api.GET('/api/v1/sessions/totals', { params: { query: { from, to, zone: deviceTimeZone() } } })),
   });
 }
 

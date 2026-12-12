@@ -1940,6 +1940,54 @@
                 }
             }
         },
+        "/api/v1/sessions/totals": {
+            "get": {
+                "tags": [
+                    "session-controller"
+                ],
+                "operationId": "totals",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "zone",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PeriodTotalsView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/sessions/last-performances": {
             "get": {
                 "tags": [
@@ -2061,6 +2109,45 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/EvolutionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/meals/weekly-summary": {
+            "get": {
+                "tags": [
+                    "meal-controller"
+                ],
+                "operationId": "weeklySummary_1",
+                "parameters": [
+                    {
+                        "name": "zone",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "weeks",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklyNutritionView"
                                 }
                             }
                         }
@@ -3393,6 +3480,36 @@
                     }
                 }
             },
+            "PeriodTotalsView": {
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "zone": {
+                        "type": "string"
+                    },
+                    "sessions": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "setsDone": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "volumeKg": {
+                        "type": "number"
+                    },
+                    "durationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
             "ExerciseHistoryViews.LastPerformanceView": {
                 "properties": {
                     "exerciseId": {
@@ -3609,6 +3726,61 @@
                     "totalPages": {
                         "type": "integer",
                         "format": "int32"
+                    }
+                }
+            },
+            "WeeklyNutritionView": {
+                "properties": {
+                    "zone": {
+                        "type": "string"
+                    },
+                    "weeks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyNutritionView.Week"
+                        }
+                    }
+                }
+            },
+            "WeeklyNutritionView.Nutrient": {
+                "properties": {
+                    "total": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "days": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "WeeklyNutritionView.Week": {
+                "properties": {
+                    "weekStart": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "daysLogged": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "meals": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "energyKcal": {
+                        "$ref": "#/components/schemas/WeeklyNutritionView.Nutrient"
+                    },
+                    "proteinGrams": {
+                        "$ref": "#/components/schemas/WeeklyNutritionView.Nutrient"
+                    },
+                    "carbohydrateGrams": {
+                        "$ref": "#/components/schemas/WeeklyNutritionView.Nutrient"
+                    },
+                    "fatGrams": {
+                        "$ref": "#/components/schemas/WeeklyNutritionView.Nutrient"
                     }
                 }
             },
