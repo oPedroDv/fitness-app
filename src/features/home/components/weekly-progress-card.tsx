@@ -66,7 +66,7 @@ export function WeeklyProgressCard({ series, current, delta, hasPlan }: { series
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Icon name="timeline" size={20} color={c.brand.primary} />
-          <DSText style={{ fontFamily: fontFamily[500], fontSize: 13 }} numberOfLines={1}>
+          <DSText style={{ fontFamily: fontFamily[500], fontSize: 13, flexShrink: 1 }} numberOfLines={2}>
             Seu progresso esta semana
           </DSText>
         </View>
@@ -75,12 +75,12 @@ export function WeeklyProgressCard({ series, current, delta, hasPlan }: { series
         </DSText>
         {hasPlan ? (
           delta != null ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
               <Icon name={up ? 'arrow-upward' : 'arrow-downward'} size={15} color={deltaColor} />
               <DSText numeric style={{ fontFamily: fontFamily[700], fontSize: 12.5, color: deltaColor }}>
                 {`${up ? '+' : '−'}${Math.abs(delta)}%`}
               </DSText>
-              <DSText tone="secondary" style={{ fontSize: 12.5 }} numberOfLines={1}>
+              <DSText tone="secondary" style={{ fontSize: 12.5 }}>
                 vs semana passada
               </DSText>
             </View>

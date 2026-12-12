@@ -9,6 +9,7 @@ import { DSScreen, DSText, EmptyState, Icon, IconButton, PillButton, Press, Prim
 import { fixed, fontFamily, radius } from '@/ui/inoveo/tokens';
 
 import { useCurrentSession, usePlan, usePlans, useSessionHistory, useStartSession } from '../api';
+import { sessionDay } from '../model/history';
 import { clock, progressText, sessionProgress } from '../model/session-draft';
 
 const sectionTitle = { fontFamily: fontFamily[800], fontSize: 19 } as const;
@@ -132,11 +133,7 @@ export function TrainingScreen() {
       {sessions.length ? (
         <View style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border.subtle, backgroundColor: c.surface.primary, overflow: 'hidden' }}>
           {sessions.map((s, i) => {
-            const date = s.startedAt ? new Date(s.startedAt) : undefined;
-            const weekday = date?.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '') ?? '';
-            const label = date
-              ? `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`
-              : '';
+            const label = sessionDay(s.startedAt);
             const meta = [formatDuration(s.durationSeconds), `${s.exerciseCount} ${s.exerciseCount === 1 ? 'exercício' : 'exercícios'}`, s.correctedAt ? 'corrigida' : undefined]
               .filter(Boolean)
               .join(' · ');

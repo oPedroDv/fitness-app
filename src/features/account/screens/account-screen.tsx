@@ -103,7 +103,7 @@ export function AccountScreen() {
           <View style={{ flex: 1 }}>
             <DSText style={{ fontFamily: fontFamily[700], fontSize: 15 }}>Seus dados são privados</DSText>
             <DSText tone="secondary" style={{ fontSize: 13, lineHeight: 19, marginTop: 3 }}>
-              Treinos, medidas, sono e refeições ficam visíveis só para você e são tratados como dados sensíveis.
+              Treinos, medidas, sono e refeições ficam visíveis só para você.
             </DSText>
           </View>
         </View>

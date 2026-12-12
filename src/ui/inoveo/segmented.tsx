@@ -50,7 +50,7 @@ export function SegmentedControl<V extends string>({
                   }
                 : null,
             ]}>
-            <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color: active ? c.text.primary : c.text.secondary }} numberOfLines={1}>
+            <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color: active ? c.text.primary : c.text.secondary }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {o.label}
             </DSText>
           </Press>

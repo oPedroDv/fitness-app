@@ -53,7 +53,7 @@ export function MetricCard({
           </DSText>
         ) : null}
       </View>
-      <DSText tone="secondary" numberOfLines={1} style={{ fontSize: small ? 10.5 : 11.5, marginTop: 2 }}>
+      <DSText tone="secondary" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: small ? 10.5 : 11.5, marginTop: 2 }}>
         {label}
       </DSText>
       <Sparkline values={trend} />

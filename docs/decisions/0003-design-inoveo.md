@@ -76,3 +76,12 @@ instalado, no lugar de Material Symbols Rounded (sem peso fino nem variante arre
   como a API exige, em vez de digitar "EXCLUIR".
 - Degradês em SVG medem o pai e desenham em pixels (`FillSvg`): no nativo, tamanho em % cortava os botões.
 - Componentes novos: `AreaChart`, `PillButton`, `FillSvg`.
+
+## Fase 7 — Polimento (2026-12-12)
+- Contraste 4,5:1 (decisão do responsável): `text.tertiary` escuro #5E6862 → #77847C; claro #8A938E → #69726D;
+  `brand.primary` claro #1E8A43 → #1B7A3B (e `success`); `error` claro #C8442F → #C5432E. Demais cores do protótipo.
+- Animações do protótipo: barra de progresso cresce em 1 s `cubic-bezier(.2,.8,.2,1)`; aviso entra e sai em 0,2 s
+  (o protótipo não define o tempo do aviso). Transições entre telas: as nativas da pilha.
+- Botões e controles: todos com nome acessível (varredura automática nas telas principais). Fonte do sistema
+  respeitada (nada desliga a escala); rótulos estreitos encolhem até 80% em vez de cortar (só no nativo).
+- Histórico mostra o dia como no protótipo ("Ontem · qua, 09 dez"); aviso de privacidade com o texto do protótipo.

@@ -1,15 +1,22 @@
-import { useId } from 'react';
-import { View } from 'react-native';
+import { useEffect, useId, useState } from 'react';
+import { Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { DSText } from './text';
 import { useDS } from './theme';
 import { fixed, fontFamily } from './tokens';
 
-/** Barra de progresso: trilho `surface.elevated`, preenchimento `brand.primary` (ou `color`), altura 5–6 e raio 3. */
+/**
+ * Barra de progresso: trilho `surface.elevated`, preenchimento `brand.primary` (ou `color`), altura 5–6 e raio 3. O
+ * preenchimento cresce até o valor em 1 s, `cubic-bezier(.2,.8,.2,1)`, ao aparecer e a cada mudança (protótipo).
+ */
 export function LinearProgress({ percent, height = 6, color, accessibilityLabel }: { percent: number; height?: 5 | 6; color?: string; accessibilityLabel?: string }) {
   const { c } = useDS();
   const value = Math.max(0, Math.min(100, percent));
+  const [width] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(width, { toValue: value, duration: 1000, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: false }).start();
+  }, [value, width]);
   return (
     <View
       accessible
@@ -17,7 +24,14 @@ export function LinearProgress({ percent, height = 6, color, accessibilityLabel 
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(value) }}
       style={{ height, borderRadius: 3, backgroundColor: c.surface.elevated, overflow: 'hidden' }}>
-      <View style={{ height: '100%', width: `${value}%`, borderRadius: 3, backgroundColor: color ?? c.brand.primary }} />
+      <Animated.View
+        style={{
+          height: '100%',
+          width: width.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }),
+          borderRadius: 3,
+          backgroundColor: color ?? c.brand.primary,
+        }}
+      />
     </View>
   );
 }

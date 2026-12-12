@@ -55,7 +55,7 @@ export function MealsSection({ date }: { date: string }) {
             <View key={m.label} style={{ flex: 1, minWidth: 0 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: m.color }} />
-                <DSText numberOfLines={1} style={{ fontFamily: fontFamily[600], fontSize: 12, color: c.text.secondary, flexShrink: 1 }}>{m.label}</DSText>
+                <DSText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fontFamily[600], fontSize: 12, color: c.text.secondary, flexShrink: 1 }}>{m.label}</DSText>
               </View>
               <DSText numeric style={{ fontFamily: fontFamily[800], fontSize: 18, marginTop: 4 }}>{`${formatNumber(m.total)} g`}</DSText>
             </View>

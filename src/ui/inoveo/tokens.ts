@@ -10,7 +10,7 @@ const dark = {
   surface: { primary: '#121614', elevated: '#1C211E', sheet: '#151A17' },
   overlay: 'rgba(0,0,0,0.6)',
   border: { subtle: 'rgba(255,255,255,0.07)', strong: 'rgba(255,255,255,0.13)' },
-  text: { primary: '#EEF2EF', secondary: '#8F9993', tertiary: '#5E6862', onBrand: '#06140A' },
+  text: { primary: '#EEF2EF', secondary: '#8F9993', /** fase 7: #5E6862 → contraste 4,5:1 */ tertiary: '#77847C', onBrand: '#06140A' },
   brand: {
     primary: '#74D08A',
     secondary: '#4E9C64',
@@ -35,9 +35,9 @@ const light: DSColors = {
   surface: { primary: '#FFFFFF', elevated: '#E8ECE9', sheet: '#FFFFFF' },
   overlay: 'rgba(10,20,14,0.35)',
   border: { subtle: 'rgba(12,24,16,0.08)', strong: 'rgba(12,24,16,0.14)' },
-  text: { primary: '#0E1410', secondary: '#56605A', tertiary: '#8A938E', onBrand: '#06140A' },
-  brand: { primary: '#1E8A43', secondary: '#57B070', soft: 'rgba(46,160,87,0.12)', tint: 'rgba(80,190,110,0.18)' },
-  feedback: { success: '#1E8A43', warning: '#C77A12', error: '#C8442F', errorSoft: 'rgba(200,68,47,0.1)' },
+  text: { primary: '#0E1410', secondary: '#56605A', /** fase 7: #8A938E → contraste 4,5:1 */ tertiary: '#69726D', onBrand: '#06140A' },
+  brand: { /** fase 7: #1E8A43 → contraste 4,5:1 */ primary: '#1B7A3B', secondary: '#57B070', soft: 'rgba(46,160,87,0.12)', tint: 'rgba(80,190,110,0.18)' },
+  feedback: { success: '#1B7A3B', warning: '#C77A12', /** fase 7: #C8442F → contraste 4,5:1 */ error: '#C5432E', errorSoft: 'rgba(200,68,47,0.1)' },
   data: { energy: '#D9822B', hydration: '#2F6FB5' },
 };
 
