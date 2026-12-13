@@ -1745,6 +1745,64 @@
                 }
             }
         },
+        "/api/v1/groups": {
+            "get": {
+                "tags": [
+                    "group-controller"
+                ],
+                "operationId": "list_1",
+                "parameters": [
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GroupController.ItemsResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "group-controller"
+                ],
+                "operationId": "create_1",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GroupController.CreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GroupView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/groups/{id}/members": {
             "post": {
                 "tags": [
@@ -1776,12 +1834,42 @@
                 }
             }
         },
+        "/api/v1/groups/join": {
+            "post": {
+                "tags": [
+                    "group-controller"
+                ],
+                "operationId": "joinByCode",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GroupController.JoinByCodeRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GroupView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/goals": {
             "get": {
                 "tags": [
                     "goal-controller"
                 ],
-                "operationId": "list_1",
+                "operationId": "list_2",
                 "parameters": [
                     {
                         "name": "status",
@@ -1837,7 +1925,7 @@
                 "tags": [
                     "goal-controller"
                 ],
-                "operationId": "create_1",
+                "operationId": "create_2",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2080,7 +2168,7 @@
                 "tags": [
                     "exercise-controller"
                 ],
-                "operationId": "create_2",
+                "operationId": "create_3",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2621,7 +2709,7 @@
                 "tags": [
                     "notification-controller"
                 ],
-                "operationId": "list_2",
+                "operationId": "list_3",
                 "parameters": [
                     {
                         "name": "cursor",
@@ -2680,7 +2768,7 @@
                 "tags": [
                     "metric-controller"
                 ],
-                "operationId": "list_3",
+                "operationId": "list_4",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2844,36 +2932,6 @@
                 }
             }
         },
-        "/api/v1/groups": {
-            "get": {
-                "tags": [
-                    "group-controller"
-                ],
-                "operationId": "list_4",
-                "parameters": [
-                    {
-                        "name": "scope",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/GroupController.ItemsResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/groups/{id}": {
             "get": {
                 "tags": [
@@ -2898,6 +2956,37 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/GroupView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/groups/{id}/invite": {
+            "get": {
+                "tags": [
+                    "group-controller"
+                ],
+                "operationId": "invite",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GroupController.InviteResponse"
                                 }
                             }
                         }
@@ -4380,6 +4469,13 @@
                     }
                 }
             },
+            "GroupController.CreateRequest": {
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
             "GroupView": {
                 "properties": {
                     "id": {
@@ -4430,6 +4526,13 @@
                         "type": "boolean"
                     },
                     "role": {
+                        "type": "string"
+                    }
+                }
+            },
+            "GroupController.JoinByCodeRequest": {
+                "properties": {
+                    "code": {
                         "type": "string"
                     }
                 }
@@ -5240,6 +5343,13 @@
                         "items": {
                             "$ref": "#/components/schemas/GroupView"
                         }
+                    }
+                }
+            },
+            "GroupController.InviteResponse": {
+                "properties": {
+                    "code": {
+                        "type": "string"
                     }
                 }
             },

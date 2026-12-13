@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, TextInput, View } from 'react-native';
 
 import { useAccount } from '@/features/account';
-import { Avatar, BrandMark, DSScreen, DSText, Icon, Press, ds, useDS } from '@/ui/inoveo';
+import { Avatar, BrandMark, DSScreen, DSText, Icon, Press, SecondaryButton, ds, useDS } from '@/ui/inoveo';
 import { router } from 'expo-router';
 
 import { useCurrentChallenge, useFeed, useGroups, useUnreadCount, type Post } from '../api';
@@ -15,6 +15,7 @@ import { ChallengeCard } from '../components/challenge-card';
 import { FilterChips, type CommunityFilter } from '../components/filter-chips';
 import { GroupRow } from '../components/group-row';
 import { PostCard } from '../components/post-card';
+import { SquadSheet } from '../components/squad-sheet';
 import { initialsOf } from '../model/format';
 
 /** Busca com espera de 300 ms (COMUNIDADE-BACKEND §7). */
@@ -42,6 +43,7 @@ export function CommunityScreen() {
   const [menuFor, setMenuFor] = useState<Post | null>(null);
   const [composing, setComposing] = useState(false);
   const [notifying, setNotifying] = useState(false);
+  const [squadMode, setSquadMode] = useState<'create' | 'join' | null>(null);
   const unread = useUnreadCount();
 
   const showFeed = filter === 'Todos' || filter === 'Conquistas';
@@ -82,6 +84,7 @@ export function CommunityScreen() {
           <PostMenuSheet post={menuFor} onClose={() => setMenuFor(null)} />
           {/* Montada de novo a cada abertura: começa vazia. */}
           <ComposerSheet key={composing ? 'open' : 'closed'} visible={composing} onClose={() => setComposing(false)} />
+          <SquadSheet key={squadMode ?? 'squad-closed'} mode={squadMode} onClose={() => setSquadMode(null)} />
           <NotificationsSheet visible={notifying} onClose={() => setNotifying(false)} />
         </>
       }>
@@ -140,8 +143,12 @@ export function CommunityScreen() {
 
       {filter === 'Grupos' ? (
         <View style={{ marginTop: 12.5, gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <SecondaryButton title="Criar squad" icon="group-add" onPress={() => setSquadMode('create')} style={{ flex: 1 }} />
+            <SecondaryButton title="Usar código" icon="vpn-key" onPress={() => setSquadMode('join')} style={{ flex: 1 }} />
+          </View>
           {allGroups.map((group) => (
-            <GroupRow key={group.id} group={group} />
+            <GroupRow key={group.id} group={group} onOpen={group.viewer?.isMember ? () => router.push(`/community/group/${group.id}`) : undefined} />
           ))}
           {groups.isSuccess && !allGroups.length ? emptyCard('Você ainda não participa de nenhum grupo.') : null}
         </View>

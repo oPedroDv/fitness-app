@@ -12,19 +12,19 @@ export type Group = components['schemas']['GroupView'];
 
 export type FeedFilter = 'all' | 'achievements';
 
-const feedKey = (filter: FeedFilter, q: string) => ['community', 'feed', filter, q] as const;
+const feedKey = (filter: FeedFilter, q: string, groupId?: string) => ['community', 'feed', filter, q, groupId ?? ''] as const;
 
 /** UC-CM-01: feed por cursor; `q` com menos de 2 caracteres não busca (RN-CM-10). */
-export function useFeed(filter: FeedFilter, q: string, enabled = true) {
+export function useFeed(filter: FeedFilter, q: string, enabled = true, groupId?: string) {
   const search = q.trim().length >= 2 ? q.trim() : '';
   return useInfiniteQuery({
-    queryKey: feedKey(filter, search),
+    queryKey: feedKey(filter, search, groupId),
     enabled,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
       unwrap(
         api.GET('/api/v1/community/feed', {
-          params: { query: { filter, q: search || undefined, cursor: pageParam, limit: 20 } },
+          params: { query: { filter, q: search || undefined, cursor: pageParam, limit: 20, groupId } },
         }),
       ),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
@@ -250,4 +250,41 @@ export function useMarkAllRead() {
     mutationFn: () => unwrap(api.POST('/api/v1/notifications/read', { body: { all: true } })),
     onSuccess: () => client.invalidateQueries({ queryKey: ['notifications'] }),
   });
+}
+
+/** Detalhe do grupo, com membros (UC-CM-17). */
+export function useGroup(id: string | undefined) {
+  return useQuery({
+    queryKey: ['community', 'group', id],
+    enabled: !!id,
+    queryFn: () => unwrap(api.GET('/api/v1/groups/{id}', { params: { path: { id: id! } } })),
+  });
+}
+
+/** Código de convite do squad (CM-25). */
+export function useInviteCode(id: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['community', 'invite', id],
+    enabled: !!id && enabled,
+    queryFn: async () => (await unwrap(api.GET('/api/v1/groups/{id}/invite', { params: { path: { id: id! } } }))).code ?? '',
+  });
+}
+
+/** Criar squad, entrar pelo código e sair do grupo. */
+export function useSquadActions() {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['community'] });
+  const create = useMutation({
+    mutationFn: (name: string) => unwrap(api.POST('/api/v1/groups', { body: { name } })),
+    onSuccess: refresh,
+  });
+  const join = useMutation({
+    mutationFn: (code: string) => unwrap(api.POST('/api/v1/groups/join', { body: { code } })),
+    onSuccess: refresh,
+  });
+  const leave = useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/groups/{id}/members/me', { params: { path: { id } } })),
+    onSuccess: refresh,
+  });
+  return { create, join, leave };
 }
