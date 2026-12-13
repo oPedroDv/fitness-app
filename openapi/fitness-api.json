@@ -855,6 +855,62 @@
                 }
             }
         },
+        "/api/v1/community/participation": {
+            "get": {
+                "tags": [
+                    "feed-controller"
+                ],
+                "operationId": "participation",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedController.Participation"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "feed-controller"
+                ],
+                "operationId": "open",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedController.Participation"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "feed-controller"
+                ],
+                "operationId": "close",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedController.Participation"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/account/password": {
             "put": {
                 "tags": [
@@ -4096,6 +4152,13 @@
                     }
                 }
             },
+            "FeedController.Participation": {
+                "properties": {
+                    "open": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "AccountController.ChangePasswordRequest": {
                 "properties": {
                     "currentPassword": {
@@ -5406,6 +5469,9 @@
                 "properties": {
                     "lastSession": {
                         "$ref": "#/components/schemas/TrainingFacts.CompletedSession"
+                    },
+                    "openCommunity": {
+                        "type": "boolean"
                     },
                     "sharingConsent": {
                         "type": "boolean"

@@ -123,3 +123,131 @@ export function useChallengeParticipation() {
     onSettled: () => client.invalidateQueries({ queryKey: ['community', 'challenge'] }),
   });
 }
+
+export type Comment = components['schemas']['CommentView'];
+export type Composer = components['schemas']['ComposerOptions'];
+export type Notification = components['schemas']['NotificationView'];
+
+function useInvalidateFeed() {
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: ['community', 'feed'] });
+}
+
+/** UC-CM-09: comentários do post, do mais antigo ao mais novo. */
+export function useComments(postId: string | undefined) {
+  return useInfiniteQuery({
+    queryKey: ['community', 'comments', postId],
+    enabled: !!postId,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      unwrap(api.GET('/api/v1/posts/{id}/comments', { params: { path: { id: postId! }, query: { cursor: pageParam, limit: 50 } } })),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+}
+
+/** UC-CM-10 e UC-CM-11: comentar e apagar; o contador do post vem do feed recarregado. */
+export function useCommentActions(postId: string | undefined) {
+  const client = useQueryClient();
+  const invalidateFeed = useInvalidateFeed();
+  const refresh = () => Promise.all([client.invalidateQueries({ queryKey: ['community', 'comments', postId] }), invalidateFeed()]);
+  const add = useMutation({
+    mutationFn: (text: string) => unwrap(api.POST('/api/v1/posts/{id}/comments', { params: { path: { id: postId! } }, body: { text } })),
+    onSuccess: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/comments/{id}', { params: { path: { id } } })),
+    onSuccess: refresh,
+  });
+  return { add, remove };
+}
+
+/** Menu "•••": ocultar, denunciar, apagar o próprio post e bloquear o autor. */
+export function usePostActions() {
+  const invalidateFeed = useInvalidateFeed();
+  const hide = useMutation({
+    mutationFn: (id: string) => unwrap(api.POST('/api/v1/posts/{id}/hide', { params: { path: { id } } })),
+    onSuccess: invalidateFeed,
+  });
+  const report = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      unwrap(api.POST('/api/v1/posts/{id}/reports', { params: { path: { id } }, body: { reason } })),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/posts/{id}', { params: { path: { id } } })),
+    onSuccess: invalidateFeed,
+  });
+  const block = useMutation({
+    mutationFn: (userId: string) => unwrap(api.POST('/api/v1/users/{id}/block', { params: { path: { id: userId } } })),
+    onSuccess: invalidateFeed,
+  });
+  return { hide, report, remove, block };
+}
+
+/** UC-CM-03: último treino, números disponíveis e as autorizações. */
+export function useComposer(enabled: boolean) {
+  return useQuery({
+    queryKey: ['community', 'composer'],
+    enabled,
+    queryFn: () =>
+      unwrap(api.GET('/api/v1/community/composer', { params: { query: { zone: Intl.DateTimeFormat().resolvedOptions().timeZone } } })),
+  });
+}
+
+export type PublishInput = {
+  text?: string;
+  groupId?: string;
+  attachment?: { type: 'workout'; sessionId: string } | { type: 'stats'; keys: string[]; zone: string };
+};
+
+/** UC-CM-02: publicar. */
+export function usePublish() {
+  const invalidateFeed = useInvalidateFeed();
+  return useMutation({
+    mutationFn: (body: PublishInput) => unwrap(api.POST('/api/v1/posts', { body })),
+    onSuccess: invalidateFeed,
+  });
+}
+
+/** Autorizações: comunidade aberta (CM-24) e números nos posts (CM-07). */
+export function useAuthorizations() {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['community', 'composer'] });
+  const openCommunity = useMutation({
+    mutationFn: (open: boolean) =>
+      unwrap(open ? api.PUT('/api/v1/community/participation') : api.DELETE('/api/v1/community/participation')),
+    onSuccess: refresh,
+  });
+  const sharing = useMutation({
+    mutationFn: async (accept: boolean) => {
+      if (!accept) return unwrap(api.DELETE('/api/v1/me/consents/community-sharing'));
+      return unwrap(api.PUT('/api/v1/me/consents/community-sharing', { body: {} }));
+    },
+    onSuccess: refresh,
+  });
+  return { openCommunity, sharing };
+}
+
+/** Sino: contador e caixa de notificações (UC-NT-05..07). */
+export function useUnreadCount() {
+  return useQuery({
+    queryKey: ['notifications', 'unread'],
+    queryFn: async () => (await unwrap(api.GET('/api/v1/notifications/unread-count'))).count ?? 0,
+    refetchInterval: 60_000,
+  });
+}
+
+export function useNotifications(enabled: boolean) {
+  return useQuery({
+    queryKey: ['notifications', 'list'],
+    enabled,
+    queryFn: () => unwrap(api.GET('/api/v1/notifications', { params: { query: { limit: 50 } } })),
+  });
+}
+
+export function useMarkAllRead() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/notifications/read', { body: { all: true } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['notifications'] }),
+  });
+}

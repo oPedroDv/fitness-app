@@ -5,7 +5,12 @@ import { useAccount } from '@/features/account';
 import { Avatar, BrandMark, DSScreen, DSText, Icon, Press, ds, useDS } from '@/ui/inoveo';
 import { router } from 'expo-router';
 
-import { useCurrentChallenge, useFeed, useGroups } from '../api';
+import { useCurrentChallenge, useFeed, useGroups, useUnreadCount, type Post } from '../api';
+import { CommentsSheet } from '../components/comments-sheet';
+import { ComposerSheet } from '../components/composer-sheet';
+import { NotificationsSheet } from '../components/notifications-sheet';
+import { PostMenuSheet } from '../components/post-menu-sheet';
+import { GradientFill } from '../components/gradient-fill';
 import { ChallengeCard } from '../components/challenge-card';
 import { FilterChips, type CommunityFilter } from '../components/filter-chips';
 import { GroupRow } from '../components/group-row';
@@ -33,6 +38,11 @@ export function CommunityScreen() {
   const [query, setQuery] = useState('');
   const q = useDebounced(query).trim();
   const searching = q.length >= 2;
+  const [commentsFor, setCommentsFor] = useState<Post | null>(null);
+  const [menuFor, setMenuFor] = useState<Post | null>(null);
+  const [composing, setComposing] = useState(false);
+  const [notifying, setNotifying] = useState(false);
+  const unread = useUnreadCount();
 
   const showFeed = filter === 'Todos' || filter === 'Conquistas';
   const feed = useFeed(filter === 'Conquistas' ? 'achievements' : 'all', q, showFeed);
@@ -56,12 +66,41 @@ export function CommunityScreen() {
       gap={0}
       refreshing={feed.isRefetching || challenge.isRefetching}
       onRefresh={() => Promise.all([feed.refetch(), challenge.refetch(), groups.refetch(), discover.refetch()])}
-      onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}>
+      onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
+      overlay={
+        <>
+          <Press
+            onPress={() => setComposing(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Nova publicação"
+            pressedScale={0.92}
+            style={{ position: 'absolute', right: 15, bottom: 16, width: 42, height: 42, borderRadius: 21, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', shadowColor: ds.fixed.shadow, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
+            <GradientFill radius={21} vertical />
+            <Icon name="add" size={28} color={c.text.onBrand} />
+          </Press>
+          <CommentsSheet post={commentsFor} onClose={() => setCommentsFor(null)} />
+          <PostMenuSheet post={menuFor} onClose={() => setMenuFor(null)} />
+          {/* Montada de novo a cada abertura: começa vazia. */}
+          <ComposerSheet key={composing ? 'open' : 'closed'} visible={composing} onClose={() => setComposing(false)} />
+          <NotificationsSheet visible={notifying} onClose={() => setNotifying(false)} />
+        </>
+      }>
       <View style={{ height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <BrandMark />
-        <Press onPress={() => router.push('/account')} accessibilityRole="button" accessibilityLabel="Abrir Conta" pressedScale={0.94}>
-          <Avatar initials={initialsOf(account.data?.displayName)} size={38} />
-        </Press>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+          <Press
+            onPress={() => setNotifying(true)}
+            accessibilityRole="button"
+            accessibilityLabel={unread.data ? `Notificações, ${unread.data} novas` : 'Notificações'}
+            pressedScale={0.94}
+            style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: c.border.strong, backgroundColor: c.surface.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="notifications-none" size={22} color={c.text.primary} />
+            {unread.data ? <View style={{ position: 'absolute', top: 2, right: 2, width: 8, height: 8, borderRadius: 4, backgroundColor: c.brand.primary }} /> : null}
+          </Press>
+          <Press onPress={() => router.push('/account')} accessibilityRole="button" accessibilityLabel="Abrir Conta" pressedScale={0.94}>
+            <Avatar initials={initialsOf(account.data?.displayName)} size={38} />
+          </Press>
+        </View>
       </View>
       <DSText accessibilityRole="header" style={{ fontFamily: ds.fontFamily[700], fontSize: 30.5, lineHeight: 34, letterSpacing: -0.61 }}>
         Comunidade
@@ -111,7 +150,7 @@ export function CommunityScreen() {
       {showFeed ? (
         <View style={{ marginTop: 16.5, gap: 13.5 }}>
           {posts.map((post) => (
-            <PostCard key={post.id} post={post} />
+            <PostCard key={post.id} post={post} onComment={() => setCommentsFor(post)} onMore={() => setMenuFor(post)} />
           ))}
           {feed.isPending ? <ActivityIndicator color={c.brand.primary} /> : null}
           {feed.isError ? emptyCard(feed.error.message) : null}
