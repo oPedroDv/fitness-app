@@ -39,6 +39,36 @@ export function useCurrentChallenge() {
   });
 }
 
+/** UC-CM-13: todos os desafios ativos (oficiais e de usuários, CM-26). */
+export function useChallenges(enabled = true) {
+  return useQuery({
+    queryKey: ['community', 'challenge', 'active'],
+    enabled,
+    queryFn: async () => (await unwrap(api.GET('/api/v1/challenges', { params: { query: { status: 'active' } } }))).items ?? [],
+  });
+}
+
+/** CM-26: criar ("fazer N treinos"), denunciar e apagar o próprio desafio. */
+export function useChallengeActions() {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['community', 'challenge'] });
+  const create = useMutation({
+    mutationFn: (body: { title: string; perWeek: number; weeks: number }) =>
+      unwrap(api.POST('/api/v1/challenges', { body: { ...body, zone: Intl.DateTimeFormat().resolvedOptions().timeZone } })),
+    onSuccess: refresh,
+  });
+  const report = useMutation({
+    mutationFn: (id: string) =>
+      unwrap(api.POST('/api/v1/challenges/{id}/reports', { params: { path: { id } }, body: { reason: 'Denúncia pelo app' } })),
+    onSuccess: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/challenges/{id}', { params: { path: { id } } })),
+    onSuccess: refresh,
+  });
+  return { create, report, remove };
+}
+
 /** UC-CM-16: `mine` e `discover` (este vazio sem a flag de grupos públicos). */
 export function useGroups(scope: 'mine' | 'discover', enabled = true) {
   return useQuery({

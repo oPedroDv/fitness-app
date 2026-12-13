@@ -2255,6 +2255,98 @@
                 }
             }
         },
+        "/api/v1/challenges": {
+            "get": {
+                "tags": [
+                    "challenge-controller"
+                ],
+                "operationId": "list_3",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChallengeController.ItemsResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "challenge-controller"
+                ],
+                "operationId": "create_4",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChallengeController.CreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChallengeView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/challenges/{id}/reports": {
+            "post": {
+                "tags": [
+                    "challenge-controller"
+                ],
+                "operationId": "report_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChallengeController.ReportRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
         "/api/v1/challenges/{id}/participants": {
             "post": {
                 "tags": [
@@ -2709,7 +2801,7 @@
                 "tags": [
                     "notification-controller"
                 ],
-                "operationId": "list_3",
+                "operationId": "list_4",
                 "parameters": [
                     {
                         "name": "cursor",
@@ -2768,7 +2860,7 @@
                 "tags": [
                     "metric-controller"
                 ],
-                "operationId": "list_4",
+                "operationId": "list_5",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3208,36 +3300,6 @@
                 }
             }
         },
-        "/api/v1/challenges": {
-            "get": {
-                "tags": [
-                    "challenge-controller"
-                ],
-                "operationId": "list_5",
-                "parameters": [
-                    {
-                        "name": "status",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ChallengeController.ItemsResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/challenges/current": {
             "get": {
                 "tags": [
@@ -3312,6 +3374,30 @@
                     "comment-controller"
                 ],
                 "operationId": "delete_8",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/challenges/{id}": {
+            "delete": {
+                "tags": [
+                    "challenge-controller"
+                ],
+                "operationId": "delete_9",
                 "parameters": [
                     {
                         "name": "id",
@@ -4537,8 +4623,19 @@
                     }
                 }
             },
-            "ChallengeController.JoinRequest": {
+            "ChallengeController.CreateRequest": {
                 "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "perWeek": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "weeks": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
                     "zone": {
                         "type": "string"
                     }
@@ -4575,8 +4672,22 @@
                         "type": "integer",
                         "format": "int32"
                     },
+                    "creator": {
+                        "$ref": "#/components/schemas/ChallengeView.Creator"
+                    },
                     "viewer": {
                         "$ref": "#/components/schemas/ChallengeView.Viewer"
+                    }
+                }
+            },
+            "ChallengeView.Creator": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
                     }
                 }
             },
@@ -4603,6 +4714,23 @@
                     "target": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "isCreator": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "ChallengeController.ReportRequest": {
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ChallengeController.JoinRequest": {
+                "properties": {
+                    "zone": {
+                        "type": "string"
                     }
                 }
             },

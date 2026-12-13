@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { DSText, Icon, Press, RadialTint, ds, useConfirm, useDS } from '@/ui/inoveo';
 import { useToast } from '@/ui';
 
-import { useChallengeParticipation, type Challenge } from '../api';
+import { useChallengeActions, useChallengeParticipation, type Challenge } from '../api';
 import { challengeDescription, count, endsIn } from '../model/format';
 import { GradientFill } from './gradient-fill';
 
@@ -16,6 +16,21 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
   const confirm = useConfirm();
   const toast = useToast();
   const participation = useChallengeParticipation();
+  const { report, remove } = useChallengeActions();
+  const creator = challenge.creator;
+  const isCreator = !!challenge.viewer?.isCreator;
+
+  const onMore = async () => {
+    if (!challenge.id) return;
+    const id = challenge.id;
+    if (isCreator) {
+      if (!(await confirm('Apagar desafio?', 'O desafio e o progresso de quem participa são apagados.', 'Apagar', { danger: true }))) return;
+      remove.mutate(id, { onSuccess: () => toast('Desafio apagado'), onError: (error) => toast(error.message) });
+      return;
+    }
+    if (!(await confirm('Denunciar desafio?', 'O desafio some para você e é revisado se outras pessoas também denunciarem.', 'Denunciar', { danger: true }))) return;
+    report.mutate(id, { onSuccess: () => toast('Denúncia enviada'), onError: (error) => toast(error.message) });
+  };
   const joined = !!challenge.viewer?.joined;
   const target = challenge.viewer?.target ?? challenge.rule?.target ?? 0;
   const progress = Math.min(1, target ? (challenge.viewer?.progress ?? 0) / target : 0);
@@ -45,7 +60,14 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, height: 18 }}>
         <Icon name="emoji-events" size={19} color={c.brand.primary} />
-        <DSText style={{ fontFamily: ds.fontFamily[500], fontSize: 12.5, color: c.brand.primary }}>Desafio da Semana</DSText>
+        <DSText style={{ flex: 1, fontFamily: ds.fontFamily[500], fontSize: 12.5, color: c.brand.primary }} numberOfLines={1}>
+          {creator ? (isCreator ? 'Seu desafio' : `Desafio de ${creator.name?.split(' ')[0]}`) : 'Desafio da Semana'}
+        </DSText>
+        {creator ? (
+          <Press onPress={onMore} accessibilityRole="button" accessibilityLabel={isCreator ? 'Apagar desafio' : 'Denunciar desafio'} hitSlop={10}>
+            <Icon name="more-horiz" size={20} color={c.text.soft} />
+          </Press>
+        ) : null}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 4 }}>
         <View style={{ flex: 1, minWidth: 0 }}>

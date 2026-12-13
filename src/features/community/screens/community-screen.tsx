@@ -5,13 +5,14 @@ import { useAccount } from '@/features/account';
 import { Avatar, BrandMark, DSScreen, DSText, Icon, Press, SecondaryButton, ds, useDS } from '@/ui/inoveo';
 import { router } from 'expo-router';
 
-import { useCurrentChallenge, useFeed, useGroups, useUnreadCount, type Post } from '../api';
+import { useChallenges, useCurrentChallenge, useFeed, useGroups, useUnreadCount, type Post } from '../api';
 import { CommentsSheet } from '../components/comments-sheet';
 import { ComposerSheet } from '../components/composer-sheet';
 import { NotificationsSheet } from '../components/notifications-sheet';
 import { PostMenuSheet } from '../components/post-menu-sheet';
 import { GradientFill } from '../components/gradient-fill';
 import { ChallengeCard } from '../components/challenge-card';
+import { ChallengeSheet } from '../components/challenge-sheet';
 import { FilterChips, type CommunityFilter } from '../components/filter-chips';
 import { GroupRow } from '../components/group-row';
 import { PostCard } from '../components/post-card';
@@ -43,17 +44,19 @@ export function CommunityScreen() {
   const [menuFor, setMenuFor] = useState<Post | null>(null);
   const [composing, setComposing] = useState(false);
   const [notifying, setNotifying] = useState(false);
+  const [creatingChallenge, setCreatingChallenge] = useState(false);
   const [squadMode, setSquadMode] = useState<'create' | 'join' | null>(null);
   const unread = useUnreadCount();
 
   const showFeed = filter === 'Todos' || filter === 'Conquistas';
   const feed = useFeed(filter === 'Conquistas' ? 'achievements' : 'all', q, showFeed);
   const challenge = useCurrentChallenge();
+  const challenges = useChallenges(filter === 'Desafios');
   const groups = useGroups('mine', filter === 'Grupos');
   const discover = useGroups('discover', filter === 'Grupos');
 
   const posts = feed.data?.pages.flatMap((page) => page.items ?? []) ?? [];
-  const showChallenge = ((filter === 'Todos' && !searching) || filter === 'Desafios') && !!challenge.data;
+  const showChallenge = filter === 'Todos' && !searching && !!challenge.data;
   const allGroups = [...(groups.data ?? []), ...(discover.data ?? [])];
 
   const emptyCard = (message: string) => (
@@ -67,7 +70,7 @@ export function CommunityScreen() {
       padding={18}
       gap={0}
       refreshing={feed.isRefetching || challenge.isRefetching}
-      onRefresh={() => Promise.all([feed.refetch(), challenge.refetch(), groups.refetch(), discover.refetch()])}
+      onRefresh={() => Promise.all([feed.refetch(), challenge.refetch(), challenges.refetch(), groups.refetch(), discover.refetch()])}
       onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
       overlay={
         <>
@@ -84,6 +87,7 @@ export function CommunityScreen() {
           <PostMenuSheet post={menuFor} onClose={() => setMenuFor(null)} />
           {/* Montada de novo a cada abertura: começa vazia. */}
           <ComposerSheet key={composing ? 'open' : 'closed'} visible={composing} onClose={() => setComposing(false)} />
+          <ChallengeSheet key={creatingChallenge ? 'challenge-open' : 'challenge-closed'} visible={creatingChallenge} onClose={() => setCreatingChallenge(false)} />
           <SquadSheet key={squadMode ?? 'squad-closed'} mode={squadMode} onClose={() => setSquadMode(null)} />
           <NotificationsSheet visible={notifying} onClose={() => setNotifying(false)} />
         </>
@@ -139,7 +143,15 @@ export function CommunityScreen() {
           <ChallengeCard challenge={challenge.data!} />
         </View>
       ) : null}
-      {filter === 'Desafios' && challenge.isSuccess && !challenge.data ? <View style={{ marginTop: 16 }}>{emptyCard('Nenhum desafio ativo agora.')}</View> : null}
+      {filter === 'Desafios' ? (
+        <View style={{ marginTop: 12.5, gap: 10 }}>
+          <SecondaryButton title="Criar desafio" icon="add" onPress={() => setCreatingChallenge(true)} />
+          {(challenges.data ?? []).map((item) => (
+            <ChallengeCard key={item.id} challenge={item} />
+          ))}
+          {challenges.isSuccess && !challenges.data.length ? emptyCard('Nenhum desafio ativo agora.') : null}
+        </View>
+      ) : null}
 
       {filter === 'Grupos' ? (
         <View style={{ marginTop: 12.5, gap: 10 }}>
