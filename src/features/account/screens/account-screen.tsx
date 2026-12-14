@@ -5,6 +5,7 @@ import { ActivityIndicator, Linking, View } from 'react-native';
 import { bannerMessage, fieldError } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { FEEDBACK_URL } from '@/config';
+import { CommunityPrivacy } from '@/features/community';
 import type { Appearance } from '@/lib/preferences';
 import { useTheme } from '@/ui';
 import {
@@ -96,6 +97,8 @@ export function AccountScreen() {
         <DSText style={{ fontFamily: fontFamily[700], fontSize: 15 }}>Aparência</DSText>
         <SegmentedControl options={APPEARANCE} value={appearance} onChange={setAppearance} accessibilityLabel="Aparência" />
       </View>
+
+      <CommunityPrivacy />
 
       <View style={[card, { borderRadius: 22, overflow: 'hidden' }]}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, borderBottomWidth: 1, borderBottomColor: c.border.subtle }}>

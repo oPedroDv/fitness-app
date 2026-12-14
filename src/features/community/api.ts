@@ -241,7 +241,8 @@ export function usePublish() {
 /** Autorizações: comunidade aberta (CM-24) e números nos posts (CM-07). */
 export function useAuthorizations() {
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: ['community', 'composer'] });
+  // Feed, desafios e composer mudam com as autorizações.
+  const refresh = () => client.invalidateQueries({ queryKey: ['community'] });
   const openCommunity = useMutation({
     mutationFn: (open: boolean) =>
       unwrap(open ? api.PUT('/api/v1/community/participation') : api.DELETE('/api/v1/community/participation')),

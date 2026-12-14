@@ -1,3 +1,4 @@
 export * from './api';
 export { CommunityScreen } from './screens/community-screen';
 export { GroupScreen } from './screens/group-screen';
+export { CommunityPrivacy } from './components/community-privacy';
