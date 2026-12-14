@@ -1,4 +1,5 @@
 import * as Linking from 'expo-linking';
+import * as Clipboard from 'expo-clipboard';
 import { Share, View } from 'react-native';
 
 import { useToast } from '@/ui';
@@ -64,10 +65,8 @@ function StatsBlock({ items }: { items: StatItem[] }) {
  * respondem na hora; comentar e o menu "•••" chegam na etapa seguinte da aba.
  */
 /** Link do post (`/p/{id}`, COMUNIDADE-BACKEND §1): quem pode ver o post abre a publicação com os comentários. */
-export function sharePost(post: Post) {
-  if (!post.id) return;
-  const link = Linking.createURL(`/p/${post.id}`);
-  Share.share({ message: `${post.author?.name ?? 'Alguém'} no INOVEO: ${link}` });
+export function postLink(id: string) {
+  return Linking.createURL(`/p/${id}`);
 }
 
 export function PostCard({ post, onComment, onMore }: { post: Post; onComment?: () => void; onMore?: () => void }) {
@@ -121,7 +120,17 @@ export function PostCard({ post, onComment, onMore }: { post: Post; onComment?: 
         )}
         {action('Comentar', 'chat-bubble-outline', soft, onComment, String(post.commentsCount ?? 0))}
         <Press
-          onPress={() => sharePost(post)}
+          onPress={async () => {
+            if (!post.id) return;
+            const link = postLink(post.id);
+            try {
+              await Clipboard.setStringAsync(link);
+              toast('Link da publicação copiado');
+            } catch {
+              // Sem acesso à área de transferência: oferece o compartilhamento do sistema.
+              Share.share({ message: link });
+            }
+          }}
           accessibilityRole="button"
           accessibilityLabel="Compartilhar"
           pressedScale={0.92}
