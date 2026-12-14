@@ -1,4 +1,4 @@
-import { challengeDescription, count, endsIn, initialsOf, postAge, statValue } from './format';
+import { challengeDescription, count, endsIn, initialsOf, postAge, statValue, compactCount } from './format';
 
 describe('community format', () => {
   const now = new Date(2026, 11, 12, 15, 0, 0);
@@ -32,5 +32,15 @@ describe('community format', () => {
     expect(count(2847)).toBe('2.847');
     expect(initialsOf('Lucas Ferreira')).toBe('LF');
     expect(initialsOf('')).toBe('?');
+  });
+});
+
+describe('compactCount', () => {
+  it('mostra o número até 999 e milhares com k', () => {
+    expect(compactCount(0)).toBe('0');
+    expect(compactCount(999)).toBe('999');
+    expect(compactCount(1000)).toBe('1k');
+    expect(compactCount(1240)).toBe('1,2k');
+    expect(compactCount(12_900)).toBe('12k');
   });
 });

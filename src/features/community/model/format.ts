@@ -55,3 +55,11 @@ export function statValue(item: StatItem) {
   if (!item.unit) return item.value ?? '';
   return item.unit === '%' ? `${item.value}%` : `${item.value} ${item.unit}`;
 }
+
+/** Contagem curta do card do Início: 950, 1,2k, 12k (protótipo: "+1,2k"). */
+export function compactCount(value: number) {
+  if (value < 1000) return String(value);
+  const thousands = value / 1000;
+  const digits = thousands < 10 ? 1 : 0;
+  return `${(Math.floor(thousands * 10 ** digits) / 10 ** digits).toLocaleString('pt-BR', { maximumFractionDigits: digits })}k`;
+}

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { useAccount } from '@/features/account';
+import { CommunityHomeCard } from '@/features/community';
 import { useDailyMeals } from '@/features/nutrition';
 import { useMeasurements } from '@/features/progress';
 import { clock, progressText, sessionProgress, useCurrentSession, useStartSession, useWeeklySummary } from '@/features/training';
@@ -149,6 +150,7 @@ export function HomeScreen() {
         fat={meals.data?.fatGrams}
         onOpen={() => router.push('/dashboard')}
       />
+      <CommunityHomeCard />
       {summary.error ? (
         <DSText variant="caption" tone="error" style={{ color: c.feedback.error }}>
           {summary.error.message}

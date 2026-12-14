@@ -319,3 +319,12 @@ export function useSquadActions() {
   });
   return { create, join, leave };
 }
+
+/** Card do Início (UC-CM-20, RN-CM-23): pessoas ativas em 30 dias e até 4 avatares. */
+export function useCommunitySummary() {
+  return useQuery({
+    queryKey: ['community', 'summary'],
+    queryFn: () => unwrap(api.GET('/api/v1/community/summary')),
+    staleTime: 10 * 60_000,
+  });
+}
