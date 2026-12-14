@@ -2796,6 +2796,59 @@
                 }
             }
         },
+        "/api/v1/posts/{id}": {
+            "get": {
+                "tags": [
+                    "post-controller"
+                ],
+                "operationId": "get_9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PostView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "post-controller"
+                ],
+                "operationId": "delete_7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
         "/api/v1/notifications": {
             "get": {
                 "tags": [
@@ -3029,7 +3082,7 @@
                 "tags": [
                     "group-controller"
                 ],
-                "operationId": "get_9",
+                "operationId": "get_10",
                 "parameters": [
                     {
                         "name": "id",
@@ -3316,30 +3369,6 @@
                                 }
                             }
                         }
-                    }
-                }
-            }
-        },
-        "/api/v1/posts/{id}": {
-            "delete": {
-                "tags": [
-                    "post-controller"
-                ],
-                "operationId": "delete_7",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
                     }
                 }
             }

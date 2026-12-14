@@ -328,3 +328,12 @@ export function useCommunitySummary() {
     staleTime: 10 * 60_000,
   });
 }
+
+/** Post aberto pelo link compartilhado; 404 se a pessoa não pode vê-lo. */
+export function usePost(id: string | undefined) {
+  return useQuery({
+    queryKey: ['community', 'post', id],
+    enabled: !!id,
+    queryFn: () => unwrap(api.GET('/api/v1/posts/{id}', { params: { path: { id: id! } } })),
+  });
+}

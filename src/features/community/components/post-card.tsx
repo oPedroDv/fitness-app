@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import * as Linking from 'expo-linking';
+import { Share, View } from 'react-native';
 
 import { useToast } from '@/ui';
 import { Avatar, DSText, Icon, Press, ds, useDS, type IconName } from '@/ui/inoveo';
@@ -62,6 +63,13 @@ function StatsBlock({ items }: { items: StatItem[] }) {
  * Post do feed (protótipo): autor e quando, texto, anexo (treino ou números) e a barra de ações. Curtir e salvar
  * respondem na hora; comentar e o menu "•••" chegam na etapa seguinte da aba.
  */
+/** Link do post (`/p/{id}`, COMUNIDADE-BACKEND §1): quem pode ver o post abre a publicação com os comentários. */
+export function sharePost(post: Post) {
+  if (!post.id) return;
+  const link = Linking.createURL(`/p/${post.id}`);
+  Share.share({ message: `${post.author?.name ?? 'Alguém'} no INOVEO: ${link}` });
+}
+
 export function PostCard({ post, onComment, onMore }: { post: Post; onComment?: () => void; onMore?: () => void }) {
   const { c } = useDS();
   const toast = useToast();
@@ -112,6 +120,16 @@ export function PostCard({ post, onComment, onMore }: { post: Post; onComment?: 
           count(post.likesCount),
         )}
         {action('Comentar', 'chat-bubble-outline', soft, onComment, String(post.commentsCount ?? 0))}
+        <Press
+          onPress={() => sharePost(post)}
+          accessibilityRole="button"
+          accessibilityLabel="Compartilhar"
+          pressedScale={0.92}
+          style={{ width: 32, height: 32, marginLeft: -8, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ transform: [{ scaleX: -1 }] }}>
+            <Icon name="reply" size={21} color={soft} />
+          </View>
+        </Press>
         <View style={{ marginLeft: 'auto' }}>
           {action(saved ? 'Remover dos salvos' : 'Salvar', saved ? 'bookmark' : 'bookmark-border', saved ? c.brand.primary : soft, () =>
             post.id &&
