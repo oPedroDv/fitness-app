@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -14,8 +15,11 @@ import { clock, progressText, sessionProgress } from '../model/session-draft';
 
 const sectionTitle = { fontFamily: fontFamily[800], fontSize: 19 } as const;
 
-/** Aba Treino (protótipo, estilo "Rotas"): sessão em andamento ou treino livre, planos e histórico (UC-TR-03..14). */
-export function TrainingScreen() {
+/**
+ * Aba Treino (protótipo, estilo "Rotas"): sessão em andamento ou treino livre, planos e histórico (UC-TR-03..14).
+ * `switcher` é o segmentado Treinos · Progresso · Diário, logo abaixo do título.
+ */
+export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const { c } = useDS();
   const current = useCurrentSession();
   const plans = usePlans();
@@ -38,6 +42,7 @@ export function TrainingScreen() {
       <DSText accessibilityRole="header" variant="titlePage" style={{ paddingVertical: 4 }}>
         Treino
       </DSText>
+      {switcher}
 
       {session ? (
         <Press

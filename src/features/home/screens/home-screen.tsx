@@ -138,7 +138,7 @@ export function HomeScreen() {
           unit={lastWeight ? (lastWeight.unit ?? 'kg') : undefined}
           label="Peso corporal"
           trend={weights.map((m) => m.value ?? 0)}
-          onPress={() => router.push('/progress')}
+          onPress={() => router.push('/training?view=progress')}
         />
       </View>
 

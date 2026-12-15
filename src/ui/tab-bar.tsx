@@ -1,20 +1,56 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DSText, Icon, type IconName, useDS } from './inoveo';
-import { fontFamily } from './inoveo/tokens';
+import { DSText, Icon, Press, type IconName, useDS } from './inoveo';
+import { FillSvg } from './inoveo/fill-svg';
+import { fixed, fontFamily } from './inoveo/tokens';
 
 export type TabItem = { key: string; label: string; icon: IconName; active: boolean; onPress: () => void };
 
+/** Botão do meio da barra (não é aba): círculo com o degradê do botão primário e o ícone `add`. */
+export type TabAction = { label: string; onPress: () => void };
+
+function CenterAction({ action }: { action: TabAction }) {
+  const { c } = useDS();
+  const id = useId().replace(/:/g, '');
+  return (
+    <View style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center' }}>
+      <Press
+        onPress={action.onPress}
+        accessibilityRole="button"
+        accessibilityLabel={action.label}
+        pressedScale={0.92}
+        style={{ width: 48, height: 48, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        <FillSvg>
+          {(w, h) => (
+            <>
+              <Defs>
+                <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
+                  <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
+                </LinearGradient>
+              </Defs>
+              <Rect width={w} height={h} rx={24} ry={24} fill={`url(#${id})`} />
+            </>
+          )}
+        </FillSvg>
+        <Icon name="add" size={30} color={c.text.onBrand} />
+      </Press>
+    </View>
+  );
+}
+
 /**
- * Barra inferior INOVEO, estilo "Rotas" do protótipo (5 abas atuais): fundo `background.nav`, borda de cima
- * `border.subtle`; cada aba com ícone 26 e rótulo 11·700. Ativa: `brand.primary` e traço 28 × 3 no topo; inativa:
- * `text.secondary`. `above` fica logo acima da barra (mini barra da sessão em andamento).
+ * Barra inferior INOVEO, estilo "Rotas" do protótipo: fundo `background.nav`, borda de cima `border.subtle`; cada aba
+ * com ícone 26 e rótulo 11·700. Ativa: `brand.primary` e traço 28 × 3 no topo; inativa: `text.secondary`. `action`
+ * entra no meio das abas (botão +, decisão de 2026-12-15). `above` fica logo acima da barra (mini barra da sessão).
  */
-export function TabBar({ items, above }: { items: TabItem[]; above?: ReactNode }) {
+export function TabBar({ items, above, action }: { items: TabItem[]; above?: ReactNode; action?: TabAction }) {
   const { c } = useDS();
   const insets = useSafeAreaInsets();
+  const middle = Math.ceil(items.length / 2);
   return (
     <View>
       {above}
@@ -29,9 +65,9 @@ export function TabBar({ items, above }: { items: TabItem[]; above?: ReactNode }
           paddingHorizontal: 4,
           paddingBottom: Math.max(insets.bottom, 8),
         }}>
-        {items.map((tab) => {
+        {items.map((tab, index) => {
           const color = tab.active ? c.brand.primary : c.text.secondary;
-          return (
+          const button = (
             <Pressable
               key={tab.key}
               onPress={tab.onPress}
@@ -56,6 +92,7 @@ export function TabBar({ items, above }: { items: TabItem[]; above?: ReactNode }
               </DSText>
             </Pressable>
           );
+          return action && index === middle ? [<CenterAction key="center-action" action={action} />, button] : button;
         })}
       </View>
     </View>

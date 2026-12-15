@@ -7,10 +7,8 @@ import { router } from 'expo-router';
 
 import { useChallenges, useCurrentChallenge, useFeed, useGroups, useUnreadCount, type Post } from '../api';
 import { CommentsSheet } from '../components/comments-sheet';
-import { ComposerSheet } from '../components/composer-sheet';
 import { NotificationsSheet } from '../components/notifications-sheet';
 import { PostMenuSheet } from '../components/post-menu-sheet';
-import { GradientFill } from '../components/gradient-fill';
 import { ChallengeCard } from '../components/challenge-card';
 import { ChallengeSheet } from '../components/challenge-sheet';
 import { FilterChips, type CommunityFilter } from '../components/filter-chips';
@@ -31,7 +29,7 @@ function useDebounced(value: string, ms = 300) {
 
 /**
  * Aba Comunidade (protótipo, ADR 0022): cabeçalho, título, busca, chips Todos · Desafios · Conquistas · Grupos, card
- * do Desafio da Semana e o feed por cursor. Conquistas ficam vazias nesta entrega (CM-14).
+ * do Desafio da Semana e o feed por cursor. Conquistas ficam vazias nesta entrega (CM-14). Publicar é pelo + da barra.
  */
 export function CommunityScreen() {
   const { c } = useDS();
@@ -42,7 +40,6 @@ export function CommunityScreen() {
   const searching = q.length >= 2;
   const [commentsFor, setCommentsFor] = useState<Post | null>(null);
   const [menuFor, setMenuFor] = useState<Post | null>(null);
-  const [composing, setComposing] = useState(false);
   const [notifying, setNotifying] = useState(false);
   const [creatingChallenge, setCreatingChallenge] = useState(false);
   const [squadMode, setSquadMode] = useState<'create' | 'join' | null>(null);
@@ -74,19 +71,8 @@ export function CommunityScreen() {
       onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
       overlay={
         <>
-          <Press
-            onPress={() => setComposing(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Nova publicação"
-            pressedScale={0.92}
-            style={{ position: 'absolute', right: 15, bottom: 16, width: 42, height: 42, borderRadius: 21, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', shadowColor: ds.fixed.shadow, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
-            <GradientFill radius={21} vertical />
-            <Icon name="add" size={28} color={c.text.onBrand} />
-          </Press>
           <CommentsSheet post={commentsFor} onClose={() => setCommentsFor(null)} />
           <PostMenuSheet post={menuFor} onClose={() => setMenuFor(null)} />
-          {/* Montada de novo a cada abertura: começa vazia. */}
-          <ComposerSheet key={composing ? 'open' : 'closed'} visible={composing} onClose={() => setComposing(false)} />
           <ChallengeSheet key={creatingChallenge ? 'challenge-open' : 'challenge-closed'} visible={creatingChallenge} onClose={() => setCreatingChallenge(false)} />
           <SquadSheet key={squadMode ?? 'squad-closed'} mode={squadMode} onClose={() => setSquadMode(null)} />
           <NotificationsSheet visible={notifying} onClose={() => setNotifying(false)} />
