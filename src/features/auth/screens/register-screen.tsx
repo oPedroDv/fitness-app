@@ -140,7 +140,7 @@ export function RegisterScreen() {
           </View>
         )}
       </View>
-      <DSText variant="meta">Os textos dos termos e do consentimento estão em validação jurídica.</DSText>
+      <DSText variant="meta">Toque no nome de cada documento para ler o texto completo.</DSText>
       {banner ? (
         <DSText accessibilityRole="alert" variant="meta" tone="error">
           {banner}
