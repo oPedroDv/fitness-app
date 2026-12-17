@@ -1,34 +1,17 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, TextInput, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import { bannerMessage, fieldError } from '@/api/errors';
 import { GoalCard, useGoals, useMetrics } from '@/features/goals';
-import { formatChange, formatDate, formatNumber, parseDecimal } from '@/lib/format';
+import { formatChange, formatDate, formatNumber } from '@/lib/format';
 import { useToast } from '@/ui';
-import {
-  AreaChart,
-  BottomSheet,
-  ChipGroup,
-  DSScreen,
-  DSText,
-  Icon,
-  PillButton,
-  Press,
-  PrimaryButton,
-  RadialTint,
-  useConfirm,
-  useDS,
-} from '@/ui/inoveo';
+import { AreaChart, ChipGroup, DSScreen, DSText, Icon, PillButton, Press, PrimaryButton, RadialTint, useConfirm, useDS } from '@/ui/inoveo';
 import { fontFamily, radius } from '@/ui/inoveo/tokens';
 
-import { useDeleteMeasurement, useEvolution, useMeasurements, useRecordMeasurement } from '../api';
+import { useDeleteMeasurement, useEvolution, useMeasurements } from '../api';
+import { MeasurementSheet } from '../components/measurement-sheet';
 
 const shortDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '');
-const todayLong = () => {
-  const d = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
-  return `Hoje, ${d}`;
-};
 const sectionTitle = { fontFamily: fontFamily[800], fontSize: 19 } as const;
 
 /** Aba Progresso (protótipo): medições com evolução (UC-PG-01..03) e objetivos ativos e encerrados (UC-PG-04). */
@@ -43,12 +26,9 @@ export function ProgressScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const history = useMeasurements(metricCode);
   const goals = useGoals(['ACTIVE']);
   const closedGoals = useGoals(['COMPLETED', 'ABANDONED']);
-  const record = useRecordMeasurement();
   const remove = useDeleteMeasurement();
   const [goalTab, setGoalTab] = useState<'active' | 'closed'>('active');
   const [sheet, setSheet] = useState(false);
-  const [value, setValue] = useState('');
-  const [localError, setLocalError] = useState<string>();
 
   const e = evolution.data;
   const points = e?.points ?? [];
@@ -58,29 +38,7 @@ export function ProgressScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const closed = closedGoals.data?.items ?? [];
   const label = metric?.name ?? 'Medição';
 
-  const openSheet = () => {
-    setValue('');
-    setLocalError(undefined);
-    record.reset();
-    setSheet(true);
-  };
-  const submit = () => {
-    const parsed = parseDecimal(value);
-    if (parsed.invalid || parsed.value === undefined) {
-      setLocalError('Informe um número, como 72,5.');
-      return;
-    }
-    setLocalError(undefined);
-    record.mutate(
-      { metricCode, value: parsed.value },
-      {
-        onSuccess: () => {
-          setSheet(false);
-          toast('Medição registrada');
-        },
-      },
-    );
-  };
+  const openSheet = () => setSheet(true);
 
   return (
     <DSScreen
@@ -233,39 +191,16 @@ export function ProgressScreen({ switcher }: { switcher?: ReactNode } = {}) {
         </>
       )}
 
-      <BottomSheet visible={sheet} onClose={() => setSheet(false)} title={`Registrar ${label.toLowerCase()}`}>
-        <View style={{ gap: 16 }}>
-          <DSText tone="secondary" style={{ fontSize: 13, marginTop: -8 }}>{todayLong()}</DSText>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              backgroundColor: c.background.input,
-              borderWidth: 1,
-              borderColor: localError || record.error ? c.feedback.error : c.border.subtle,
-              borderRadius: 18,
-              paddingHorizontal: 18,
-            }}>
-            <TextInput
-              value={value}
-              onChangeText={setValue}
-              keyboardType="decimal-pad"
-              placeholder={points.length ? formatNumber(e?.last?.value) : '0'}
-              placeholderTextColor={c.text.tertiary}
-              accessibilityLabel={`${label} em ${unit}`}
-              autoFocus
-              onSubmitEditing={submit}
-              style={{ flex: 1, minWidth: 0, height: 72, color: c.text.primary, fontFamily: fontFamily[800], fontSize: 36, fontVariant: ['tabular-nums'] }}
-            />
-            <DSText tone="secondary" style={{ fontFamily: fontFamily[700], fontSize: 18 }}>{unit}</DSText>
-          </View>
-          {localError ?? fieldError(record.error, 'value') ?? bannerMessage(record.error, ['value']) ? (
-            <DSText variant="caption" tone="error">{localError ?? fieldError(record.error, 'value') ?? bannerMessage(record.error, ['value'])}</DSText>
-          ) : null}
-          <PrimaryButton title="Salvar" loading={record.isPending} loadingTitle="Salvando…" onPress={submit} />
-        </View>
-      </BottomSheet>
+      {/* Montada de novo a cada abertura: começa vazia. */}
+      <MeasurementSheet
+        key={sheet ? 'open' : 'closed'}
+        visible={sheet}
+        onClose={() => setSheet(false)}
+        metricCode={metricCode}
+        label={label}
+        unit={unit}
+        placeholder={points.length ? formatNumber(e?.last?.value) : '0'}
+      />
     </DSScreen>
   );
 }

@@ -4,6 +4,8 @@ export class ApiError extends Error {
     message: string,
     readonly status: number,
     readonly fieldErrors: Readonly<Record<string, string>> = {},
+    /** Código do conflito, quando o backend o informa (ex.: `medical_clearance_required`). */
+    readonly code?: string,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -19,6 +21,7 @@ type ProblemDetail = {
   status?: number;
   title?: string;
   detail?: string;
+  code?: string;
   errors?: { field?: string; message?: string }[];
 };
 
@@ -34,7 +37,7 @@ export function toApiError(status: number, body: unknown): ApiError {
   }
   const firstField = Object.values(fieldErrors)[0];
   const message = firstField ?? problem.detail ?? problem.title ?? 'Algo deu errado. Tente novamente.';
-  return new ApiError(message, status, fieldErrors);
+  return new ApiError(message, status, fieldErrors, problem.code);
 }
 
 /**

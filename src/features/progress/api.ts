@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '@/api/client';
 import { unwrap } from '@/api/errors';
@@ -18,6 +18,17 @@ export function useMeasurements(metricCode: string | undefined) {
     enabled: !!metricCode,
     queryFn: () =>
       unwrap(api.GET('/api/v1/measurements', { params: { query: { metricCode, size: 50 } } })),
+  });
+}
+
+/** A medição mais recente de cada métrica (Corpo): uma consulta por métrica, de um item. `null` = sem registro. */
+export function useLatestMeasurements(metricCodes: string[]) {
+  return useQueries({
+    queries: metricCodes.map((metricCode) => ({
+      queryKey: ['measurements', metricCode, 'latest'],
+      queryFn: async () =>
+        (await unwrap(api.GET('/api/v1/measurements', { params: { query: { metricCode, size: 1 } } }))).items?.[0] ?? null,
+    })),
   });
 }
 

@@ -166,7 +166,8 @@ function useInvalidateSessions() {
 export function useStartSession() {
   const invalidate = useInvalidateSessions();
   return useMutation({
-    mutationFn: (origin: { planId?: string; workoutId?: string }) =>
+    /** Livre, de um treino de um plano ou de um treino pronto (`templateId`, UC-TR-19). */
+    mutationFn: (origin: { planId?: string; workoutId?: string; templateId?: string }) =>
       unwrap(api.POST('/api/v1/sessions', { body: origin })),
     onSuccess: invalidate,
   });

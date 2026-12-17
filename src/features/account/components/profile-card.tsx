@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
-import type { Modality, Profile } from '@/api/types';
+import type { Profile, ProfileModality as Modality } from '@/api/types';
 import { parseBrDate, toBrDate } from '@/lib/format';
 import { useToast } from '@/ui';
 import { ChipGroup, DSText, PrimaryButton, SegmentedControl, TextField, useDS } from '@/ui/inoveo';

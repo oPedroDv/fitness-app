@@ -1,12 +1,15 @@
-import type { Modality, ProfileInput } from '@/api/types';
+import type { ProfileInput, ProfileModality } from '@/api/types';
 import { parseDecimal } from '@/lib/format';
 
-export const MODALITY: Record<Modality, string> = {
+export const MODALITY: Record<ProfileModality, string> = {
   STRENGTH_TRAINING: 'Musculação',
   FUNCTIONAL_TRAINING: 'Funcional',
   RUNNING: 'Corrida',
   CYCLING: 'Ciclismo',
   CROSS_TRAINING: 'Cross training',
+  CALISTHENICS: 'Calistenia',
+  SWIMMING: 'Natação',
+  OTHER: 'Outras',
 };
 
 export type Level = NonNullable<ProfileInput['experienceLevel']>;

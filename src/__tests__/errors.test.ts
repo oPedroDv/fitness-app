@@ -23,6 +23,13 @@ describe('toApiError', () => {
     expect(toApiError(404, { title: 'Not Found' }).message).toBe('Not Found');
     expect(toApiError(500, undefined).message).toBe('Algo deu errado. Tente novamente.');
   });
+
+  it('guarda o código do conflito, quando houver', () => {
+    expect(toApiError(409, { detail: 'Confirme a liberação.', code: 'medical_clearance_required' }).code).toBe(
+      'medical_clearance_required',
+    );
+    expect(toApiError(409, { detail: 'Já existe.' }).code).toBeUndefined();
+  });
 });
 
 describe('unwrap', () => {

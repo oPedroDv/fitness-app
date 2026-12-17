@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
 import { api, configureAuth } from '@/api/client';
+import { clearUserDrafts } from '@/lib/user-draft';
 
 import { readToken, writeToken } from './token-storage';
 
@@ -38,6 +39,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       setToken(null);
       configureAuth(null, null);
       void writeToken(null);
+      void clearUserDrafts();
       queryClient.clear();
     },
     [queryClient],

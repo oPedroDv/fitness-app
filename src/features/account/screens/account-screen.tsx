@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, View } from 'react-native';
 
@@ -110,6 +111,7 @@ export function AccountScreen() {
             </DSText>
           </View>
         </View>
+        <Row icon="fact-check" title="Questionário inicial" chevron onPress={() => router.push('/onboarding')} divider />
         {FEEDBACK_URL ? <Row icon="chat" title="Enviar feedback" chevron onPress={() => Linking.openURL(FEEDBACK_URL)} divider /> : null}
         <Row icon="logout" title="Sair" onPress={onSignOut} />
       </View>

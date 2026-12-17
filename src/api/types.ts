@@ -30,8 +30,13 @@ export type MealInput = S['MealController.MealRequest'];
 export type DailySummary = S['DailySummaryView'];
 export type RecoveryRecord = S['RecoveryRecordView'];
 export type RecoveryInput = S['RecoveryRecordController.RecoveryRequest'];
+export type Onboarding = S['OnboardingController.OnboardingResponse'];
+export type OnboardingInput = S['OnboardingController.SaveOnboardingRequest'];
+export type WorkoutTemplate = S['WorkoutTemplateView'];
 
 export type RecordingType = NonNullable<Exercise['recordingType']>;
 export type Modality = NonNullable<Exercise['modality']>;
+/** Modalidades do perfil: as do catálogo mais calistenia, natação e outras (ADR 0024, OB-07). */
+export type ProfileModality = NonNullable<ProfileInput['modalities']>[number];
 export type GoalType = NonNullable<Goal['type']>;
 export type MealType = NonNullable<Meal['type']>;

@@ -116,7 +116,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/measurements/{id}": {
+    "/api/v1/onboarding": {
         parameters: {
             query?: never;
             header?: never;
@@ -124,6 +124,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get_3"];
+        put: operations["save_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/measurements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
         put: operations["correct_1"];
         post?: never;
         delete: operations["delete_2"];
@@ -139,7 +155,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
+        get: operations["get_5"];
         put: operations["correct_2"];
         post?: never;
         delete: operations["delete_3"];
@@ -171,7 +187,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_5"];
+        get: operations["get_6"];
         put: operations["update_1"];
         post?: never;
         delete?: never;
@@ -187,7 +203,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_6"];
+        get: operations["get_7"];
         put: operations["update_2"];
         post?: never;
         delete: operations["delete_4"];
@@ -763,13 +779,29 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_7"];
+        get: operations["get_8"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch: operations["update_3"];
+        trace?: never;
+    };
+    "/api/v1/workout-templates/suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suggestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/sessions/{id}": {
@@ -779,7 +811,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_8"];
+        get: operations["get_9"];
         put?: never;
         post?: never;
         delete: operations["delete_6"];
@@ -859,7 +891,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_9"];
+        get: operations["get_10"];
         put?: never;
         post?: never;
         delete: operations["delete_7"];
@@ -987,7 +1019,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_10"];
+        get: operations["get_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1209,6 +1241,8 @@ export interface components {
             planId?: string;
             /** Format: uuid */
             workoutId?: string;
+            /** Format: uuid */
+            templateId?: string;
             planName?: string;
             workoutName?: string;
             notes?: string;
@@ -1285,7 +1319,7 @@ export interface components {
             heightCm?: number;
             /** @enum {string} */
             sex?: "FEMALE" | "MALE";
-            modalities?: ("STRENGTH_TRAINING" | "FUNCTIONAL_TRAINING" | "RUNNING" | "CYCLING" | "CROSS_TRAINING")[];
+            modalities?: ("STRENGTH_TRAINING" | "FUNCTIONAL_TRAINING" | "RUNNING" | "CYCLING" | "CROSS_TRAINING" | "CALISTHENICS" | "SWIMMING" | "OTHER")[];
             /** @enum {string} */
             experienceLevel?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
         };
@@ -1296,7 +1330,7 @@ export interface components {
             heightCm?: number;
             /** @enum {string} */
             sex?: "FEMALE" | "MALE";
-            modalities?: ("STRENGTH_TRAINING" | "FUNCTIONAL_TRAINING" | "RUNNING" | "CYCLING" | "CROSS_TRAINING")[];
+            modalities?: ("STRENGTH_TRAINING" | "FUNCTIONAL_TRAINING" | "RUNNING" | "CYCLING" | "CROSS_TRAINING" | "CALISTHENICS" | "SWIMMING" | "OTHER")[];
             /** @enum {string} */
             experienceLevel?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
         };
@@ -1364,6 +1398,96 @@ export interface components {
             id?: string;
             name?: string;
             exercises?: components["schemas"]["PlanView.ItemView"][];
+        };
+        "OnboardingController.SaveOnboardingRequest": {
+            /** @enum {string} */
+            objective?: "HYPERTROPHY" | "WEIGHT_LOSS" | "BODY_RECOMPOSITION" | "CONDITIONING" | "MUSCULAR_ENDURANCE" | "SPORTS_PERFORMANCE" | "HEALTH" | "MOBILITY";
+            secondaryObjectives?: ("HYPERTROPHY" | "WEIGHT_LOSS" | "BODY_RECOMPOSITION" | "CONDITIONING" | "MUSCULAR_ENDURANCE" | "SPORTS_PERFORMANCE" | "HEALTH" | "MOBILITY")[];
+            target?: string;
+            /** @enum {string} */
+            deadline?: "UP_TO_30_DAYS" | "TWO_TO_THREE_MONTHS" | "FOUR_TO_SIX_MONTHS" | "SIX_TO_TWELVE_MONTHS" | "NO_DEADLINE";
+            /** Format: date */
+            birthDate?: string;
+            /** @enum {string} */
+            sex?: "FEMALE" | "MALE";
+            heightCm?: number;
+            /** @enum {string} */
+            practiceTime?: "NEVER" | "UNDER_3_MONTHS" | "THREE_TO_SIX_MONTHS" | "SIX_TO_TWELVE_MONTHS" | "ONE_TO_TWO_YEARS" | "OVER_2_YEARS";
+            /** @enum {string} */
+            experienceLevel?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            /** @enum {string} */
+            currentlyTraining?: "REGULARLY" | "IRREGULARLY" | "NOT_TRAINING";
+            modalities?: ("STRENGTH_TRAINING" | "FUNCTIONAL_TRAINING" | "RUNNING" | "CYCLING" | "CROSS_TRAINING" | "CALISTHENICS" | "SWIMMING" | "OTHER")[];
+            /** Format: int32 */
+            daysPerWeek?: number;
+            /** @enum {string} */
+            sessionTime?: "UP_TO_30" | "FROM_30_TO_45" | "FROM_45_TO_60" | "FROM_60_TO_90" | "OVER_90";
+            /** @enum {string} */
+            location?: "FULL_GYM" | "CONDO_GYM" | "HOME" | "OUTDOORS" | "MULTIPLE";
+            equipment?: ("DUMBBELLS" | "BARBELL" | "BENCH" | "BANDS" | "PULL_UP_BAR" | "BODYWEIGHT" | "TREADMILL" | "STATIONARY_BIKE" | "WEIGHT_MACHINES" | "PARALLEL_BARS")[];
+            /** @enum {string} */
+            injury?: "NO" | "MUSCLE" | "JOINT" | "SPINE" | "OTHER";
+            injuryDescription?: string;
+            /** @enum {string} */
+            pain?: "NO" | "FREQUENTLY" | "OCCASIONALLY";
+            painDescription?: string;
+            healthConditions?: ("NONE" | "HYPERTENSION" | "DIABETES" | "HEART" | "RESPIRATORY" | "PREGNANCY" | "OTHER")[];
+            healthConditionDescription?: string;
+            /** @enum {string} */
+            medicalRestriction?: "NO" | "YES" | "UNKNOWN";
+            medicalClearanceConfirmed?: boolean;
+            trainingTypes?: ("STRENGTH" | "ENDURANCE" | "HIGH_INTENSITY" | "FUNCTIONAL" | "MIXED" | "NO_PREFERENCE")[];
+            muscleGroups?: ("CHEST" | "BACK" | "SHOULDERS" | "BICEPS" | "TRICEPS" | "ABS" | "QUADRICEPS" | "HAMSTRINGS" | "GLUTES" | "CALVES" | "BALANCED")[];
+            avoidExercises?: string;
+            /** @enum {string} */
+            split?: "FULL_BODY" | "UPPER_LOWER" | "PUSH_PULL_LEGS" | "BY_MUSCLE_GROUP" | "SYSTEM_CHOOSES";
+        };
+        "OnboardingController.OnboardingResponse": {
+            completed?: boolean;
+            /** Format: date-time */
+            completedAt?: string;
+            awaitingMedicalClearance?: boolean;
+            /** @enum {string} */
+            objective?: "HYPERTROPHY" | "WEIGHT_LOSS" | "BODY_RECOMPOSITION" | "CONDITIONING" | "MUSCULAR_ENDURANCE" | "SPORTS_PERFORMANCE" | "HEALTH" | "MOBILITY";
+            secondaryObjectives?: ("HYPERTROPHY" | "WEIGHT_LOSS" | "BODY_RECOMPOSITION" | "CONDITIONING" | "MUSCULAR_ENDURANCE" | "SPORTS_PERFORMANCE" | "HEALTH" | "MOBILITY")[];
+            target?: string;
+            /** @enum {string} */
+            deadline?: "UP_TO_30_DAYS" | "TWO_TO_THREE_MONTHS" | "FOUR_TO_SIX_MONTHS" | "SIX_TO_TWELVE_MONTHS" | "NO_DEADLINE";
+            /** Format: date */
+            birthDate?: string;
+            /** @enum {string} */
+            sex?: "FEMALE" | "MALE";
+            heightCm?: number;
+            /** @enum {string} */
+            practiceTime?: "NEVER" | "UNDER_3_MONTHS" | "THREE_TO_SIX_MONTHS" | "SIX_TO_TWELVE_MONTHS" | "ONE_TO_TWO_YEARS" | "OVER_2_YEARS";
+            /** @enum {string} */
+            experienceLevel?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            /** @enum {string} */
+            currentlyTraining?: "REGULARLY" | "IRREGULARLY" | "NOT_TRAINING";
+            modalities?: ("STRENGTH_TRAINING" | "FUNCTIONAL_TRAINING" | "RUNNING" | "CYCLING" | "CROSS_TRAINING" | "CALISTHENICS" | "SWIMMING" | "OTHER")[];
+            /** Format: int32 */
+            daysPerWeek?: number;
+            /** @enum {string} */
+            sessionTime?: "UP_TO_30" | "FROM_30_TO_45" | "FROM_45_TO_60" | "FROM_60_TO_90" | "OVER_90";
+            /** @enum {string} */
+            location?: "FULL_GYM" | "CONDO_GYM" | "HOME" | "OUTDOORS" | "MULTIPLE";
+            equipment?: ("DUMBBELLS" | "BARBELL" | "BENCH" | "BANDS" | "PULL_UP_BAR" | "BODYWEIGHT" | "TREADMILL" | "STATIONARY_BIKE" | "WEIGHT_MACHINES" | "PARALLEL_BARS")[];
+            /** @enum {string} */
+            injury?: "NO" | "MUSCLE" | "JOINT" | "SPINE" | "OTHER";
+            injuryDescription?: string;
+            /** @enum {string} */
+            pain?: "NO" | "FREQUENTLY" | "OCCASIONALLY";
+            painDescription?: string;
+            healthConditions?: ("NONE" | "HYPERTENSION" | "DIABETES" | "HEART" | "RESPIRATORY" | "PREGNANCY" | "OTHER")[];
+            healthConditionDescription?: string;
+            /** @enum {string} */
+            medicalRestriction?: "NO" | "YES" | "UNKNOWN";
+            medicalClearanceConfirmed?: boolean;
+            trainingTypes?: ("STRENGTH" | "ENDURANCE" | "HIGH_INTENSITY" | "FUNCTIONAL" | "MIXED" | "NO_PREFERENCE")[];
+            muscleGroups?: ("CHEST" | "BACK" | "SHOULDERS" | "BICEPS" | "TRICEPS" | "ABS" | "QUADRICEPS" | "HAMSTRINGS" | "GLUTES" | "CALVES" | "BALANCED")[];
+            avoidExercises?: string;
+            /** @enum {string} */
+            split?: "FULL_BODY" | "UPPER_LOWER" | "PUSH_PULL_LEGS" | "BY_MUSCLE_GROUP" | "SYSTEM_CHOOSES";
         };
         "MeasurementController.MeasurementRequest": {
             metricCode?: string;
@@ -1496,6 +1620,8 @@ export interface components {
             planId?: string;
             /** Format: uuid */
             workoutId?: string;
+            /** Format: uuid */
+            templateId?: string;
         };
         "SessionController.RetroactiveRequest": {
             /** Format: date-time */
@@ -1692,6 +1818,27 @@ export interface components {
             displayName?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        WorkoutTemplateView: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** Format: int32 */
+            estimatedMinutes?: number;
+            provisional?: boolean;
+            /** @enum {string} */
+            goal?: "LOSE_WEIGHT" | "GAIN_STRENGTH" | "CONDITIONING";
+            /** @enum {string} */
+            reality?: "HOME_NO_EQUIPMENT" | "GYM" | "SHORT_TIME";
+            exercises?: components["schemas"]["WorkoutTemplateView.ExerciseItem"][];
+        };
+        "WorkoutTemplateView.ExerciseItem": {
+            /** Format: uuid */
+            exerciseId?: string;
+            exerciseName?: string;
+            /** @enum {string} */
+            recordingType?: "STRENGTH" | "REPETITIONS" | "DURATION" | "DISTANCE_DURATION";
+            planned?: components["schemas"]["PlannedParameters"];
         };
         "PageResponseSessionView.Summary": {
             items?: components["schemas"]["SessionView.Summary"][];
@@ -2389,6 +2536,50 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OnboardingController.OnboardingResponse"];
+                };
+            };
+        };
+    };
+    save_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingController.SaveOnboardingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OnboardingController.OnboardingResponse"];
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
             path: {
                 id: string;
             };
@@ -2453,7 +2644,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2583,7 +2774,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2631,7 +2822,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3827,7 +4018,7 @@ export interface operations {
             };
         };
     };
-    get_7: {
+    get_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -3871,7 +4062,27 @@ export interface operations {
             };
         };
     };
-    get_8: {
+    suggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkoutTemplateView"];
+                };
+            };
+        };
+    };
+    get_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -4002,7 +4213,7 @@ export interface operations {
             };
         };
     };
-    get_9: {
+    get_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -4197,7 +4408,7 @@ export interface operations {
             };
         };
     };
-    get_10: {
+    get_11: {
         parameters: {
             query?: never;
             header?: never;

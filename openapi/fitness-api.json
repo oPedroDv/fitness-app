@@ -451,12 +451,60 @@
                 }
             }
         },
+        "/api/v1/onboarding": {
+            "get": {
+                "tags": [
+                    "onboarding-controller"
+                ],
+                "operationId": "get_3",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OnboardingController.OnboardingResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "onboarding-controller"
+                ],
+                "operationId": "save_2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OnboardingController.SaveOnboardingRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OnboardingController.OnboardingResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/measurements/{id}": {
             "get": {
                 "tags": [
                     "measurement-controller"
                 ],
-                "operationId": "get_3",
+                "operationId": "get_4",
                 "parameters": [
                     {
                         "name": "id",
@@ -548,7 +596,7 @@
                 "tags": [
                     "meal-controller"
                 ],
-                "operationId": "get_4",
+                "operationId": "get_5",
                 "parameters": [
                     {
                         "name": "id",
@@ -698,7 +746,7 @@
                 "tags": [
                     "goal-controller"
                 ],
-                "operationId": "get_5",
+                "operationId": "get_6",
                 "parameters": [
                     {
                         "name": "id",
@@ -768,7 +816,7 @@
                 "tags": [
                     "exercise-controller"
                 ],
-                "operationId": "get_6",
+                "operationId": "get_7",
                 "parameters": [
                     {
                         "name": "id",
@@ -2556,7 +2604,7 @@
                 "tags": [
                     "account-controller"
                 ],
-                "operationId": "get_7",
+                "operationId": "get_8",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2599,12 +2647,32 @@
                 }
             }
         },
+        "/api/v1/workout-templates/suggestion": {
+            "get": {
+                "tags": [
+                    "workout-template-controller"
+                ],
+                "operationId": "suggestion",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkoutTemplateView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/sessions/{id}": {
             "get": {
                 "tags": [
                     "session-controller"
                 ],
-                "operationId": "get_8",
+                "operationId": "get_9",
                 "parameters": [
                     {
                         "name": "id",
@@ -2801,7 +2869,7 @@
                 "tags": [
                     "post-controller"
                 ],
-                "operationId": "get_9",
+                "operationId": "get_10",
                 "parameters": [
                     {
                         "name": "id",
@@ -3082,7 +3150,7 @@
                 "tags": [
                     "group-controller"
                 ],
-                "operationId": "get_10",
+                "operationId": "get_11",
                 "parameters": [
                     {
                         "name": "id",
@@ -3519,6 +3587,10 @@
                         "type": "string",
                         "format": "uuid"
                     },
+                    "templateId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
                     "planName": {
                         "type": "string"
                     },
@@ -3722,7 +3794,10 @@
                                 "FUNCTIONAL_TRAINING",
                                 "RUNNING",
                                 "CYCLING",
-                                "CROSS_TRAINING"
+                                "CROSS_TRAINING",
+                                "CALISTHENICS",
+                                "SWIMMING",
+                                "OTHER"
                             ]
                         },
                         "uniqueItems": true
@@ -3765,7 +3840,10 @@
                                 "FUNCTIONAL_TRAINING",
                                 "RUNNING",
                                 "CYCLING",
-                                "CROSS_TRAINING"
+                                "CROSS_TRAINING",
+                                "CALISTHENICS",
+                                "SWIMMING",
+                                "OTHER"
                             ]
                         },
                         "uniqueItems": true
@@ -3946,6 +4024,516 @@
                         "items": {
                             "$ref": "#/components/schemas/PlanView.ItemView"
                         }
+                    }
+                }
+            },
+            "OnboardingController.SaveOnboardingRequest": {
+                "properties": {
+                    "objective": {
+                        "type": "string",
+                        "enum": [
+                            "HYPERTROPHY",
+                            "WEIGHT_LOSS",
+                            "BODY_RECOMPOSITION",
+                            "CONDITIONING",
+                            "MUSCULAR_ENDURANCE",
+                            "SPORTS_PERFORMANCE",
+                            "HEALTH",
+                            "MOBILITY"
+                        ]
+                    },
+                    "secondaryObjectives": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "HYPERTROPHY",
+                                "WEIGHT_LOSS",
+                                "BODY_RECOMPOSITION",
+                                "CONDITIONING",
+                                "MUSCULAR_ENDURANCE",
+                                "SPORTS_PERFORMANCE",
+                                "HEALTH",
+                                "MOBILITY"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "target": {
+                        "type": "string"
+                    },
+                    "deadline": {
+                        "type": "string",
+                        "enum": [
+                            "UP_TO_30_DAYS",
+                            "TWO_TO_THREE_MONTHS",
+                            "FOUR_TO_SIX_MONTHS",
+                            "SIX_TO_TWELVE_MONTHS",
+                            "NO_DEADLINE"
+                        ]
+                    },
+                    "birthDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sex": {
+                        "type": "string",
+                        "enum": [
+                            "FEMALE",
+                            "MALE"
+                        ]
+                    },
+                    "heightCm": {
+                        "type": "number"
+                    },
+                    "practiceTime": {
+                        "type": "string",
+                        "enum": [
+                            "NEVER",
+                            "UNDER_3_MONTHS",
+                            "THREE_TO_SIX_MONTHS",
+                            "SIX_TO_TWELVE_MONTHS",
+                            "ONE_TO_TWO_YEARS",
+                            "OVER_2_YEARS"
+                        ]
+                    },
+                    "experienceLevel": {
+                        "type": "string",
+                        "enum": [
+                            "BEGINNER",
+                            "INTERMEDIATE",
+                            "ADVANCED"
+                        ]
+                    },
+                    "currentlyTraining": {
+                        "type": "string",
+                        "enum": [
+                            "REGULARLY",
+                            "IRREGULARLY",
+                            "NOT_TRAINING"
+                        ]
+                    },
+                    "modalities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "STRENGTH_TRAINING",
+                                "FUNCTIONAL_TRAINING",
+                                "RUNNING",
+                                "CYCLING",
+                                "CROSS_TRAINING",
+                                "CALISTHENICS",
+                                "SWIMMING",
+                                "OTHER"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "daysPerWeek": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sessionTime": {
+                        "type": "string",
+                        "enum": [
+                            "UP_TO_30",
+                            "FROM_30_TO_45",
+                            "FROM_45_TO_60",
+                            "FROM_60_TO_90",
+                            "OVER_90"
+                        ]
+                    },
+                    "location": {
+                        "type": "string",
+                        "enum": [
+                            "FULL_GYM",
+                            "CONDO_GYM",
+                            "HOME",
+                            "OUTDOORS",
+                            "MULTIPLE"
+                        ]
+                    },
+                    "equipment": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "DUMBBELLS",
+                                "BARBELL",
+                                "BENCH",
+                                "BANDS",
+                                "PULL_UP_BAR",
+                                "BODYWEIGHT",
+                                "TREADMILL",
+                                "STATIONARY_BIKE",
+                                "WEIGHT_MACHINES",
+                                "PARALLEL_BARS"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "injury": {
+                        "type": "string",
+                        "enum": [
+                            "NO",
+                            "MUSCLE",
+                            "JOINT",
+                            "SPINE",
+                            "OTHER"
+                        ]
+                    },
+                    "injuryDescription": {
+                        "type": "string"
+                    },
+                    "pain": {
+                        "type": "string",
+                        "enum": [
+                            "NO",
+                            "FREQUENTLY",
+                            "OCCASIONALLY"
+                        ]
+                    },
+                    "painDescription": {
+                        "type": "string"
+                    },
+                    "healthConditions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "NONE",
+                                "HYPERTENSION",
+                                "DIABETES",
+                                "HEART",
+                                "RESPIRATORY",
+                                "PREGNANCY",
+                                "OTHER"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "healthConditionDescription": {
+                        "type": "string"
+                    },
+                    "medicalRestriction": {
+                        "type": "string",
+                        "enum": [
+                            "NO",
+                            "YES",
+                            "UNKNOWN"
+                        ]
+                    },
+                    "medicalClearanceConfirmed": {
+                        "type": "boolean"
+                    },
+                    "trainingTypes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "STRENGTH",
+                                "ENDURANCE",
+                                "HIGH_INTENSITY",
+                                "FUNCTIONAL",
+                                "MIXED",
+                                "NO_PREFERENCE"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "muscleGroups": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "CHEST",
+                                "BACK",
+                                "SHOULDERS",
+                                "BICEPS",
+                                "TRICEPS",
+                                "ABS",
+                                "QUADRICEPS",
+                                "HAMSTRINGS",
+                                "GLUTES",
+                                "CALVES",
+                                "BALANCED"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "avoidExercises": {
+                        "type": "string"
+                    },
+                    "split": {
+                        "type": "string",
+                        "enum": [
+                            "FULL_BODY",
+                            "UPPER_LOWER",
+                            "PUSH_PULL_LEGS",
+                            "BY_MUSCLE_GROUP",
+                            "SYSTEM_CHOOSES"
+                        ]
+                    }
+                }
+            },
+            "OnboardingController.OnboardingResponse": {
+                "properties": {
+                    "completed": {
+                        "type": "boolean"
+                    },
+                    "completedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "awaitingMedicalClearance": {
+                        "type": "boolean"
+                    },
+                    "objective": {
+                        "type": "string",
+                        "enum": [
+                            "HYPERTROPHY",
+                            "WEIGHT_LOSS",
+                            "BODY_RECOMPOSITION",
+                            "CONDITIONING",
+                            "MUSCULAR_ENDURANCE",
+                            "SPORTS_PERFORMANCE",
+                            "HEALTH",
+                            "MOBILITY"
+                        ]
+                    },
+                    "secondaryObjectives": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "HYPERTROPHY",
+                                "WEIGHT_LOSS",
+                                "BODY_RECOMPOSITION",
+                                "CONDITIONING",
+                                "MUSCULAR_ENDURANCE",
+                                "SPORTS_PERFORMANCE",
+                                "HEALTH",
+                                "MOBILITY"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "target": {
+                        "type": "string"
+                    },
+                    "deadline": {
+                        "type": "string",
+                        "enum": [
+                            "UP_TO_30_DAYS",
+                            "TWO_TO_THREE_MONTHS",
+                            "FOUR_TO_SIX_MONTHS",
+                            "SIX_TO_TWELVE_MONTHS",
+                            "NO_DEADLINE"
+                        ]
+                    },
+                    "birthDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sex": {
+                        "type": "string",
+                        "enum": [
+                            "FEMALE",
+                            "MALE"
+                        ]
+                    },
+                    "heightCm": {
+                        "type": "number"
+                    },
+                    "practiceTime": {
+                        "type": "string",
+                        "enum": [
+                            "NEVER",
+                            "UNDER_3_MONTHS",
+                            "THREE_TO_SIX_MONTHS",
+                            "SIX_TO_TWELVE_MONTHS",
+                            "ONE_TO_TWO_YEARS",
+                            "OVER_2_YEARS"
+                        ]
+                    },
+                    "experienceLevel": {
+                        "type": "string",
+                        "enum": [
+                            "BEGINNER",
+                            "INTERMEDIATE",
+                            "ADVANCED"
+                        ]
+                    },
+                    "currentlyTraining": {
+                        "type": "string",
+                        "enum": [
+                            "REGULARLY",
+                            "IRREGULARLY",
+                            "NOT_TRAINING"
+                        ]
+                    },
+                    "modalities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "STRENGTH_TRAINING",
+                                "FUNCTIONAL_TRAINING",
+                                "RUNNING",
+                                "CYCLING",
+                                "CROSS_TRAINING",
+                                "CALISTHENICS",
+                                "SWIMMING",
+                                "OTHER"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "daysPerWeek": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sessionTime": {
+                        "type": "string",
+                        "enum": [
+                            "UP_TO_30",
+                            "FROM_30_TO_45",
+                            "FROM_45_TO_60",
+                            "FROM_60_TO_90",
+                            "OVER_90"
+                        ]
+                    },
+                    "location": {
+                        "type": "string",
+                        "enum": [
+                            "FULL_GYM",
+                            "CONDO_GYM",
+                            "HOME",
+                            "OUTDOORS",
+                            "MULTIPLE"
+                        ]
+                    },
+                    "equipment": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "DUMBBELLS",
+                                "BARBELL",
+                                "BENCH",
+                                "BANDS",
+                                "PULL_UP_BAR",
+                                "BODYWEIGHT",
+                                "TREADMILL",
+                                "STATIONARY_BIKE",
+                                "WEIGHT_MACHINES",
+                                "PARALLEL_BARS"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "injury": {
+                        "type": "string",
+                        "enum": [
+                            "NO",
+                            "MUSCLE",
+                            "JOINT",
+                            "SPINE",
+                            "OTHER"
+                        ]
+                    },
+                    "injuryDescription": {
+                        "type": "string"
+                    },
+                    "pain": {
+                        "type": "string",
+                        "enum": [
+                            "NO",
+                            "FREQUENTLY",
+                            "OCCASIONALLY"
+                        ]
+                    },
+                    "painDescription": {
+                        "type": "string"
+                    },
+                    "healthConditions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "NONE",
+                                "HYPERTENSION",
+                                "DIABETES",
+                                "HEART",
+                                "RESPIRATORY",
+                                "PREGNANCY",
+                                "OTHER"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "healthConditionDescription": {
+                        "type": "string"
+                    },
+                    "medicalRestriction": {
+                        "type": "string",
+                        "enum": [
+                            "NO",
+                            "YES",
+                            "UNKNOWN"
+                        ]
+                    },
+                    "medicalClearanceConfirmed": {
+                        "type": "boolean"
+                    },
+                    "trainingTypes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "STRENGTH",
+                                "ENDURANCE",
+                                "HIGH_INTENSITY",
+                                "FUNCTIONAL",
+                                "MIXED",
+                                "NO_PREFERENCE"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "muscleGroups": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "CHEST",
+                                "BACK",
+                                "SHOULDERS",
+                                "BICEPS",
+                                "TRICEPS",
+                                "ABS",
+                                "QUADRICEPS",
+                                "HAMSTRINGS",
+                                "GLUTES",
+                                "CALVES",
+                                "BALANCED"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "avoidExercises": {
+                        "type": "string"
+                    },
+                    "split": {
+                        "type": "string",
+                        "enum": [
+                            "FULL_BODY",
+                            "UPPER_LOWER",
+                            "PUSH_PULL_LEGS",
+                            "BY_MUSCLE_GROUP",
+                            "SYSTEM_CHOOSES"
+                        ]
                     }
                 }
             },
@@ -4384,6 +4972,10 @@
                         "format": "uuid"
                     },
                     "workoutId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "templateId": {
                         "type": "string",
                         "format": "uuid"
                     }
@@ -4886,6 +5478,69 @@
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                }
+            },
+            "WorkoutTemplateView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "estimatedMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "provisional": {
+                        "type": "boolean"
+                    },
+                    "goal": {
+                        "type": "string",
+                        "enum": [
+                            "LOSE_WEIGHT",
+                            "GAIN_STRENGTH",
+                            "CONDITIONING"
+                        ]
+                    },
+                    "reality": {
+                        "type": "string",
+                        "enum": [
+                            "HOME_NO_EQUIPMENT",
+                            "GYM",
+                            "SHORT_TIME"
+                        ]
+                    },
+                    "exercises": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkoutTemplateView.ExerciseItem"
+                        }
+                    }
+                }
+            },
+            "WorkoutTemplateView.ExerciseItem": {
+                "properties": {
+                    "exerciseId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "exerciseName": {
+                        "type": "string"
+                    },
+                    "recordingType": {
+                        "type": "string",
+                        "enum": [
+                            "STRENGTH",
+                            "REPETITIONS",
+                            "DURATION",
+                            "DISTANCE_DURATION"
+                        ]
+                    },
+                    "planned": {
+                        "$ref": "#/components/schemas/PlannedParameters"
                     }
                 }
             },
