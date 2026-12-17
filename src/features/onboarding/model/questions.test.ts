@@ -1,8 +1,13 @@
 import {
+  BLOCK_ORDER,
+  BLOCKS,
+  blockSteps,
   canContinue,
   EMPTY_ANSWERS,
   equipmentOptions,
+  firstSteps,
   healthScreening,
+  isBlock,
   maskBrDate,
   OBJECTIVES,
   STEPS,
@@ -23,14 +28,10 @@ describe('onboarding questions', () => {
     expect(OBJECTIVES).toHaveLength(8);
   });
 
-  it('marks as required exactly the questions of OB-03', () => {
-    expect(STEPS.filter((s) => s.required).map((s) => s.id)).toEqual([
+  it('asks the 8 required questions of step 1 before the first workout, in order (ADR 0025, OE-02)', () => {
+    expect(firstSteps(EMPTY_ANSWERS).map((s) => s.id)).toEqual([
       'objective',
       'birthDate',
-      'height',
-      'level',
-      'modalities',
-      'daysPerWeek',
       'sessionTime',
       'location',
       'injury',
@@ -38,6 +39,26 @@ describe('onboarding questions', () => {
       'healthConditions',
       'medicalRestriction',
     ]);
+    expect(STEPS.filter((s) => s.required).map((s) => s.id).sort()).toEqual(firstSteps(EMPTY_ANSWERS).map((s) => s.id).sort());
+  });
+
+  it('splits the other 16 questions into 4 optional blocks (OE-04)', () => {
+    const inBlocks = BLOCK_ORDER.flatMap((b) => BLOCKS[b].ids);
+    expect(inBlocks).toHaveLength(16);
+    expect(new Set([...inBlocks, ...firstSteps(EMPTY_ANSWERS).map((s) => s.id)])).toEqual(new Set(STEPS.map((s) => s.id)));
+    expect(STEPS.filter((s) => inBlocks.includes(s.id)).every((s) => !s.required)).toBe(true);
+    expect(blockSteps('YOU', EMPTY_ANSWERS).map((s) => s.id)).toEqual(['height', 'weight', 'sex']);
+    // Na academia completa, o bloco de rotina não pergunta equipamentos.
+    expect(blockSteps('ROUTINE', answers({ location: 'FULL_GYM' })).map((s) => s.id)).not.toContain('equipment');
+    expect(blockSteps('ROUTINE', answers({ location: 'HOME' })).map((s) => s.id)).toContain('equipment');
+    expect(isBlock('PREFERENCES')).toBe(true);
+    expect(isBlock('BODY')).toBe(false);
+    expect(isBlock(undefined)).toBe(false);
+  });
+
+  it('does not promise that step 2 answers adjust the workout (OE-06)', () => {
+    const whys = BLOCK_ORDER.flatMap((b) => blockSteps(b, answers({ location: 'HOME' }))).map((s) => s.why.toLowerCase());
+    for (const why of whys) expect(why).not.toMatch(/define|volume|ritmo|ajust|adapt/);
   });
 
   it('asks for equipment only outside a full gym', () => {
@@ -53,7 +74,8 @@ describe('onboarding questions', () => {
     expect(canContinue(step('objective'), EMPTY_ANSWERS, today)).toBe(false);
     expect(canContinue(step('objective'), answers({ objective: 'HEALTH' }), today)).toBe(true);
     expect(canContinue(step('secondaryObjectives'), EMPTY_ANSWERS, today)).toBe(true);
-    expect(canContinue(step('modalities'), EMPTY_ANSWERS, today)).toBe(false);
+    expect(canContinue(step('modalities'), EMPTY_ANSWERS, today)).toBe(true);
+    expect(canContinue(step('location'), EMPTY_ANSWERS, today)).toBe(false);
   });
 
   it('validates birth date, height and weight', () => {

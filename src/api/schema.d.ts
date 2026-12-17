@@ -1441,11 +1441,13 @@ export interface components {
             avoidExercises?: string;
             /** @enum {string} */
             split?: "FULL_BODY" | "UPPER_LOWER" | "PUSH_PULL_LEGS" | "BY_MUSCLE_GROUP" | "SYSTEM_CHOOSES";
+            concludedBlocks?: ("YOU" | "EXPERIENCE" | "ROUTINE" | "PREFERENCES")[];
         };
         "OnboardingController.OnboardingResponse": {
             completed?: boolean;
             /** Format: date-time */
             completedAt?: string;
+            pendingBlocks?: ("YOU" | "EXPERIENCE" | "ROUTINE" | "PREFERENCES")[];
             awaitingMedicalClearance?: boolean;
             /** @enum {string} */
             objective?: "HYPERTROPHY" | "WEIGHT_LOSS" | "BODY_RECOMPOSITION" | "CONDITIONING" | "MUSCULAR_ENDURANCE" | "SPORTS_PERFORMANCE" | "HEALTH" | "MOBILITY";

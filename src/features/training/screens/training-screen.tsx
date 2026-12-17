@@ -1,22 +1,25 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { PlanSummary } from '@/api/types';
 import { formatDuration } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
 import { DSScreen, DSText, EmptyState, Icon, IconButton, PillButton, Press, PrimaryButton, RadialTint, useDS } from '@/ui/inoveo';
-import { fixed, fontFamily, radius } from '@/ui/inoveo/tokens';
+import { fixed, fontFamily } from '@/ui/inoveo/tokens';
 
 import { useCurrentSession, usePlan, usePlans, useSessionHistory, useStartSession } from '../api';
+import { StartPill } from '../components/start-pill';
+import { SuggestedWorkoutCard } from '../components/suggested-workout-card';
 import { sessionDay } from '../model/history';
 import { clock, progressText, sessionProgress } from '../model/session-draft';
 
 const sectionTitle = { fontFamily: fontFamily[800], fontSize: 19 } as const;
 
 /**
- * Aba Treino (protótipo, estilo "Rotas"): sessão em andamento ou treino livre, planos e histórico (UC-TR-03..14).
+ * Aba Treino (protótipo, estilo "Rotas"): sessão em andamento, treino sugerido pelo questionário inicial (UC-TR-18),
+ * treino livre, planos e histórico (UC-TR-03..14).
  * `switcher` é o segmentado Treinos · Progresso · Diário, logo abaixo do título.
  */
 export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
@@ -28,7 +31,7 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const now = useNow(1000);
   const session = current.data;
 
-  const begin = (origin: { planId?: string; workoutId?: string }) =>
+  const begin = (origin: { planId?: string; workoutId?: string; templateId?: string }) =>
     start.mutate(origin, { onSuccess: (s) => s.id && router.push(`/session/${s.id}`) });
   const elapsed = clock(session?.startedAt ? (now - new Date(session.startedAt).getTime()) / 1000 : 0);
   const sessions = history.data?.items ?? [];
@@ -85,11 +88,17 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
             <Icon name="play-arrow" size={26} color={c.text.onBrand} />
           </View>
         </Press>
-      ) : (
+      ) : null}
+      <SuggestedWorkoutCard
+        canStart={!session}
+        starting={start.isPending && !!start.variables?.templateId}
+        onStart={(templateId) => begin({ templateId })}
+      />
+      {session ? null : (
         <PrimaryButton
           title="Iniciar treino livre"
           icon="add"
-          loading={start.isPending && !start.variables?.workoutId}
+          loading={start.isPending && !start.variables?.workoutId && !start.variables?.templateId}
           loadingTitle="Preparando…"
           onPress={() => begin({})}
         />
@@ -233,17 +242,7 @@ function PlanCard({
                 {meta}
               </DSText>
             </View>
-            {canStart ? (
-              <Press
-                onPress={() => !starting && onStart(workout.id!)}
-                accessibilityRole="button"
-                accessibilityLabel={`Iniciar ${workout.name}`}
-                accessibilityState={{ busy: loading }}
-                style={{ height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.brand.soft, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-                {loading ? <ActivityIndicator size="small" color={c.brand.primary} /> : <Icon name="play-arrow" size={18} color={c.brand.primary} />}
-                <DSText style={{ fontFamily: fontFamily[800], fontSize: 13, color: c.brand.primary }}>Iniciar</DSText>
-              </Press>
-            ) : null}
+            {canStart ? <StartPill label={`Iniciar ${workout.name}`} loading={loading} onPress={() => !starting && onStart(workout.id!)} /> : null}
           </View>
         );
       })}

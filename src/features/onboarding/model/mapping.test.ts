@@ -56,6 +56,11 @@ describe('onboarding ↔ API', () => {
     expect(toRequest({ ...complete, medicalRestriction: 'UNKNOWN' }, true).medicalClearanceConfirmed).toBe(false);
   });
 
+  it('marca só os blocos da etapa 2 terminados neste envio (ADR 0025)', () => {
+    expect(toRequest(complete).concludedBlocks).toEqual([]);
+    expect(toRequest(complete, false, ['YOU']).concludedBlocks).toEqual(['YOU']);
+  });
+
   it('lê as respostas gravadas de volta para edição', () => {
     const saved: Onboarding = {
       completed: true,

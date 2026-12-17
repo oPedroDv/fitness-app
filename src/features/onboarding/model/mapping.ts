@@ -26,6 +26,7 @@ import {
   SPLITS,
   TRAINING_TYPES,
   type Answers,
+  type Block,
   type DaysPerWeek,
   type StepId,
 } from './questions';
@@ -41,10 +42,11 @@ function heightCm(meters: string): number | undefined {
 const toMeters = (cm: number | undefined) => (cm === undefined ? '' : (cm / 100).toFixed(2).replace('.', ','));
 
 /**
- * Corpo do `PUT`. As descrições só vão quando a resposta indica o problema. `medicalClearanceConfirmed` só vale com
- * restrição médica (OB-08). O peso não vai aqui: é uma medição (PD-18).
+ * Corpo do `PUT`, que substitui todas as respostas. As descrições só vão quando a resposta indica o problema.
+ * `medicalClearanceConfirmed` só vale com restrição médica (OB-08). O peso não vai aqui: é uma medição (PD-18).
+ * `concludedBlocks`: blocos da etapa 2 terminados neste envio (ADR 0025); os já concluídos continuam.
  */
-export function toRequest(a: Answers, medicalClearanceConfirmed = false): OnboardingInput {
+export function toRequest(a: Answers, medicalClearanceConfirmed = false, concludedBlocks: Block[] = []): OnboardingInput {
   const hasCondition = a.healthConditions.some((h) => h !== 'NONE');
   return {
     objective: a.objective,
@@ -74,6 +76,7 @@ export function toRequest(a: Answers, medicalClearanceConfirmed = false): Onboar
     muscleGroups: a.muscleGroups,
     avoidExercises: text(a.avoidExercises),
     split: a.split,
+    concludedBlocks,
   };
 }
 

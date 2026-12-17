@@ -1,8 +1,9 @@
 /**
- * Perguntas do onboarding (ADR 0024 do backend). Regras puras: ordem, obrigatoriedade (OB-03), perguntas que dependem
- * de outras e a triagem de saúde (OB-08). A família do objetivo e a realidade (OB-05) são decididas pelo backend.
+ * Perguntas do onboarding (ADR 0024 e ADR 0025 do backend). Regras puras: as duas etapas (a 1, obrigatória, antes do
+ * primeiro treino; a 2 em blocos opcionais), perguntas que dependem de outras e a triagem de saúde (OB-08). A família
+ * do objetivo e a realidade (OB-05) são decididas pelo backend.
  */
-import type { WorkoutTemplate } from '@/api/types';
+import type { Onboarding } from '@/api/types';
 import type { IconName } from '@/ui/inoveo';
 import { parseBrDate, parseDecimal } from '@/lib/format';
 
@@ -304,21 +305,25 @@ export type Step = {
   visible?: (a: Answers) => boolean;
 };
 
-/** Ordem do OB-02; obrigatórias do OB-03. */
+/**
+ * Todas as perguntas, na ordem da revisão em Conta (por seção). A etapa 1 são as obrigatórias (ADR 0025, OE-02); as
+ * outras são opcionais e vêm nos blocos da etapa 2. Os textos da etapa 2 dizem para que a resposta serve hoje, sem
+ * sugerir ajuste do treino (OE-06, RN-X7).
+ */
 export const STEPS: Step[] = [
   { id: 'objective', section: 'Objetivo', title: 'Qual é o seu principal objetivo?', why: 'É o que define o tipo de treino que vamos sugerir.', required: true },
-  { id: 'secondaryObjectives', section: 'Objetivo', title: 'Tem algum objetivo secundário?', why: `Escolha até ${MAX_SECONDARY_OBJECTIVES}. Ajuda a entender o que mais importa para você.`, required: false },
-  { id: 'target', section: 'Objetivo', title: 'Existe alguma meta específica?', why: 'Guardamos para acompanhar o que é importante para você.', required: false },
-  { id: 'deadline', section: 'Objetivo', title: 'Em quanto tempo gostaria de chegar lá?', why: 'É só uma preferência para organizar o ritmo, não uma promessa de resultado.', required: false },
-  { id: 'birthDate', section: 'Você', title: 'Qual é a sua data de nascimento?', why: 'Considerar características e necessidades da sua faixa etária.', required: true },
-  { id: 'sex', section: 'Você', title: 'Qual é o seu sexo biológico?', why: 'Opcional. Pode ajudar em algumas estimativas fisiológicas.', required: false },
-  { id: 'height', section: 'Você', title: 'Qual é a sua altura?', why: 'Para cálculos antropométricos e o acompanhamento.', required: true },
+  { id: 'secondaryObjectives', section: 'Objetivo', title: 'Tem algum objetivo secundário?', why: `Escolha até ${MAX_SECONDARY_OBJECTIVES}. Fica no seu perfil, junto do objetivo principal.`, required: false },
+  { id: 'target', section: 'Objetivo', title: 'Existe alguma meta específica?', why: 'Fica no seu perfil, para você lembrar do que é importante.', required: false },
+  { id: 'deadline', section: 'Objetivo', title: 'Em quanto tempo gostaria de chegar lá?', why: 'Fica registrado junto da sua meta. Não é uma promessa de resultado.', required: false },
+  { id: 'birthDate', section: 'Você', title: 'Qual é a sua data de nascimento?', why: 'Faz parte do seu perfil. Você pode mudar depois em Conta.', required: true },
+  { id: 'sex', section: 'Você', title: 'Qual é o seu sexo biológico?', why: 'Opcional. Fica só no seu perfil.', required: false },
+  { id: 'height', section: 'Você', title: 'Qual é a sua altura?', why: 'Fica no seu perfil, junto das suas medidas.', required: false },
   { id: 'weight', section: 'Você', title: 'Qual é o seu peso atual?', why: 'Fica como o ponto de partida da sua evolução.', required: false },
-  { id: 'practiceTime', section: 'Experiência', title: 'Há quanto tempo você pratica atividade física regularmente?', why: 'Entender sua adaptação e experiência anterior.', required: false },
-  { id: 'level', section: 'Experiência', title: 'Como você classifica seu nível de experiência?', why: 'Define a complexidade e o volume do treino.', required: true },
-  { id: 'currentlyTraining', section: 'Experiência', title: 'Você está treinando atualmente?', why: 'Para começar no ritmo certo, sem exagero.', required: false },
-  { id: 'modalities', section: 'Experiência', title: 'Qual modalidade você pratica ou quer praticar?', why: 'Pode escolher mais de uma.', required: true },
-  { id: 'daysPerWeek', section: 'Rotina', title: 'Quantos dias por semana você consegue treinar?', why: 'Um treino bom é o que cabe na sua semana.', required: true },
+  { id: 'practiceTime', section: 'Experiência', title: 'Há quanto tempo você pratica atividade física regularmente?', why: 'Aparece em Corpo, no seu histórico de treino.', required: false },
+  { id: 'level', section: 'Experiência', title: 'Como você classifica seu nível de experiência?', why: 'Como você se vê hoje. Fica no seu perfil.', required: false },
+  { id: 'currentlyTraining', section: 'Experiência', title: 'Você está treinando atualmente?', why: 'Aparece em Corpo, no seu histórico de treino.', required: false },
+  { id: 'modalities', section: 'Experiência', title: 'Qual modalidade você pratica ou quer praticar?', why: 'Pode escolher mais de uma.', required: false },
+  { id: 'daysPerWeek', section: 'Rotina', title: 'Quantos dias por semana você consegue treinar?', why: 'Fica no seu perfil, como referência da sua rotina.', required: false },
   { id: 'sessionTime', section: 'Rotina', title: 'Quanto tempo você tem por treino?', why: 'Para o treino caber no tempo que você tem.', required: true },
   { id: 'location', section: 'Rotina', title: 'Onde você pretende treinar?', why: 'Os exercícios dependem do lugar.', required: true },
   {
@@ -337,12 +342,41 @@ export const STEPS: Step[] = [
   { id: 'trainingTypes', section: 'Preferências', title: 'Que tipo de treino você prefere?', why: 'Pode escolher mais de um.', required: false },
   { id: 'muscleGroups', section: 'Preferências', title: 'Quer priorizar algum grupo muscular?', why: 'Pode escolher mais de um.', required: false },
   { id: 'avoidExercises', section: 'Preferências', title: 'Tem exercícios que você prefere evitar?', why: 'Opcional. Escreva do seu jeito.', required: false },
-  { id: 'split', section: 'Preferências', title: 'Como prefere dividir seus treinos?', why: 'Se não souber, deixe com a gente.', required: false },
+  { id: 'split', section: 'Preferências', title: 'Como prefere dividir seus treinos?', why: 'Se não souber, pode pular.', required: false },
 ];
 
 export function visibleSteps(a: Answers): Step[] {
   return STEPS.filter((s) => !s.visible || s.visible(a));
 }
+
+const stepsOf = (ids: readonly StepId[], a: Answers): Step[] =>
+  ids.map((id) => STEPS.find((s) => s.id === id)!).filter((s) => !s.visible || s.visible(a));
+
+/** Etapa 1 (ADR 0025, OE-02): o que escolhe o treino e o que a segurança exige, nesta ordem. */
+const FIRST_STEP: StepId[] = ['objective', 'birthDate', 'sessionTime', 'location', 'injury', 'pain', 'healthConditions', 'medicalRestriction'];
+
+export function firstSteps(a: Answers): Step[] {
+  return stepsOf(FIRST_STEP, a);
+}
+
+/** Blocos da etapa 2 (OE-04), como a API os nomeia. */
+export type Block = NonNullable<Onboarding['pendingBlocks']>[number];
+
+export const BLOCK_ORDER: Block[] = ['YOU', 'EXPERIENCE', 'ROUTINE', 'PREFERENCES'];
+
+export const BLOCKS: Record<Block, { title: string; ids: StepId[] }> = {
+  YOU: { title: 'Você', ids: ['height', 'weight', 'sex'] },
+  EXPERIENCE: { title: 'Experiência', ids: ['level', 'practiceTime', 'currentlyTraining', 'modalities'] },
+  ROUTINE: { title: 'Rotina e metas', ids: ['daysPerWeek', 'equipment', 'secondaryObjectives', 'target', 'deadline'] },
+  PREFERENCES: { title: 'Preferências', ids: ['trainingTypes', 'muscleGroups', 'avoidExercises', 'split'] },
+};
+
+/** Perguntas do bloco; equipamentos só aparecem fora da academia completa. */
+export function blockSteps(block: Block, a: Answers): Step[] {
+  return stepsOf(BLOCKS[block].ids, a);
+}
+
+export const isBlock = (value: unknown): value is Block => typeof value === 'string' && (BLOCK_ORDER as string[]).includes(value);
 
 /** Escolha múltipla com uma opção exclusiva ("Nenhuma", "Não tenho preferência"…): ela desmarca as outras e vice-versa. */
 export function toggle<V extends string>(values: V[], value: V, exclusive?: V, max?: number): V[] {
@@ -402,22 +436,6 @@ export function canContinue(step: Step, a: Answers, today: string): boolean {
   if (!isAnswered(step.id, a)) return !step.required;
   return stepError(step.id, a, today) === undefined;
 }
-
-/** Família do treino pronto sugerido (OB-05), como a API devolve. */
-export type ObjectiveFamily = NonNullable<WorkoutTemplate['goal']>;
-export const FAMILY_LABEL: Record<ObjectiveFamily, string> = {
-  GAIN_STRENGTH: 'Ganhar força',
-  LOSE_WEIGHT: 'Emagrecer',
-  CONDITIONING: 'Condicionamento',
-};
-
-/** Realidade do treino pronto sugerido (OB-05), como a API devolve. */
-export type Reality = NonNullable<WorkoutTemplate['reality']>;
-export const REALITY_LABEL: Record<Reality, string> = {
-  SHORT_TIME: 'Pouco tempo',
-  GYM: 'Academia',
-  HOME_NO_EQUIPMENT: 'Casa, sem equipamento',
-};
 
 /**
  * Triagem de saúde (OB-08). `clearanceRequired`: restrição médica declarada, o treino só aparece depois de "Já tenho

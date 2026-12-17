@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useAccount } from '@/features/account';
 import { CommunityHomeCard } from '@/features/community';
 import { useDailyMeals } from '@/features/nutrition';
+import { ProfileCompletionCard } from '@/features/onboarding';
 import { useMeasurements } from '@/features/progress';
 import { clock, progressText, sessionProgress, useCurrentSession, useStartSession, useWeeklySummary } from '@/features/training';
 import { formatNumber, localDate } from '@/lib/format';
@@ -115,6 +116,8 @@ export function HomeScreen() {
         onStart={startToday}
         onOpen={() => router.push('/training')}
       />
+
+      <ProfileCompletionCard />
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <MetricCard

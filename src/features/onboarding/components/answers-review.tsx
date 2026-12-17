@@ -93,7 +93,7 @@ export function AnswersReview({ saved, onClose }: { saved: Onboarding; onClose: 
       }>
       <Title title="Questionário inicial" />
       <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22, marginTop: -8 }}>
-        Suas respostas escolhem o treino sugerido. Toque em uma para mudar.
+        Objetivo, tempo, local e saúde escolhem o treino sugerido; as outras ficam no seu perfil. Toque em uma para mudar.
       </DSText>
 
       {saved.awaitingMedicalClearance ? (

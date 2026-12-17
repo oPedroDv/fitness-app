@@ -13,6 +13,7 @@ import { DSText, Icon, LinearProgress, PrimaryButton, SecondaryButton, TextButto
 
 import { useOnboarding, useSaveOnboarding } from '../api';
 import { AnswersReview } from '../components/answers-review';
+import { BlockFlow } from '../components/block-flow';
 import { Frame, Title } from '../components/frame';
 import { StepBody } from '../components/step-body';
 import { SuggestionResult } from '../components/suggestion-result';
@@ -20,11 +21,13 @@ import { fromProfile, stepOfField, toRequest } from '../model/mapping';
 import {
   canContinue,
   EMPTY_ANSWERS,
+  firstSteps,
   healthScreening,
   isAnswered,
+  isBlock,
   stepError,
-  visibleSteps,
   type Answers,
+  type Block,
   type StepId,
 } from '../model/questions';
 
@@ -40,9 +43,9 @@ function destination(next: string | undefined): Href {
 }
 
 /**
- * Onboarding (ADR 0024 do backend). Na primeira entrada: uma pergunta por tela (OB-02), retomada do ponto em que parou
- * (OB-01), orientação de saúde (OB-08), envio único e o treino sugerido. Depois de concluído, a mesma rota abre a
- * revisão das respostas (Conta).
+ * Onboarding (ADR 0024 e ADR 0025 do backend). Na primeira entrada, a etapa 1: uma pergunta por tela, retomada do ponto
+ * em que parou (OB-01), orientação de saúde (OB-08), envio único e o treino sugerido. Depois de concluída, a mesma rota
+ * abre um bloco da etapa 2 (`?block=`, pelo cartão do Início) ou a revisão das respostas (Conta).
  */
 export function OnboardingScreen() {
   const { c } = useDS();
@@ -76,13 +79,18 @@ export function OnboardingScreen() {
 }
 
 function OnboardingContent({ saved, userId, profile }: { saved: Onboarding; userId: string; profile?: Profile }) {
-  const { next } = useLocalSearchParams<{ next?: string }>();
+  const { next, block: blockParam } = useLocalSearchParams<{ next?: string; block?: string }>();
   // Decidido na abertura: concluir o fluxo não troca a tela pela revisão.
-  const [mode, setMode] = useState<'flow' | 'review'>(saved.completed ? 'review' : 'flow');
+  const [mode, setMode] = useState<'flow' | 'review' | 'block'>(saved.completed ? (isBlock(blockParam) ? 'block' : 'review') : 'flow');
+  const [block, setBlock] = useState<Block | undefined>(isBlock(blockParam) ? blockParam : undefined);
   const leave = () => router.replace(destination(next));
+  const close = (fallback: Href) => (router.canGoBack() ? router.back() : router.replace(fallback));
 
+  if (mode === 'block' && block) {
+    return <BlockFlow key={block} saved={saved} block={block} onNext={setBlock} onClose={() => close('/')} />;
+  }
   if (mode === 'review') {
-    return <AnswersReview saved={saved} onClose={() => (router.canGoBack() ? router.back() : router.replace('/account'))} />;
+    return <AnswersReview saved={saved} onClose={() => close('/account')} />;
   }
   return <FirstRun userId={userId} prefill={fromProfile(profile)} onLeave={leave} onReview={() => setMode('review')} />;
 }
@@ -110,8 +118,15 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
     readUserDraft<Draft>('onboarding', userId).then((draft) => {
       if (!active) return;
       if (draft) {
-        setAnswers({ ...EMPTY_ANSWERS, ...draft.answers });
-        setStepId(draft.stepId);
+        const restored = { ...EMPTY_ANSWERS, ...draft.answers };
+        setAnswers(restored);
+        // Rascunho do questionário antigo (ADR 0024) parado numa pergunta que agora é da etapa 2: volta à primeira
+        // pergunta da etapa 1 sem resposta.
+        const list = firstSteps(restored);
+        const resume = list.some((s) => s.id === draft.stepId)
+          ? draft.stepId
+          : (list.find((s) => !isAnswered(s.id, restored))?.id ?? list[list.length - 1].id);
+        setStepId(resume);
       }
       setPhase('questions');
     });
@@ -126,19 +141,22 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
     return () => clearTimeout(timer);
   }, [answers, stepId, phase, userId]);
 
-  const steps = visibleSteps(answers);
+  const steps = firstSteps(answers);
   const index = Math.max(0, steps.findIndex((s) => s.id === stepId));
   const step = steps[index];
 
-  /** Envio único: perfil, respostas e triagem; depois o peso, como medição (PD-18). */
-  const submit = async (clearanceConfirmed: boolean) => {
+  /**
+   * Envio único: perfil, respostas e triagem; depois o peso, como medição (PD-18). Recebe as respostas porque a última
+   * pergunta avança sozinha, antes de o estado refletir a escolha.
+   */
+  const submit = async (a: Answers, clearanceConfirmed: boolean) => {
     setServerError(undefined);
     setSubmitting(true);
     try {
-      await save.mutateAsync(toRequest(answers, clearanceConfirmed));
+      await save.mutateAsync(toRequest(a, clearanceConfirmed));
     } catch (error) {
       const field = error instanceof ApiError ? Object.keys(error.fieldErrors)[0] : undefined;
-      const target = field ? stepOfField(field, visibleSteps(answers)) : undefined;
+      const target = field ? stepOfField(field, firstSteps(a)) : undefined;
       setServerError({ step: target, message: messageOf(error) ?? '' });
       if (target) {
         setStepId(target);
@@ -147,7 +165,7 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
       setSubmitting(false);
       return;
     }
-    const kg = parseDecimal(answers.weight).value;
+    const kg = parseDecimal(a.weight).value;
     if (kg !== undefined) {
       await recordWeight.mutateAsync({ metricCode: 'BODY_WEIGHT', value: kg }).catch(() => setWeightFailed(true));
     }
@@ -158,11 +176,11 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
 
   const finishQuestions = (a: Answers) => {
     if (healthScreening(a).orientation) setPhase('orientation');
-    else void submit(false);
+    else void submit(a, false);
   };
 
   const goNext = (a: Answers = answers) => {
-    const list = visibleSteps(a);
+    const list = firstSteps(a);
     const i = list.findIndex((s) => s.id === stepId);
     if (i < list.length - 1) setStepId(list[i + 1].id);
     else finishQuestions(a);
@@ -235,11 +253,11 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
             {footerError}
             {clearanceRequired ? (
               <>
-                <PrimaryButton title="Já tenho liberação" loading={submitting} onPress={() => submit(true)} />
-                <SecondaryButton title="Vou buscar orientação" disabled={submitting} onPress={() => submit(false)} />
+                <PrimaryButton title="Já tenho liberação" loading={submitting} onPress={() => submit(answers, true)} />
+                <SecondaryButton title="Vou buscar orientação" disabled={submitting} onPress={() => submit(answers, false)} />
               </>
             ) : (
-              <PrimaryButton title="Entendi" loading={submitting} onPress={() => submit(false)} />
+              <PrimaryButton title="Entendi" loading={submitting} onPress={() => submit(answers, false)} />
             )}
           </View>
         }>

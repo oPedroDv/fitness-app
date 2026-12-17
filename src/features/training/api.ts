@@ -160,6 +160,7 @@ function useInvalidateSessions() {
       client.invalidateQueries({ queryKey: ['plans'] }),
       client.invalidateQueries({ queryKey: ['last-performance'] }),
       client.invalidateQueries({ queryKey: ['exercise-evolution'] }),
+      client.invalidateQueries({ queryKey: ['workout-suggestion'] }),
     ]);
 }
 
@@ -198,5 +199,17 @@ export function useDeleteSession() {
   return useMutation({
     mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/sessions/{id}', { params: { path: { id } } })),
     onSuccess: invalidate,
+  });
+}
+
+/**
+ * UC-TR-18: o treino pronto da combinação do onboarding. 409 `medical_clearance_required` enquanto a liberação não
+ * for confirmada; 404 quando ainda não há treino disponível (os provisórios ficam desligados em produção).
+ */
+export function useWorkoutSuggestion(enabled = true) {
+  return useQuery({
+    queryKey: ['workout-suggestion'],
+    queryFn: () => unwrap(api.GET('/api/v1/workout-templates/suggestion')),
+    enabled,
   });
 }

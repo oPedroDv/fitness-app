@@ -2,11 +2,9 @@ import { router } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 
 import { ApiError, messageOf } from '@/api/errors';
-import { describePlanned, useStartSession } from '@/features/training';
+import { describePlanned, FAMILY_LABEL, REALITY_LABEL, useStartSession, useWorkoutSuggestion } from '@/features/training';
 import { Card, DSText, PrimaryButton, SecondaryButton, TextButton, useDS } from '@/ui/inoveo';
 
-import { useWorkoutSuggestion } from '../api';
-import { FAMILY_LABEL, REALITY_LABEL } from '../model/questions';
 import { Frame, Notice, Title } from './frame';
 
 export const CAUTION_NOTICE = 'Respeite seus limites. Se sentir dor ou desconforto, pare e procure orientação profissional.';

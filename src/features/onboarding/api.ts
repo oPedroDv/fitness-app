@@ -23,15 +23,3 @@ export function useSaveOnboarding() {
     },
   });
 }
-
-/**
- * UC-TR-18: o treino pronto da combinação do onboarding. 409 `medical_clearance_required` enquanto a liberação não
- * for confirmada; 404 quando ainda não há treino disponível (os provisórios ficam desligados em produção).
- */
-export function useWorkoutSuggestion(enabled = true) {
-  return useQuery({
-    queryKey: ['workout-suggestion'],
-    queryFn: () => unwrap(api.GET('/api/v1/workout-templates/suggestion')),
-    enabled,
-  });
-}

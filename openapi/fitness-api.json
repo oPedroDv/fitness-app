@@ -4274,6 +4274,19 @@
                             "BY_MUSCLE_GROUP",
                             "SYSTEM_CHOOSES"
                         ]
+                    },
+                    "concludedBlocks": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "YOU",
+                                "EXPERIENCE",
+                                "ROUTINE",
+                                "PREFERENCES"
+                            ]
+                        },
+                        "uniqueItems": true
                     }
                 }
             },
@@ -4285,6 +4298,18 @@
                     "completedAt": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "pendingBlocks": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "YOU",
+                                "EXPERIENCE",
+                                "ROUTINE",
+                                "PREFERENCES"
+                            ]
+                        }
                     },
                     "awaitingMedicalClearance": {
                         "type": "boolean"
