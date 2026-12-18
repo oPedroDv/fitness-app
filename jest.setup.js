@@ -50,3 +50,9 @@ jest.mock('react-native-reanimated', () => {
     FadeOut: layoutAnimation,
   };
 });
+
+// Vidro só no iPhone: nos testes, sem o módulo nativo (GlassView e GlassContainer viram View).
+jest.mock('expo-glass-effect', () => {
+  const { View } = require('react-native');
+  return { GlassView: View, GlassContainer: View, isLiquidGlassAvailable: () => false, isGlassEffectAPIAvailable: () => false };
+});
