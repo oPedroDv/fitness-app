@@ -7,10 +7,23 @@ import { useDS } from './theme';
 import { fixed, fontFamily } from './tokens';
 
 /**
- * Barra de progresso: trilho `surface.elevated`, preenchimento `brand.primary` (ou `color`), altura 5–6 e raio 3. O
- * preenchimento cresce até o valor em 1 s, `cubic-bezier(.2,.8,.2,1)`, ao aparecer e a cada mudança (protótipo).
+ * Barra de progresso: trilho `layer.raised` (ADR 0004; ou `trackColor`), preenchimento
+ * `brand.primary` (ou `color`), altura 5–6 e raio 3. O preenchimento cresce até o valor em 1 s,
+ * `cubic-bezier(.2,.8,.2,1)`, ao aparecer e a cada mudança (protótipo).
  */
-export function LinearProgress({ percent, height = 6, color, accessibilityLabel }: { percent: number; height?: 5 | 6; color?: string; accessibilityLabel?: string }) {
+export function LinearProgress({
+  percent,
+  height = 6,
+  color,
+  trackColor,
+  accessibilityLabel,
+}: {
+  percent: number;
+  height?: 5 | 6;
+  color?: string;
+  trackColor?: string;
+  accessibilityLabel?: string;
+}) {
   const { c } = useDS();
   const value = Math.max(0, Math.min(100, percent));
   const [width] = useState(() => new Animated.Value(0));
@@ -23,7 +36,7 @@ export function LinearProgress({ percent, height = 6, color, accessibilityLabel 
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(value) }}
-      style={{ height, borderRadius: 3, backgroundColor: c.surface.elevated, overflow: 'hidden' }}>
+      style={{ height, borderRadius: 3, backgroundColor: trackColor ?? c.layer.raised, overflow: 'hidden' }}>
       <Animated.View
         style={{
           height: '100%',
@@ -37,7 +50,7 @@ export function LinearProgress({ percent, height = 6, color, accessibilityLabel 
 }
 
 /**
- * Anel de progresso (protótipo): 96 de lado, raio 42, traço 8 arredondado, trilho `surface.elevated` e o arco em
+ * Anel de progresso (protótipo): 96 de lado, raio 42, traço 8 arredondado, trilho `layer.raised` e o arco em
  * degradê #A6E8B7 → #4FA867. No centro, o valor (22·700) e a legenda (10).
  */
 export function CircularProgress({ percent, label, caption, size = 96, accessibilityLabel }: { percent: number; label: string; caption?: string; size?: number; accessibilityLabel?: string }) {
@@ -59,7 +72,7 @@ export function CircularProgress({ percent, label, caption, size = 96, accessibi
             <Stop offset="1" stopColor={fixed.ringGradient[1]} />
           </LinearGradient>
         </Defs>
-        <Circle cx="50" cy="50" r="42" fill="none" stroke={c.surface.elevated} strokeWidth="8" />
+        <Circle cx="50" cy="50" r="42" fill="none" stroke={c.layer.raised} strokeWidth="8" />
         <Circle
           cx="50"
           cy="50"

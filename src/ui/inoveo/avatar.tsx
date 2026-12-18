@@ -3,8 +3,23 @@ import { Image, Text, View } from 'react-native';
 import { useDS } from './theme';
 import { fontFamily } from './tokens';
 
-/** Avatar redondo: foto, ou iniciais em `brand.primary` sobre `surface.elevated`, borda `border.strong` (protótipo). */
-export function Avatar({ initials, uri, size = 44, accessibilityLabel }: { initials: string; uri?: string; size?: number; accessibilityLabel?: string }) {
+/**
+ * Avatar redondo: foto, ou iniciais sobre `layer.raised`, borda `border.strong` (protótipo). Iniciais em
+ * `text.secondary` (ADR 0004); `tone="brand"` as deixa em `brand.primary`.
+ */
+export function Avatar({
+  initials,
+  uri,
+  size = 44,
+  accessibilityLabel,
+  tone = 'neutral',
+}: {
+  initials: string;
+  uri?: string;
+  size?: number;
+  accessibilityLabel?: string;
+  tone?: 'brand' | 'neutral';
+}) {
   const { c } = useDS();
   return (
     <View
@@ -18,7 +33,7 @@ export function Avatar({ initials, uri, size = 44, accessibilityLabel }: { initi
         overflow: 'hidden',
         borderWidth: 1,
         borderColor: c.border.strong,
-        backgroundColor: c.surface.elevated,
+        backgroundColor: c.layer.raised,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
@@ -26,7 +41,7 @@ export function Avatar({ initials, uri, size = 44, accessibilityLabel }: { initi
         <Image source={{ uri }} style={{ width: size, height: size }} />
       ) : (
         // Iniciais 14·700 no tamanho 44 (protótipo); proporcionais nos outros tamanhos.
-        <Text style={{ fontFamily: fontFamily[700], fontSize: Math.round((size * 14) / 44), color: c.brand.primary }}>
+        <Text style={{ fontFamily: fontFamily[700], fontSize: Math.round((size * 14) / 44), color: tone === 'brand' ? c.brand.primary : c.text.secondary }}>
           {initials.slice(0, 2).toUpperCase()}
         </Text>
       )}

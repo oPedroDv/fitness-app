@@ -6,8 +6,7 @@ import { bannerMessage, fieldError } from '@/api/errors';
 import type { Goal, GoalType } from '@/api/types';
 import { formatDate, formatValue, parseBrDate, parseDecimal, toBrDate, toInput } from '@/lib/format';
 import { useToast } from '@/ui';
-import { ChipGroup, DSScreen, DSStackHeader, DSText, Press, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
-import { fontFamily, radius } from '@/ui/inoveo/tokens';
+import { Card, ChipGroup, ds, DSScreen, DSStackHeader, DSText, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useCloseGoal, useCreateGoal, useGoal, useGoalProgress, useMetrics, useUpdateGoal } from '../api';
 import { GoalCard } from '../components/goal-card';
@@ -23,7 +22,7 @@ export function GoalEditorScreen() {
   if (id && existing.isPending) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background.primary, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={c.brand.primary} />
+        <ActivityIndicator color={c.text.secondary} />
       </View>
     );
   }
@@ -32,7 +31,6 @@ export function GoalEditorScreen() {
 }
 
 function Editor({ id, goal }: { id?: string; goal?: Goal }) {
-  const { c } = useDS();
   const toast = useToast();
   const confirm = useConfirm();
   const metrics = useMetrics();
@@ -95,12 +93,11 @@ function Editor({ id, goal }: { id?: string; goal?: Goal }) {
   const p = progress.data;
 
   const failure = bannerMessage(save.error, shown) ?? close.error?.message;
-  const label = { fontFamily: fontFamily[600], fontSize: 13, color: c.text.secondary } as const;
 
   return (
     <DSScreen
-      padding={20}
-      gap={16}
+      padding={ds.layout.screenMargin}
+      gap={ds.spacing.lg}
       bottomInset={40}
       header={
         <DSStackHeader
@@ -112,34 +109,44 @@ function Editor({ id, goal }: { id?: string; goal?: Goal }) {
         />
       }>
       {id && goal?.target ? (
-        <View style={{ backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, borderRadius: 20, padding: 16, gap: 4 }}>
-          <DSText style={label}>Acompanhamento pelas medições</DSText>
+        <Card level="standard" style={{ gap: ds.spacing.xs }}>
+          <DSText variant="overline">Acompanhamento pelas medições</DSText>
           {p?.hasData ? (
-            <DSText numeric style={{ fontSize: 14 }}>
+            <DSText variant="text" numeric>
               {`Início ${formatValue(p.initial?.value, p.unit)} (${formatDate(p.initial?.measuredAt)}) · Atual ${formatValue(p.current?.value, p.unit)} (${formatDate(p.current?.measuredAt)})`}
             </DSText>
           ) : (
-            <DSText tone="secondary" style={{ fontSize: 14 }}>Ainda não há medições desta métrica desde a criação do objetivo.</DSText>
+            <DSText variant="text" tone="secondary">
+              Ainda não há medições desta métrica desde a criação do objetivo.
+            </DSText>
           )}
-        </View>
+        </Card>
       ) : null}
 
       <TextField label="Objetivo" value={title} onChangeText={setTitle} placeholder="Ex.: Chegar a 80 kg" error={error('title')} />
-      <View style={{ gap: 8 }}>
-        <DSText style={label}>Tipo</DSText>
+      <View style={{ gap: ds.spacing.sm }}>
+        <DSText variant="meta">Tipo</DSText>
         <ChipGroup options={TYPES} value={type} onChange={setType} />
-        {error('type') ? <DSText variant="caption" tone="error">{error('type')}</DSText> : null}
+        {error('type') ? (
+          <DSText variant="meta" tone="error">
+            {error('type')}
+          </DSText>
+        ) : null}
       </View>
-      <View style={{ gap: 8 }}>
-        <DSText style={label}>Medição acompanhada</DSText>
+      <View style={{ gap: ds.spacing.sm }}>
+        <DSText variant="meta">Medição acompanhada</DSText>
         <ChipGroup
           options={[{ value: '', label: 'Nenhuma' }, ...(metrics.data ?? []).map((m) => ({ value: m.code!, label: m.name! }))]}
           value={metricCode}
           onChange={setMetricCode}
         />
-        {error('target.metricCode') ? <DSText variant="caption" tone="error">{error('target.metricCode')}</DSText> : null}
+        {error('target.metricCode') ? (
+          <DSText variant="meta" tone="error">
+            {error('target.metricCode')}
+          </DSText>
+        ) : null}
       </View>
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+      <View style={{ flexDirection: 'row', gap: ds.spacing.md, alignItems: 'flex-start' }}>
         {metricCode ? (
           <View style={{ flex: 1, minWidth: 0 }}>
             <TextField
@@ -166,21 +173,22 @@ function Editor({ id, goal }: { id?: string; goal?: Goal }) {
       </View>
       <TextField label="Descrição (opcional)" value={description} onChangeText={setDescription} multiline error={error('description')} />
 
-      {failure ? <DSText variant="caption" tone="error">{failure}</DSText> : null}
+      {failure ? (
+        <DSText variant="meta" tone="error">
+          {failure}
+        </DSText>
+      ) : null}
       {id ? (
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-          <Press
-            onPress={() => closeAs('complete')}
-            disabled={close.isPending}
-            accessibilityRole="button"
+        <View style={{ flexDirection: 'row', gap: ds.spacing.md, marginTop: ds.spacing.xl }}>
+          <SecondaryButton
+            title="Concluir"
+            icon="check"
             accessibilityLabel="Concluir objetivo"
-            style={{ flex: 1, height: 48, borderRadius: radius.pill, backgroundColor: c.brand.soft, alignItems: 'center', justifyContent: 'center' }}>
-            {close.isPending && close.variables === 'complete' ? (
-              <ActivityIndicator color={c.brand.primary} />
-            ) : (
-              <DSText style={{ fontFamily: fontFamily[800], fontSize: 14, color: c.brand.primary }}>Concluir</DSText>
-            )}
-          </Press>
+            disabled={close.isPending}
+            loading={close.isPending && close.variables === 'complete'}
+            onPress={() => closeAs('complete')}
+            style={{ flex: 1 }}
+          />
           <SecondaryButton
             title="Abandonar"
             accessibilityLabel="Abandonar objetivo"
@@ -196,10 +204,10 @@ function Editor({ id, goal }: { id?: string; goal?: Goal }) {
 
 function ClosedGoal({ goal }: { goal: Goal }) {
   return (
-    <DSScreen padding={20} gap={16} header={<DSStackHeader onBack={() => router.back()} title="Objetivo" />}>
+    <DSScreen padding={ds.layout.screenMargin} gap={ds.layout.groupGap} header={<DSStackHeader onBack={() => router.back()} title="Objetivo" />}>
       <GoalCard goal={goal} static />
-      {goal.description ? <DSText style={{ fontSize: 15 }}>{goal.description}</DSText> : null}
-      <DSText tone="secondary" style={{ fontSize: 14 }}>
+      {goal.description ? <DSText variant="text">{goal.description}</DSText> : null}
+      <DSText variant="meta">
         {`${GOAL_STATUS[goal.status!]}. Objetivos encerrados ficam no histórico e não podem ser editados nem reabertos.`}
       </DSText>
     </DSScreen>

@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
-import { DSScreen, DSStackHeader, DSText, useDS } from '@/ui/inoveo';
+import { DSScreen, DSStackHeader, ds, EmptyState, useDS } from '@/ui/inoveo';
 
 import { usePost } from '../api';
 import { CommentsSheet } from '../components/comments-sheet';
@@ -20,8 +20,8 @@ export function PostScreen() {
 
   return (
     <DSScreen
-      padding={20}
-      gap={16}
+      padding={ds.layout.screenMargin}
+      gap={ds.layout.groupGap}
       header={<DSStackHeader onBack={back} title="Publicação" />}
       overlay={
         post.data ? (
@@ -31,11 +31,9 @@ export function PostScreen() {
           </>
         ) : null
       }>
-      {post.isPending ? <ActivityIndicator color={c.brand.primary} /> : null}
+      {post.isPending ? <ActivityIndicator color={c.text.secondary} /> : null}
       {post.isError ? (
-        <DSText tone="secondary" style={{ textAlign: 'center', paddingVertical: 20 }}>
-          Esta publicação não existe mais ou não está visível para você.
-        </DSText>
+        <EmptyState icon="visibility-off" title="Publicação indisponível" message="Esta publicação não existe mais ou não está visível para você." />
       ) : null}
       {post.data ? <PostCard post={post.data} onComment={() => setCommentsOpen(true)} onMore={() => setMenuOpen(true)} /> : null}
     </DSScreen>

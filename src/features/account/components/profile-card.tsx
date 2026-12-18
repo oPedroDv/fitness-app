@@ -5,8 +5,7 @@ import { bannerMessage, fieldError } from '@/api/errors';
 import type { Profile, ProfileModality as Modality } from '@/api/types';
 import { parseBrDate, toBrDate } from '@/lib/format';
 import { useToast } from '@/ui';
-import { ChipGroup, DSText, PrimaryButton, SegmentedControl, TextField, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { Card, ChipGroup, DSText, ds, PrimaryButton, SegmentedControl, TextField } from '@/ui/inoveo';
 
 import { useSaveProfile } from '../api';
 import { cmToMeters, EXPERIENCE_LEVEL, metersToCm, MODALITY, SEX, type Level, type Sex } from '../model/profile';
@@ -20,7 +19,6 @@ const SEXES = [
 
 /** UC-PR-01/03: perfil (modalidades, nível, altura; nascimento e sexo opcionais). Use com `key` do perfil carregado. */
 export function ProfileCard({ profile }: { profile: Profile | undefined }) {
-  const { c } = useDS();
   const toast = useToast();
   const save = useSaveProfile();
   const p = profile?.configured ? profile : undefined;
@@ -56,13 +54,17 @@ export function ProfileCard({ profile }: { profile: Profile | undefined }) {
   };
   const error = (field: string) => localErrors[field] ?? fieldError(save.error, field);
 
-  const label = { fontFamily: fontFamily[600], fontSize: 13, color: c.text.secondary } as const;
-  const err = (message?: string) => (message ? <DSText variant="caption" tone="error">{message}</DSText> : null);
+  const err = (message?: string) =>
+    message ? (
+      <DSText variant="meta" tone="error">
+        {message}
+      </DSText>
+    ) : null;
 
   return (
-    <View style={{ backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, borderRadius: 22, padding: 16, gap: 16 }}>
-      <View style={{ gap: 8 }}>
-        <DSText style={label}>Modalidades que pratica</DSText>
+    <Card level="standard" style={{ gap: ds.spacing.lg }}>
+      <View style={{ gap: ds.spacing.sm }}>
+        <DSText variant="meta">Modalidades que pratica</DSText>
         <ChipGroup
           options={MODALITIES}
           values={modalities}
@@ -70,12 +72,12 @@ export function ProfileCard({ profile }: { profile: Profile | undefined }) {
         />
         {err(error('modalities'))}
       </View>
-      <View style={{ gap: 8 }}>
-        <DSText style={label}>Nível de experiência</DSText>
+      <View style={{ gap: ds.spacing.sm }}>
+        <DSText variant="meta">Nível de experiência</DSText>
         <SegmentedControl options={LEVELS} value={level} onChange={(v) => edit(setLevel)(v)} accessibilityLabel="Nível de experiência" />
         {err(error('experienceLevel'))}
       </View>
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+      <View style={{ flexDirection: 'row', gap: ds.spacing.md, alignItems: 'flex-start' }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <TextField label="Altura (m)" value={height} onChangeText={edit(setHeight)} keyboardType="decimal-pad" placeholder="1,75" error={error('heightCm')} />
         </View>
@@ -90,13 +92,13 @@ export function ProfileCard({ profile }: { profile: Profile | undefined }) {
           />
         </View>
       </View>
-      <View style={{ gap: 8 }}>
-        <DSText style={label}>Sexo (opcional)</DSText>
+      <View style={{ gap: ds.spacing.sm }}>
+        <DSText variant="meta">Sexo (opcional)</DSText>
         <SegmentedControl options={SEXES} value={sex} onChange={(v) => edit(setSex)(v)} accessibilityLabel="Sexo" />
         {err(error('sex'))}
       </View>
       {err(bannerMessage(save.error, ['modalities', 'experienceLevel', 'heightCm', 'birthDate', 'sex']))}
       {dirty || !p ? <PrimaryButton size="md" title="Salvar perfil" onPress={submit} loading={save.isPending} loadingTitle="Salvando…" /> : null}
-    </View>
+    </Card>
   );
 }

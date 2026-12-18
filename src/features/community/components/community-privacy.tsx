@@ -1,8 +1,5 @@
-import { View } from 'react-native';
-
 import { useToast } from '@/ui';
-import { DSText, Toggle, useConfirm, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { Card, CardHeader, ds, Toggle, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useAuthorizations, useComposer } from '../api';
 
@@ -32,8 +29,8 @@ export function CommunityPrivacy() {
   };
 
   return (
-    <View style={{ backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, borderRadius: 22, padding: 16, gap: 14 }}>
-      <DSText style={{ fontFamily: fontFamily[700], fontSize: 15 }}>Comunidade</DSText>
+    <Card level="standard" style={{ gap: ds.spacing.xs }}>
+      <CardHeader icon="group" iconColor={c.data.community} title="Comunidade" />
       <Toggle
         value={open}
         onChange={toggleOpen}
@@ -48,6 +45,6 @@ export function CommunityPrivacy() {
         label="Compartilhar meus números"
         detail="Peso, treinos e conformidade, só os que você escolher"
       />
-    </View>
+    </Card>
   );
 }

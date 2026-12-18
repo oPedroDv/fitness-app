@@ -3,11 +3,10 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DSText, Icon, IconButton, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
 
 export function Title({ title }: { title: string }) {
   return (
-    <DSText accessibilityRole="header" style={{ fontFamily: fontFamily[800], fontSize: 28, letterSpacing: 28 * -0.02, lineHeight: 34 }}>
+    <DSText accessibilityRole="header" variant="pageTitle">
       {title}
     </DSText>
   );
@@ -59,7 +58,9 @@ export function Notice({ children }: { children: ReactNode }) {
   return (
     <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, backgroundColor: c.feedback.errorSoft }}>
       <Icon name="info-outline" size={20} color={c.feedback.warning} />
-      <DSText style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{children}</DSText>
+      <DSText variant="text" style={{ flex: 1 }}>
+        {children}
+      </DSText>
     </View>
   );
 }

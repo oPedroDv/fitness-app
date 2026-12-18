@@ -3,15 +3,14 @@ import { View } from 'react-native';
 
 import type { Goal } from '@/api/types';
 import { formatDate, formatValue } from '@/lib/format';
-import { DSText, Icon, LinearProgress, Press, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { cardSurface, DSText, ds, Icon, LinearProgress, Press, useDS } from '@/ui/inoveo';
 
 import { useGoalProgress } from '../api';
 import { GOAL_STATUS, GOAL_TYPE, goalPercent } from '../model/goal';
 
 /**
  * Objetivo no protótipo (Progresso). Ativo: título, % em marca, barra e "atual · alvo" com o prazo; os valores vêm das
- * medições (UC-PG-04, ADR 0014). Encerrado: ícone do status, título e data.
+ * medições (UC-PG-04, ADR 0014). Encerrado: ícone do status, título e data. Card sem borda (ADR 0004 do app).
  */
 export function GoalCard({ goal, static: still }: { goal: Goal; static?: boolean }) {
   const { c } = useDS();
@@ -21,13 +20,7 @@ export function GoalCard({ goal, static: still }: { goal: Goal; static?: boolean
   const percent = goalPercent(p);
   const unit = p?.unit ?? goal.target?.unit;
   const open = still ? undefined : () => router.push(`/goal/edit?id=${goal.id}`);
-  const box = {
-    backgroundColor: c.surface.primary,
-    borderWidth: 1,
-    borderColor: c.border.subtle,
-    borderRadius: 20,
-    padding: 16,
-  } as const;
+  const box = { ...cardSurface(c), padding: ds.layout.cardPadding };
 
   if (closed) {
     const done = goal.status === 'COMPLETED';
@@ -41,8 +34,8 @@ export function GoalCard({ goal, static: still }: { goal: Goal; static?: boolean
         style={[box, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         <Icon name={done ? 'check-circle' : 'do-not-disturb-on'} size={26} color={done ? c.brand.primary : c.text.secondary} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <DSText style={{ fontFamily: fontFamily[700], fontSize: 15 }}>{goal.title}</DSText>
-          <DSText variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+          <DSText variant="text">{goal.title}</DSText>
+          <DSText variant="meta" style={{ marginTop: 2 }}>
             {`${GOAL_STATUS[goal.status!]}${goal.closedAt ? ` em ${formatDate(goal.closedAt)}` : ''}`}
           </DSText>
         </View>
@@ -67,18 +60,24 @@ export function GoalCard({ goal, static: still }: { goal: Goal; static?: boolean
       accessibilityLabel={`Objetivo ${goal.title}${percent !== undefined ? `, ${Math.round(percent)}%` : ''}`}
       style={[box, { gap: 10 }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-        <DSText style={{ flex: 1, fontFamily: fontFamily[700], fontSize: 16 }}>{goal.title}</DSText>
+        <DSText variant="cardTitle" style={{ flex: 1 }}>
+          {goal.title}
+        </DSText>
         {percent !== undefined ? (
-          <DSText numeric style={{ fontFamily: fontFamily[800], fontSize: 15, color: c.brand.primary }}>
+          <DSText variant="cardTitle" tone="brand" numeric>
             {`${Math.round(percent)}%`}
           </DSText>
         ) : null}
       </View>
       {percent !== undefined ? <LinearProgress percent={percent} /> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-        <DSText variant="caption" tone="secondary" numeric style={{ flexShrink: 1 }}>{sub}</DSText>
+        <DSText variant="meta" numeric style={{ flexShrink: 1 }}>
+          {sub}
+        </DSText>
         {goal.deadline ? (
-          <DSText variant="caption" tone="secondary" numeric numberOfLines={1} style={{ flexShrink: 0 }}>{`até ${formatDate(goal.deadline)}`}</DSText>
+          <DSText variant="meta" numeric numberOfLines={1} style={{ flexShrink: 0 }}>
+            {`até ${formatDate(goal.deadline)}`}
+          </DSText>
         ) : null}
       </View>
     </Press>

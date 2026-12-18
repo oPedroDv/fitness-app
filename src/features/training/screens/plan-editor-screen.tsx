@@ -5,8 +5,7 @@ import { ActivityIndicator, TextInput, View } from 'react-native';
 import { bannerMessage, fieldError } from '@/api/errors';
 import type { Plan, PlanInput, RecordingType } from '@/api/types';
 import { useToast } from '@/ui';
-import { DSScreen, DSStackHeader, DSText, Icon, Press, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { cardSurface, DSScreen, DSStackHeader, DSText, ds, Icon, Press, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useArchivePlan, useDeletePlan, usePlan, useSavePlan } from '../api';
 import { CatalogSheet, type PickedExercise } from '../components/catalog-sheet';
@@ -44,7 +43,7 @@ export function PlanEditorScreen() {
   if (id && existing.isPending) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background.primary, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={c.brand.primary} />
+        <ActivityIndicator color={c.text.secondary} />
       </View>
     );
   }
@@ -124,8 +123,8 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
 
   return (
     <DSScreen
-      padding={20}
-      gap={16}
+      padding={ds.layout.screenMargin}
+      gap={ds.layout.groupGap}
       bottomInset={40}
       header={
         <DSStackHeader
@@ -141,7 +140,7 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
       {workouts.map((workout, wi) => (
         <View
           key={workout.key}
-          style={{ backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, borderRadius: 22, paddingTop: 12, paddingHorizontal: 12, paddingBottom: 8, gap: 6 }}>
+          style={{ ...cardSurface(c), paddingTop: ds.spacing.md, paddingHorizontal: ds.spacing.md, paddingBottom: ds.spacing.sm, gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <TextInput
               value={workout.name}
@@ -155,8 +154,8 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
                 borderBottomWidth: 1,
                 borderBottomColor: error(`workouts[${wi}].name`) ? c.feedback.error : c.border.subtle,
                 color: c.text.primary,
-                fontFamily: fontFamily[800],
-                fontSize: 17,
+                ...ds.type.cardTitle,
+                lineHeight: undefined,
               }}
             />
             {workouts.length > 1 ? (
@@ -165,16 +164,18 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
                 accessibilityRole="button"
                 accessibilityLabel={`Remover ${workout.name}`}
                 style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="delete" size={20} color={c.text.tertiary} />
+                <Icon name="delete" size={20} color={c.text.secondary} />
               </Press>
             ) : null}
           </View>
           {error(`workouts[${wi}].name`) ? (
-            <DSText variant="caption" tone="error" style={{ paddingHorizontal: 4 }}>{error(`workouts[${wi}].name`)}</DSText>
+            <DSText variant="meta" tone="error" style={{ paddingHorizontal: ds.spacing.xs }}>
+              {error(`workouts[${wi}].name`)}
+            </DSText>
           ) : null}
           {workout.items.length === 0 ? (
-            <DSText tone="secondary" style={{ fontSize: 13, paddingVertical: 8, paddingHorizontal: 4 }}>
-              Nenhum exercício ainda.
+            <DSText variant="meta" style={{ paddingVertical: ds.spacing.sm, paddingHorizontal: ds.spacing.xs }}>
+              Nenhum exercício ainda. Toque em “Exercício” para escolher do catálogo.
             </DSText>
           ) : null}
 
@@ -185,25 +186,25 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
             return (
               <View key={item.key} style={{ paddingHorizontal: 4, paddingVertical: 2, gap: 6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <DSText numeric style={{ width: 22, fontFamily: fontFamily[800], fontSize: 13, color: c.text.tertiary }}>
+                  <DSText variant="meta" numeric style={{ width: 22 }}>
                     {ii + 1}
                   </DSText>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <DSText style={{ fontFamily: fontFamily[600], fontSize: 14 }}>{item.exerciseName}</DSText>
-                    <DSText variant="captionSm" tone="tertiary">{RECORDING_TYPE[item.recordingType]}</DSText>
+                    <DSText variant="text">{item.exerciseName}</DSText>
+                    <DSText variant="meta">{RECORDING_TYPE[item.recordingType]}</DSText>
                   </View>
                   <Press
                     onPress={() => updateWorkout(workout.key, (w) => ({ ...w, items: w.items.filter((i) => i.key !== item.key) }))}
                     accessibilityRole="button"
                     accessibilityLabel={`Remover ${item.exerciseName}`}
                     style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="close" size={18} color={c.text.tertiary} />
+                    <Icon name="close" size={18} color={c.text.secondary} />
                   </Press>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 6, paddingLeft: 32 }}>
                   {specs.map((spec) => (
-                    <View key={spec.key} style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                      <DSText numberOfLines={1} style={{ fontFamily: fontFamily[700], fontSize: 10.5, color: c.text.tertiary }}>
+                    <View key={spec.key} style={{ flex: 1, minWidth: 0, gap: 3, justifyContent: 'flex-end' }}>
+                      <DSText variant="meta" numberOfLines={2}>
                         {spec.label}
                       </DSText>
                       <TextInput
@@ -214,21 +215,25 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
                         selectTextOnFocus
                         style={{
                           height: 40,
+                          ...ds.type.cardTitle,
+                          lineHeight: undefined,
                           borderRadius: 10,
                           borderWidth: 1,
-                          borderColor: error(`${prefix}${spec.key}`) ? c.feedback.error : c.border.subtle,
-                          backgroundColor: c.background.input,
+                          borderColor: error(`${prefix}${spec.key}`) ? c.feedback.error : 'transparent',
+                          backgroundColor: c.layer.raised,
                           color: c.text.primary,
                           textAlign: 'center',
-                          fontFamily: fontFamily[700],
-                          fontSize: 15,
                           fontVariant: ['tabular-nums'],
                         }}
                       />
                     </View>
                   ))}
                 </View>
-                {itemError ? <DSText variant="caption" tone="error" style={{ paddingLeft: 32 }}>{itemError}</DSText> : null}
+                {itemError ? (
+                  <DSText variant="meta" tone="error" style={{ paddingLeft: 32 }}>
+                    {itemError}
+                  </DSText>
+                ) : null}
               </View>
             );
           })}
@@ -238,31 +243,37 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
             accessibilityLabel={`Adicionar exercício em ${workout.name}`}
             pressedScale={1}
             style={{ height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-            <Icon name="add" size={18} color={c.brand.primary} />
-            <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color: c.brand.primary }}>Exercício</DSText>
+            <Icon name="add" size={18} color={c.text.secondary} />
+            <DSText variant="meta">Exercício</DSText>
           </Press>
         </View>
       ))}
 
-      <Press
+      <SecondaryButton
+        title="Adicionar treino ao plano"
+        icon="add"
         onPress={() => setWorkouts((list) => [...list, { key: key(), name: workoutName(list.length), items: [] }])}
-        accessibilityRole="button"
-        accessibilityLabel="Adicionar treino ao plano"
-        style={{ height: 52, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.border.subtle, alignItems: 'center', justifyContent: 'center' }}>
-        <DSText style={{ fontFamily: fontFamily[700], fontSize: 15 }}>Adicionar treino ao plano</DSText>
-      </Press>
-      {banner ? <DSText variant="caption" tone="error">{banner}</DSText> : null}
-      {failure ? <DSText variant="caption" tone="error">{failure}</DSText> : null}
+      />
+      {banner ? (
+        <DSText variant="meta" tone="error">
+          {banner}
+        </DSText>
+      ) : null}
+      {failure ? (
+        <DSText variant="meta" tone="error">
+          {failure}
+        </DSText>
+      ) : null}
       {id ? (
-        <View style={{ gap: 8, marginTop: 8 }}>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ gap: ds.spacing.sm, marginTop: ds.spacing.xl }}>
+          <View style={{ flexDirection: 'row', gap: ds.spacing.md }}>
             <SecondaryButton title="Arquivar" loading={archive.isPending} onPress={onArchive} style={{ flex: 1 }} />
             {plan?.usedInSession ? null : (
               <SecondaryButton title="Excluir" danger loading={remove.isPending} onPress={onDelete} style={{ flex: 1 }} />
             )}
           </View>
           {plan?.usedInSession ? (
-            <DSText variant="caption" tone="tertiary">
+            <DSText variant="meta">
               Este plano já foi usado em sessões, por isso só pode ser arquivado.
             </DSText>
           ) : null}

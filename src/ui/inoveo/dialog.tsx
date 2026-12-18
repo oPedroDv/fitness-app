@@ -6,8 +6,8 @@ import { useDS } from './theme';
 import { fixed, fontFamily, radius } from './tokens';
 
 /**
- * Diálogo de confirmação (protótipo): fundo `overlay`, margem 32; caixa `surface.sheet` com borda, raio 26, padding
- * 22; título 19·800, texto 14 `text.secondary`; dois botões de 48 lado a lado: "Cancelar" em `surface.elevated` e a
+ * Diálogo de confirmação (protótipo): fundo `overlay`, margem 32; caixa `surface.sheet` sem borda, raio 26, padding
+ * 22; título `sectionTitle`, texto `text` secundário (ADR 0004); dois botões de 48 lado a lado: "Cancelar" em `layer.raised` e a
  * ação em `brand.primary` (ou `feedback.error` se `danger`), texto `background.primary` 15·800.
  */
 export function Dialog({
@@ -43,8 +43,6 @@ export function Dialog({
           style={{
             width: '100%',
             backgroundColor: c.surface.sheet,
-            borderWidth: 1,
-            borderColor: c.border.subtle,
             borderRadius: 26,
             padding: 22,
             gap: 10,
@@ -54,12 +52,12 @@ export function Dialog({
             shadowOffset: { width: 0, height: 20 },
             elevation: 20,
           }}>
-          <DSText style={{ fontSize: 19, fontFamily: fontFamily[800] }}>{title}</DSText>
-          <DSText tone="secondary" style={{ fontSize: 14, lineHeight: 21, fontFamily: fontFamily[400] }}>
+          <DSText variant="sectionTitle">{title}</DSText>
+          <DSText variant="text" tone="secondary">
             {message}
           </DSText>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-            <Press onPress={onCancel} accessibilityRole="button" accessibilityLabel="Cancelar" style={{ flex: 1, height: 48, borderRadius: radius.pill, backgroundColor: c.surface.elevated, alignItems: 'center', justifyContent: 'center' }}>
+            <Press onPress={onCancel} accessibilityRole="button" accessibilityLabel="Cancelar" style={{ flex: 1, height: 48, borderRadius: radius.pill, backgroundColor: c.layer.raised, alignItems: 'center', justifyContent: 'center' }}>
               <DSText style={{ fontSize: 15, fontFamily: fontFamily[700] }}>Cancelar</DSText>
             </Press>
             <Press

@@ -6,8 +6,7 @@ import { bannerMessage, fieldError } from '@/api/errors';
 import type { Meal, MealType } from '@/api/types';
 import { formatDate, localDate, localDateTimeToIso, parseDecimal, splitLocal, toInput } from '@/lib/format';
 import { useToast } from '@/ui';
-import { ChipGroup, DSScreen, DSStackHeader, DSText, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { ChipGroup, ds, DSScreen, DSStackHeader, DSText, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useCorrectMeal, useDeleteMeal, useMeal, useRecordMeal } from '../api';
 import { MEAL_TYPE, NUTRIENTS, suggestedType } from '../model/meal';
@@ -28,7 +27,7 @@ export function MealEditorScreen() {
   if (params.id && existing.isPending) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background.primary, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={c.brand.primary} />
+        <ActivityIndicator color={c.text.secondary} />
       </View>
     );
   }
@@ -102,8 +101,8 @@ function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDa
 
   return (
     <DSScreen
-      padding={20}
-      gap={16}
+      padding={ds.layout.screenMargin}
+      gap={ds.spacing.lg}
       bottomInset={40}
       header={
         <DSStackHeader
@@ -116,8 +115,12 @@ function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDa
         />
       }>
       <ChipGroup scroll options={TYPES} value={type} onChange={setType} />
-      {error('type') ? <DSText variant="caption" tone="error">{error('type')}</DSText> : null}
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+      {error('type') ? (
+        <DSText variant="meta" tone="error">
+          {error('type')}
+        </DSText>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: ds.spacing.md, alignItems: 'flex-start' }}>
         <View style={{ flex: 2, minWidth: 0 }}>
           <TextField label="Refeição" value={description} onChangeText={setDescription} placeholder="O que você comeu" error={error('description')} />
         </View>
@@ -129,7 +132,6 @@ function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDa
             placeholder="HH:MM"
             keyboardType="numbers-and-punctuation"
             error={error('eatenAt')}
-            style={{ fontFamily: fontFamily[600] }}
           />
         </View>
       </View>
@@ -140,10 +142,10 @@ function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDa
         placeholder="0"
         keyboardType="decimal-pad"
         error={error('energyKcal')}
-        style={{ height: 60, fontFamily: fontFamily[800], fontSize: 24, fontVariant: ['tabular-nums'] }}
+        style={{ height: 60, ...ds.type.numberMedium, lineHeight: undefined, fontVariant: ['tabular-nums'] }}
       />
       <View style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: ds.spacing.md }}>
           {NUTRIENTS.map((n) => (
             <View key={n.key} style={{ flex: 1, minWidth: 0 }}>
               <TextField
@@ -153,16 +155,24 @@ function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDa
                 placeholder="0"
                 keyboardType="decimal-pad"
                 accessibilityLabel={`${n.label} em gramas`}
-                style={{ paddingHorizontal: 14, fontFamily: fontFamily[700], fontVariant: ['tabular-nums'] }}
+                style={{ paddingHorizontal: 14, ...ds.type.cardTitle, lineHeight: undefined, fontVariant: ['tabular-nums'] }}
               />
             </View>
           ))}
         </View>
-        {nutrientError ? <DSText variant="caption" tone="error">{nutrientError}</DSText> : null}
+        {nutrientError ? (
+          <DSText variant="meta" tone="error">
+            {nutrientError}
+          </DSText>
+        ) : null}
       </View>
-      <DSText variant="caption" tone="tertiary">Calorias e macronutrientes são opcionais.</DSText>
-      {failure ? <DSText variant="caption" tone="error">{failure}</DSText> : null}
-      {id ? <SecondaryButton title="Excluir refeição" danger loading={remove.isPending} onPress={onDelete} style={{ marginTop: 8 }} /> : null}
+      <DSText variant="meta">Calorias e macronutrientes são opcionais. O total do dia soma só o que você informar.</DSText>
+      {failure ? (
+        <DSText variant="meta" tone="error">
+          {failure}
+        </DSText>
+      ) : null}
+      {id ? <SecondaryButton title="Excluir refeição" danger loading={remove.isPending} onPress={onDelete} style={{ marginTop: ds.spacing.xl }} /> : null}
     </DSScreen>
   );
 }

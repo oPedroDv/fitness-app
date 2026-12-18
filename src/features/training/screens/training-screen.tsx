@@ -6,8 +6,28 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { PlanSummary } from '@/api/types';
 import { formatDuration } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
-import { DSScreen, DSText, EmptyState, Icon, IconButton, PillButton, Press, PrimaryButton, RadialTint, useDS } from '@/ui/inoveo';
-import { fixed, fontFamily } from '@/ui/inoveo/tokens';
+import {
+  Card,
+  DSScreen,
+  DSText,
+  ds,
+  EmptyState,
+  Icon,
+  IconButton,
+  ListRow,
+  ListRowSkeleton,
+  PillButton,
+  PrimaryButton,
+  SecondaryButton,
+  Section,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Stagger,
+  useContentLoad,
+  useDS,
+} from '@/ui/inoveo';
+import { fixed } from '@/ui/inoveo/tokens';
 
 import { useCurrentSession, usePlan, usePlans, useSessionHistory, useStartSession } from '../api';
 import { StartPill } from '../components/start-pill';
@@ -15,12 +35,11 @@ import { SuggestedWorkoutCard } from '../components/suggested-workout-card';
 import { sessionDay } from '../model/history';
 import { clock, progressText, sessionProgress } from '../model/session-draft';
 
-const sectionTitle = { fontFamily: fontFamily[800], fontSize: 19 } as const;
-
 /**
  * Aba Treino (protótipo, estilo "Rotas"): sessão em andamento, treino sugerido pelo questionário inicial (UC-TR-18),
  * treino livre, planos e histórico (UC-TR-03..14).
- * `switcher` é o segmentado Treinos · Progresso · Diário, logo abaixo do título.
+ * `switcher` é o segmentado Treinos · Progresso · Diário, logo abaixo do título. Hierarquia do ADR 0004 do app: a
+ * sessão em andamento é o card de destaque; o verde fica com "Iniciar treino livre" e com o play da sessão.
  */
 export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const { c } = useDS();
@@ -35,159 +54,150 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
     start.mutate(origin, { onSuccess: (s) => s.id && router.push(`/session/${s.id}`) });
   const elapsed = clock(session?.startedAt ? (now - new Date(session.startedAt).getTime()) / 1000 : 0);
   const sessions = history.data?.items ?? [];
+  const plansLoad = useContentLoad(plans.isPending);
+  const historyLoad = useContentLoad(history.isPending);
 
   return (
     <DSScreen
-      padding={20}
-      gap={16}
+      padding={ds.layout.screenMargin}
+      gap={ds.layout.sectionGap}
       refreshing={plans.isRefetching || history.isRefetching}
       onRefresh={() => Promise.all([current.refetch(), plans.refetch(), history.refetch()])}>
-      <DSText accessibilityRole="header" variant="titlePage" style={{ paddingVertical: 4 }}>
-        Treino
-      </DSText>
-      {switcher}
+      <View style={{ gap: ds.layout.groupGap }}>
+        <DSText accessibilityRole="header" variant="pageTitle" style={{ paddingVertical: ds.spacing.xs }}>
+          Treino
+        </DSText>
+        {switcher}
 
-      {session ? (
-        <Press
-          onPress={() => router.push(`/session/${session.id}`)}
-          accessibilityRole="button"
-          accessibilityLabel={`Sessão em andamento, ${session.workoutName ?? 'Treino livre'}, ${elapsed}. Continuar`}
-          style={{
-            borderRadius: 22,
-            borderWidth: 1,
-            borderColor: c.border.subtle,
-            backgroundColor: c.surface.primary,
-            overflow: 'hidden',
-            padding: 18,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 14,
-          }}>
-          <RadialTint id="activeTint" />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <DSText numeric style={{ fontFamily: fontFamily[700], fontSize: 13, color: c.brand.primary }}>
-              {`Em andamento · ${elapsed}`}
-            </DSText>
-            <DSText numberOfLines={1} style={{ fontFamily: fontFamily[800], fontSize: 20, marginTop: 4 }}>
-              {session.workoutName ?? 'Treino livre'}
-            </DSText>
-            <DSText tone="secondary" style={{ fontSize: 13, marginTop: 2 }}>
-              {progressText(sessionProgress(session))}
-            </DSText>
-          </View>
-          <View style={{ width: 50, height: 50, borderRadius: 25, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-            <Svg width={50} height={50} style={{ position: 'absolute', left: 0, top: 0 }}>
-              <Defs>
-                <LinearGradient id="playGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
-                  <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
-                </LinearGradient>
-              </Defs>
-              <Rect width={50} height={50} fill="url(#playGrad)" />
-            </Svg>
-            <Icon name="play-arrow" size={26} color={c.text.onBrand} />
-          </View>
-        </Press>
-      ) : null}
-      <SuggestedWorkoutCard
-        canStart={!session}
-        starting={start.isPending && !!start.variables?.templateId}
-        onStart={(templateId) => begin({ templateId })}
-      />
-      {session ? null : (
-        <PrimaryButton
-          title="Iniciar treino livre"
-          icon="add"
-          loading={start.isPending && !start.variables?.workoutId && !start.variables?.templateId}
-          loadingTitle="Preparando…"
-          onPress={() => begin({})}
-        />
-      )}
-      {start.error ? (
-        <DSText variant="caption" tone="error">
-          {start.error.message}
-        </DSText>
-      ) : null}
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
-        <DSText accessibilityRole="header" style={sectionTitle}>
-          Meus planos
-        </DSText>
-        <PillButton title="Novo" accessibilityLabel="Novo plano" onPress={() => router.push('/plan/edit')} />
-      </View>
-      {plans.error ? (
-        <DSText variant="caption" tone="error">
-          {plans.error.message}
-        </DSText>
-      ) : null}
-      {plans.data?.items?.length === 0 ? (
-        <EmptyState message="Monte seu primeiro plano de treino.">
-          <PrimaryButton size="md" title="Novo plano" onPress={() => router.push('/plan/edit')} style={{ paddingHorizontal: 22 }} />
-        </EmptyState>
-      ) : null}
-      {plans.data?.items?.map((plan) => (
-        <PlanCard
-          key={plan.id}
-          plan={plan}
+        {session ? (
+          <Card
+            level="hero"
+            onPress={() => router.push(`/session/${session.id}`)}
+            accessibilityLabel={`Sessão em andamento, ${session.workoutName ?? 'Treino livre'}, ${elapsed}. Continuar`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: ds.spacing.lg }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <DSText variant="overline" tone="brand" numeric>
+                {`Em andamento · ${elapsed}`}
+              </DSText>
+              <DSText variant="numberMedium" numberOfLines={1} style={{ marginTop: ds.spacing.xs }}>
+                {session.workoutName ?? 'Treino livre'}
+              </DSText>
+              <DSText variant="meta" style={{ marginTop: 2 }}>
+                {progressText(sessionProgress(session))}
+              </DSText>
+            </View>
+            <View style={{ width: 50, height: 50, borderRadius: 25, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+              <Svg width={50} height={50} style={{ position: 'absolute', left: 0, top: 0 }}>
+                <Defs>
+                  <LinearGradient id="playGrad" x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
+                    <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
+                  </LinearGradient>
+                </Defs>
+                <Rect width={50} height={50} fill="url(#playGrad)" />
+              </Svg>
+              <Icon name="play-arrow" size={26} color={c.text.onBrand} />
+            </View>
+          </Card>
+        ) : null}
+        <SuggestedWorkoutCard
           canStart={!session}
-          starting={start.isPending ? start.variables?.workoutId : undefined}
-          onStart={(workoutId) => begin({ planId: plan.id, workoutId })}
+          starting={start.isPending && !!start.variables?.templateId}
+          onStart={(templateId) => begin({ templateId })}
         />
-      ))}
+        {session ? null : (
+          <PrimaryButton
+            title="Iniciar treino livre"
+            icon="add"
+            loading={start.isPending && !start.variables?.workoutId && !start.variables?.templateId}
+            loadingTitle="Preparando…"
+            onPress={() => begin({})}
+          />
+        )}
+        {start.error ? (
+          <DSText variant="meta" tone="error">
+            {start.error.message}
+          </DSText>
+        ) : null}
+      </View>
 
-      <DSText accessibilityRole="header" style={[sectionTitle, { marginTop: 8 }]}>
-        Histórico
-      </DSText>
-      {history.error ? (
-        <DSText variant="caption" tone="error">
-          {history.error.message}
-        </DSText>
-      ) : null}
-      {history.isSuccess && sessions.length === 0 ? <EmptyState message="Suas sessões concluídas aparecem aqui." /> : null}
-      {sessions.length ? (
-        <View style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border.subtle, backgroundColor: c.surface.primary, overflow: 'hidden' }}>
-          {sessions.map((s, i) => {
-            const label = sessionDay(s.startedAt);
-            const meta = [formatDuration(s.durationSeconds), `${s.exerciseCount} ${s.exerciseCount === 1 ? 'exercício' : 'exercícios'}`, s.correctedAt ? 'corrigida' : undefined]
-              .filter(Boolean)
-              .join(' · ');
-            const name = s.workoutName ?? 'Treino livre';
-            return (
-              <Press
-                key={s.id}
-                onPress={() => router.push(`/session/${s.id}`)}
-                accessibilityRole="button"
-                accessibilityLabel={`${name}, ${label}, ${meta}`}
-                pressedScale={1}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 12,
-                  paddingVertical: 14,
-                  paddingHorizontal: 16,
-                  borderBottomWidth: i < sessions.length - 1 ? 1 : 0,
-                  borderBottomColor: c.border.subtle,
-                }}>
-                <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: c.surface.elevated, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="fitness-center" size={22} color={c.brand.primary} />
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <DSText numberOfLines={1} style={{ fontFamily: fontFamily[700], fontSize: 15 }}>
-                    {name}
-                  </DSText>
-                  <DSText variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                    {[label, s.planName].filter(Boolean).join(' · ')}
-                  </DSText>
-                  <DSText variant="caption" tone="tertiary" numeric style={{ marginTop: 1 }}>
-                    {meta}
-                  </DSText>
-                </View>
-                <Icon name="chevron-right" size={22} color={c.text.tertiary} />
-              </Press>
-            );
-          })}
-        </View>
-      ) : null}
+      <Section title="Meus planos" accessory={<PillButton title="Novo" accessibilityLabel="Novo plano" onPress={() => router.push('/plan/edit')} />}>
+        {plans.error ? (
+          <DSText variant="meta" tone="error">
+            {plans.error.message}
+          </DSText>
+        ) : null}
+        {plans.data?.items?.length === 0 ? (
+          <EmptyState
+            icon="event-note"
+            iconColor={c.data.training}
+            title="Nenhum plano ainda"
+            message="Monte os treinos da sua semana uma vez e inicie cada um com um toque.">
+            <SecondaryButton title="Montar meu primeiro plano" icon="add" onPress={() => router.push('/plan/edit')} />
+          </EmptyState>
+        ) : null}
+        {plansLoad.skeleton ? <PlanCardSkeleton /> : null}
+        {plans.data?.items?.map((plan, i) => (
+          <Stagger key={plan.id} index={i} animate={plansLoad.animate}>
+            <PlanCard
+              plan={plan}
+              canStart={!session}
+              starting={start.isPending ? start.variables?.workoutId : undefined}
+              onStart={(workoutId) => begin({ planId: plan.id, workoutId })}
+            />
+          </Stagger>
+        ))}
+      </Section>
+
+      <Section title="Histórico">
+        {history.error ? (
+          <DSText variant="meta" tone="error">
+            {history.error.message}
+          </DSText>
+        ) : null}
+        {history.isSuccess && sessions.length === 0 ? (
+          <EmptyState
+            icon="history"
+            iconColor={c.data.time}
+            title="Nenhuma sessão ainda"
+            message="Cada treino que você finalizar aparece aqui, com o tempo e os exercícios feitos."
+          />
+        ) : null}
+        {historyLoad.skeleton ? (
+          <SkeletonGroup>
+            <Card level="list">
+              {[0, 1, 2].map((i) => (
+                <ListRowSkeleton key={i} lines={3} divider={i > 0} />
+              ))}
+            </Card>
+          </SkeletonGroup>
+        ) : null}
+        {sessions.length ? (
+          <Card level="list">
+            {sessions.map((s, i) => {
+              const label = sessionDay(s.startedAt);
+              const meta = [formatDuration(s.durationSeconds), `${s.exerciseCount} ${s.exerciseCount === 1 ? 'exercício' : 'exercícios'}`, s.correctedAt ? 'corrigida' : undefined]
+                .filter(Boolean)
+                .join(' · ');
+              const name = s.workoutName ?? 'Treino livre';
+              return (
+                <Stagger key={s.id} index={i} animate={historyLoad.animate}>
+                  <ListRow
+                    icon="fitness-center"
+                    iconColor={c.data.training}
+                    title={name}
+                    meta={[label, s.planName].filter(Boolean).join(' · ')}
+                    detail={meta}
+                    divider={i > 0}
+                    onPress={() => router.push(`/session/${s.id}`)}
+                    accessibilityLabel={`${name}, ${label}, ${meta}`}
+                  />
+                </Stagger>
+              );
+            })}
+          </Card>
+        ) : null}
+      </Section>
     </DSScreen>
   );
 }
@@ -207,45 +217,85 @@ function PlanCard({
   const { c } = useDS();
   const detail = usePlan(plan.id);
   const workouts = detail.data?.workouts ?? [];
+  const load = useContentLoad(detail.isPending);
+  const row = { paddingVertical: ds.layout.rowPaddingV, paddingHorizontal: ds.layout.rowPaddingH } as const;
   return (
-    <View style={{ borderRadius: 22, borderWidth: 1, borderColor: c.border.subtle, backgroundColor: c.surface.primary, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16, paddingRight: 16, paddingBottom: 10, paddingLeft: 18 }}>
+    <Card level="list">
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ds.spacing.md, paddingTop: ds.spacing.lg, paddingBottom: ds.spacing.md, paddingLeft: ds.spacing.lg, paddingRight: ds.spacing.md }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <DSText numberOfLines={1} style={{ fontFamily: fontFamily[800], fontSize: 17 }}>
+          <DSText variant="cardTitle" numberOfLines={1}>
             {plan.name}
           </DSText>
-          <DSText variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+          <DSText variant="meta" style={{ marginTop: 2 }}>
             {`${plan.workoutCount} ${plan.workoutCount === 1 ? 'treino' : 'treinos'}`}
           </DSText>
         </View>
         <IconButton icon="edit" accessibilityLabel={`Editar ${plan.name}`} onPress={() => router.push(`/plan/edit?id=${plan.id}`)} />
       </View>
       {workouts.length === 0 && !detail.isPending ? (
-        <DSText variant="caption" tone="secondary" style={{ paddingHorizontal: 18, paddingBottom: 14 }}>
-          Este plano ainda não tem treinos.
+        <DSText variant="meta" style={{ paddingHorizontal: ds.spacing.lg, paddingBottom: ds.spacing.lg }}>
+          Este plano ainda não tem treinos. Toque no lápis para adicionar o primeiro.
         </DSText>
       ) : null}
-      {workouts.map((workout) => {
+      {load.skeleton ? (
+        <SkeletonGroup>
+          {Array.from({ length: Math.min(plan.workoutCount ?? 2, 3) }, (_, i) => (
+            <WorkoutRowSkeleton key={i} />
+          ))}
+        </SkeletonGroup>
+      ) : null}
+      {workouts.map((workout, i) => {
         const items = workout.exercises ?? [];
         const names = items.slice(0, 2).map((e) => e.exerciseName).join(', ') + (items.length > 2 ? '…' : '');
         const meta = items.length ? `${items.length} ${items.length === 1 ? 'exercício' : 'exercícios'} · ${names}` : 'Sem exercícios';
         const loading = starting === workout.id;
         return (
-          <View
-            key={workout.id}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingRight: 16, paddingLeft: 18, borderTopWidth: 1, borderTopColor: c.border.subtle }}>
+          <Stagger key={workout.id} index={i} animate={load.animate} style={[row, { flexDirection: 'row', alignItems: 'center', gap: ds.spacing.md, borderTopWidth: 1, borderTopColor: c.border.subtle }]}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <DSText numberOfLines={1} style={{ fontFamily: fontFamily[700], fontSize: 15 }}>
+              <DSText variant="text" numberOfLines={1}>
                 {workout.name}
               </DSText>
-              <DSText variant="caption" tone="secondary" numberOfLines={1} style={{ marginTop: 2 }}>
+              <DSText variant="meta" numberOfLines={1} style={{ marginTop: 2 }}>
                 {meta}
               </DSText>
             </View>
             {canStart ? <StartPill label={`Iniciar ${workout.name}`} loading={loading} onPress={() => !starting && onStart(workout.id!)} /> : null}
-          </View>
+          </Stagger>
         );
       })}
+    </Card>
+  );
+}
+
+/** Linha de treino do plano no esqueleto (microinteração 5): nome, metadado e a pílula "Iniciar". */
+function WorkoutRowSkeleton() {
+  const { c } = useDS();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: ds.spacing.md, paddingVertical: ds.layout.rowPaddingV, paddingHorizontal: ds.layout.rowPaddingH, borderTopWidth: 1, borderTopColor: c.border.subtle }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <SkeletonText variant="text" width="35%" />
+        <SkeletonText variant="meta" width="70%" />
+      </View>
+      <Skeleton width={84} height={38} radius={ds.radius.pill} />
     </View>
+  );
+}
+
+/** Card de plano no esqueleto (microinteração 5): cabeçalho com nome, nº de treinos e o lápis, e duas linhas. */
+function PlanCardSkeleton() {
+  return (
+    <SkeletonGroup>
+      <Card level="list">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: ds.spacing.md, paddingTop: ds.spacing.lg, paddingBottom: ds.spacing.md, paddingLeft: ds.spacing.lg, paddingRight: ds.spacing.md }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <SkeletonText variant="cardTitle" width="45%" />
+            <SkeletonText variant="meta" width="20%" />
+          </View>
+          <Skeleton width={44} height={44} radius={22} />
+        </View>
+        <WorkoutRowSkeleton />
+        <WorkoutRowSkeleton />
+      </Card>
+    </SkeletonGroup>
   );
 }

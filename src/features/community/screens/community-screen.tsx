@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, TextInput, View } from 'react-native';
 
 import { useAccount } from '@/features/account';
-import { Avatar, BrandMark, DSScreen, DSText, Icon, Press, SecondaryButton, ds, useDS } from '@/ui/inoveo';
+import { Avatar, BrandMark, DSScreen, DSText, EmptyState, Icon, Press, SecondaryButton, Stagger, ds, useContentLoad, useDS, type IconName } from '@/ui/inoveo';
 import { router } from 'expo-router';
 
 import { useChallenges, useCurrentChallenge, useFeed, useGroups, useUnreadCount, type Post } from '../api';
@@ -13,7 +13,7 @@ import { ChallengeCard } from '../components/challenge-card';
 import { ChallengeSheet } from '../components/challenge-sheet';
 import { FilterChips, type CommunityFilter } from '../components/filter-chips';
 import { GroupRow } from '../components/group-row';
-import { PostCard } from '../components/post-card';
+import { PostCard, PostCardSkeleton } from '../components/post-card';
 import { SquadSheet } from '../components/squad-sheet';
 import { initialsOf } from '../model/format';
 
@@ -30,6 +30,7 @@ function useDebounced(value: string, ms = 300) {
 /**
  * Aba Comunidade (protótipo, ADR 0022): cabeçalho, título, busca, chips Todos · Desafios · Conquistas · Grupos, card
  * do Desafio da Semana e o feed por cursor. Conquistas ficam vazias nesta entrega (CM-14). Publicar é pelo + da barra.
+ * Hierarquia do ADR 0004 do app: cards sem borda, estados vazios com o próximo passo, ícones na cor do dado.
  */
 export function CommunityScreen() {
   const { c } = useDS();
@@ -47,6 +48,7 @@ export function CommunityScreen() {
 
   const showFeed = filter === 'Todos' || filter === 'Conquistas';
   const feed = useFeed(filter === 'Conquistas' ? 'achievements' : 'all', q, showFeed);
+  const feedLoad = useContentLoad(feed.isPending && showFeed);
   const challenge = useCurrentChallenge();
   const challenges = useChallenges(filter === 'Desafios');
   const groups = useGroups('mine', filter === 'Grupos');
@@ -56,15 +58,13 @@ export function CommunityScreen() {
   const showChallenge = filter === 'Todos' && !searching && !!challenge.data;
   const allGroups = [...(groups.data ?? []), ...(discover.data ?? [])];
 
-  const emptyCard = (message: string) => (
-    <View style={{ paddingVertical: 28, paddingHorizontal: 20, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border.subtle }}>
-      <DSText style={{ textAlign: 'center', fontFamily: ds.fontFamily[500], fontSize: 13, color: c.text.secondary }}>{message}</DSText>
-    </View>
+  const emptyCard = (icon: IconName, color: string | undefined, title: string, message: string) => (
+    <EmptyState icon={icon} iconColor={color} title={title} message={message} />
   );
 
   return (
     <DSScreen
-      padding={18}
+      padding={ds.layout.screenMargin}
       gap={0}
       refreshing={feed.isRefetching || challenge.isRefetching}
       onRefresh={() => Promise.all([feed.refetch(), challenge.refetch(), challenges.refetch(), groups.refetch(), discover.refetch()])}
@@ -86,24 +86,24 @@ export function CommunityScreen() {
             accessibilityRole="button"
             accessibilityLabel={unread.data ? `Notificações, ${unread.data} novas` : 'Notificações'}
             pressedScale={0.94}
-            style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: c.border.strong, backgroundColor: c.surface.primary, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.layer.card, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="notifications-none" size={22} color={c.text.primary} />
-            {unread.data ? <View style={{ position: 'absolute', top: 2, right: 2, width: 8, height: 8, borderRadius: 4, backgroundColor: c.brand.primary }} /> : null}
+            {unread.data ? <View style={{ position: 'absolute', top: 4, right: 4, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: c.layer.card, backgroundColor: c.data.community }} /> : null}
           </Press>
           <Press onPress={() => router.push('/account')} accessibilityRole="button" accessibilityLabel="Abrir Conta" pressedScale={0.94}>
-            <Avatar initials={initialsOf(account.data?.displayName)} size={38} />
+            <Avatar initials={initialsOf(account.data?.displayName)} size={40} />
           </Press>
         </View>
       </View>
-      <DSText accessibilityRole="header" style={{ fontFamily: ds.fontFamily[700], fontSize: 30.5, lineHeight: 34, letterSpacing: -0.61 }}>
+      <DSText accessibilityRole="header" variant="pageTitle">
         Comunidade
       </DSText>
-      <DSText style={{ marginTop: 4, fontFamily: ds.fontFamily[500], fontSize: 14, lineHeight: 18, color: c.text.secondary }}>
+      <DSText variant="text" tone="secondary" style={{ marginTop: ds.spacing.xs }}>
         Evolua junto com pessoas que têm{'\n'}os mesmos objetivos que você.
       </DSText>
 
-      <View style={{ marginTop: 13, height: 38, borderRadius: 19, backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, flexDirection: 'row', alignItems: 'center', gap: 9, paddingLeft: 14, paddingRight: 6 }}>
-        <Icon name="search" size={21} color={c.text.soft} />
+      <View style={{ marginTop: ds.layout.groupGap, height: 44, borderRadius: 22, backgroundColor: c.layer.card, flexDirection: 'row', alignItems: 'center', gap: ds.spacing.sm, paddingLeft: 14, paddingRight: 8 }}>
+        <Icon name="search" size={21} color={c.text.secondary} />
         <TextInput
           value={query}
           onChangeText={setQuery}
@@ -111,58 +111,77 @@ export function CommunityScreen() {
           placeholderTextColor={c.text.tertiary}
           accessibilityLabel="Buscar na comunidade"
           returnKeyType="search"
-          style={{ flex: 1, minWidth: 0, height: '100%', padding: 0, color: c.text.primary, fontFamily: ds.fontFamily[500], fontSize: 13 }}
+          style={{ ...ds.type.text, lineHeight: undefined, flex: 1, minWidth: 0, height: '100%', padding: 0, color: c.text.primary }}
         />
         {query ? (
-          <Press onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Limpar busca" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.surface.elevated, alignItems: 'center', justifyContent: 'center' }}>
+          <Press onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Limpar busca" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.layer.raised, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close" size={16} color={c.text.primary} />
           </Press>
         ) : null}
       </View>
 
-      <View style={{ marginTop: 12.5 }}>
+      <View style={{ marginTop: ds.layout.groupGap }}>
         <FilterChips value={filter} onChange={setFilter} />
       </View>
 
       {showChallenge ? (
-        <View style={{ marginTop: 12.5 }}>
+        <View style={{ marginTop: ds.layout.groupGap }}>
           <ChallengeCard challenge={challenge.data!} />
         </View>
       ) : null}
       {filter === 'Desafios' ? (
-        <View style={{ marginTop: 12.5, gap: 10 }}>
+        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
           <SecondaryButton title="Criar desafio" icon="add" onPress={() => setCreatingChallenge(true)} />
           {(challenges.data ?? []).map((item) => (
             <ChallengeCard key={item.id} challenge={item} />
           ))}
-          {challenges.isSuccess && !challenges.data.length ? emptyCard('Nenhum desafio ativo agora.') : null}
+          {challenges.isSuccess && !challenges.data.length
+            ? emptyCard('emoji-events', c.data.achievement, 'Nenhum desafio ativo', 'Crie um desafio para a semana e convide seu squad a treinar junto.')
+            : null}
         </View>
       ) : null}
 
       {filter === 'Grupos' ? (
-        <View style={{ marginTop: 12.5, gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
+          <View style={{ flexDirection: 'row', gap: ds.spacing.md }}>
             <SecondaryButton title="Criar squad" icon="group-add" onPress={() => setSquadMode('create')} style={{ flex: 1 }} />
             <SecondaryButton title="Usar código" icon="vpn-key" onPress={() => setSquadMode('join')} style={{ flex: 1 }} />
           </View>
           {allGroups.map((group) => (
             <GroupRow key={group.id} group={group} onOpen={group.viewer?.isMember ? () => router.push(`/community/group/${group.id}`) : undefined} />
           ))}
-          {groups.isSuccess && !allGroups.length ? emptyCard('Você ainda não participa de nenhum grupo.') : null}
+          {groups.isSuccess && !allGroups.length
+            ? emptyCard('group', c.data.community, 'Nenhum grupo ainda', 'Crie um squad para treinar com amigos ou entre com o código que alguém te passou.')
+            : null}
         </View>
       ) : null}
 
       {showFeed ? (
-        <View style={{ marginTop: 16.5, gap: 13.5 }}>
-          {posts.map((post) => (
-            <PostCard key={post.id} post={post} onComment={() => setCommentsFor(post)} onMore={() => setMenuFor(post)} />
+        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
+          {feedLoad.skeleton ? (
+            <>
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+            </>
+          ) : null}
+          {posts.map((post, i) => (
+            <Stagger key={post.id} index={i} animate={feedLoad.animate}>
+              <PostCard post={post} onComment={() => setCommentsFor(post)} onMore={() => setMenuFor(post)} />
+            </Stagger>
           ))}
-          {feed.isPending ? <ActivityIndicator color={c.brand.primary} /> : null}
-          {feed.isError ? emptyCard(feed.error.message) : null}
+          {feed.isError ? (
+            <DSText variant="meta" tone="error">
+              {feed.error.message}
+            </DSText>
+          ) : null}
           {feed.isSuccess && !posts.length
-            ? emptyCard(searching ? `Nada encontrado para “${q}”.` : filter === 'Conquistas' ? 'Nenhuma conquista publicada ainda.' : 'Nenhuma publicação por aqui ainda.')
+            ? searching
+              ? emptyCard('search', undefined, 'Nada encontrado', `Nenhuma publicação com “${q}”. Tente outra palavra.`)
+              : filter === 'Conquistas'
+                ? emptyCard('emoji-events', c.data.achievement, 'Nenhuma conquista ainda', 'Recordes e desafios concluídos publicados pela comunidade aparecem aqui.')
+                : emptyCard('forum', c.data.community, 'Nenhuma publicação ainda', 'Toque no + da barra para compartilhar seu treino ou seus números.')
             : null}
-          {feed.isFetchingNextPage ? <ActivityIndicator color={c.brand.primary} /> : null}
+          {feed.isFetchingNextPage ? <ActivityIndicator color={c.text.secondary} /> : null}
         </View>
       ) : null}
     </DSScreen>

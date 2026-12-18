@@ -25,10 +25,25 @@ export function formatVolume(kg: number): string {
   return kg >= 1000 ? `${one.format(kg / 1000)}k` : whole.format(kg);
 }
 
-/** Tempo como no protótipo: 72 min → "1h 12min"; 45 → "45 min". */
-export function formatMinutes(totalSeconds: number): string {
+/**
+ * Tempo do indicador em valor e unidade, para caber no número de card (22, ADR 0004 do app): 45 min → "45" + "min";
+ * 72 min → "1h12" (sem unidade).
+ */
+export function durationParts(totalSeconds: number): { value: string; unit?: string } {
   const m = Math.floor(totalSeconds / 60);
-  return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}min` : `${m} min`;
+  return m >= 60 ? { value: `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` } : { value: String(m), unit: 'min' };
+}
+
+/**
+ * Linha sob a saudação (ADR 0004 do app, texto concreto em vez de emoji): o que a pessoa fez na semana. Sem treino:
+ * "Nenhum treino nesta semana ainda."; com treinos: "2 treinos nesta semana, 1h12 no total."
+ */
+export function weekLine(week: WeekTotals | undefined): string {
+  const sessions = week?.sessions ?? 0;
+  if (!sessions) return 'Nenhum treino nesta semana ainda.';
+  const time = durationParts(week?.durationSeconds ?? 0);
+  const total = week?.durationSeconds ? `, ${time.value}${time.unit ? ` ${time.unit}` : ''} no total` : '';
+  return `${sessions} ${sessions === 1 ? 'treino' : 'treinos'} nesta semana${total}.`;
 }
 
 /** Duração estimada do treino: média das vezes anteriores, arredondada para 5 min ("~ 45 min"). */

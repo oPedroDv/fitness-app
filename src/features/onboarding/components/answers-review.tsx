@@ -5,8 +5,7 @@ import { ApiError, messageOf } from '@/api/errors';
 import type { Onboarding } from '@/api/types';
 import { localDate } from '@/lib/format';
 import { useToast } from '@/ui';
-import { DSText, Icon, PrimaryButton, Press, SecondaryButton, useConfirm, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { Card, DSText, Icon, PrimaryButton, Press, SecondaryButton, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useSaveOnboarding } from '../api';
 import { answerLabel, fromResponse, stepOfField, toRequest } from '../model/mapping';
@@ -63,17 +62,17 @@ export function AnswersReview({ saved, onClose }: { saved: Onboarding; onClose: 
       <Frame
         onBack={() => setEditing(null)}
         top={
-          <DSText variant="label" tone="brand">
+          <DSText variant="overline" tone="brand">
             {step.section}
           </DSText>
         }
         footer={<PrimaryButton title="Concluir" disabled={!canContinue(step, answers, today)} onPress={() => setEditing(null)} />}>
         <Title title={step.title} />
-        <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22, marginTop: -8 }}>
+        <DSText variant="text" tone="secondary" style={{ marginTop: -8 }}>
           {step.why}
         </DSText>
         <StepBody id={step.id} answers={answers} set={set} choose={(patch) => set(patch)} error={error} />
-        {serverError?.step === step.id ? <DSText variant="caption" tone="error">{serverError.message}</DSText> : null}
+        {serverError?.step === step.id ? <DSText variant="meta" tone="error">{serverError.message}</DSText> : null}
       </Frame>
     );
   }
@@ -87,12 +86,12 @@ export function AnswersReview({ saved, onClose }: { saved: Onboarding; onClose: 
       onBack={back}
       footer={
         <View style={{ gap: 8 }}>
-          {serverError && !serverError.step ? <DSText variant="caption" tone="error">{serverError.message}</DSText> : null}
+          {serverError && !serverError.step ? <DSText variant="meta" tone="error">{serverError.message}</DSText> : null}
           <PrimaryButton title="Salvar alterações" disabled={!dirty} loading={save.isPending} onPress={saveChanges} />
         </View>
       }>
       <Title title="Questionário inicial" />
-      <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22, marginTop: -8 }}>
+      <DSText variant="text" tone="secondary" style={{ marginTop: -8 }}>
         Objetivo, tempo, local e saúde escolhem o treino sugerido; as outras ficam no seu perfil. Toque em uma para mudar.
       </DSText>
 
@@ -100,9 +99,11 @@ export function AnswersReview({ saved, onClose }: { saved: Onboarding; onClose: 
         <View style={{ gap: 12, padding: 16, borderRadius: 20, backgroundColor: c.feedback.errorSoft }}>
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
             <Icon name="health-and-safety" size={22} color={c.feedback.warning} />
-            <DSText style={{ flex: 1, fontFamily: fontFamily[700], fontSize: 15 }}>Liberação profissional pendente</DSText>
+            <DSText variant="cardTitle" style={{ flex: 1 }}>
+              Liberação profissional pendente
+            </DSText>
           </View>
-          <DSText tone="secondary" style={{ fontSize: 14, lineHeight: 20 }}>
+          <DSText variant="text" tone="secondary">
             Você informou uma restrição médica para atividade física. Quando um médico ou fisioterapeuta liberar, confirme
             aqui para receber o treino sugerido.
           </DSText>
@@ -115,10 +116,10 @@ export function AnswersReview({ saved, onClose }: { saved: Onboarding; onClose: 
         if (rows.length === 0) return null;
         return (
           <View key={section} style={{ gap: 8 }}>
-            <DSText variant="label" tone="brand">
+            <DSText variant="overline" tone="brand">
               {section}
             </DSText>
-            <View style={{ borderRadius: 20, borderWidth: 1, borderColor: c.border.subtle, backgroundColor: c.surface.primary, overflow: 'hidden' }}>
+            <Card level="list">
               {rows.map((s, i) => {
                 const label = answerLabel(s.id, answers);
                 return (
@@ -138,18 +139,16 @@ export function AnswersReview({ saved, onClose }: { saved: Onboarding; onClose: 
                       borderTopColor: c.border.subtle,
                     }}>
                     <View style={{ flex: 1, gap: 2 }}>
-                      <DSText variant="caption" tone="secondary">
-                        {s.title}
-                      </DSText>
-                      <DSText tone={label ? 'primary' : 'tertiary'} style={{ fontSize: 15 }}>
+                      <DSText variant="meta">{s.title}</DSText>
+                      <DSText variant="text" tone={label ? 'primary' : 'secondary'}>
                         {label ?? 'Não respondida'}
                       </DSText>
                     </View>
-                    <Icon name="chevron-right" size={22} color={c.text.tertiary} />
+                    <Icon name="chevron-right" size={22} color={c.text.secondary} />
                   </Press>
                 );
               })}
-            </View>
+            </Card>
           </View>
         );
       })}

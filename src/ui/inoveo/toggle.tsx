@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Press } from './press';
 import { DSText } from './text';
 import { useDS } from './theme';
-import { fixed, fontFamily } from './tokens';
+import { fixed } from './tokens';
 
 /**
  * Interruptor (protótipo, "Dia de descanso"): trilho 52 × 32, raio 16, padding 3; ligado `brand.primary`, desligado
@@ -34,14 +34,14 @@ export function Toggle({
       accessibilityState={{ checked: value, disabled: !!disabled }}
       style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 14 }}>
       <View style={{ flex: 1 }}>
-        <DSText style={{ fontSize: 15, fontFamily: fontFamily[700] }}>{label}</DSText>
+        <DSText variant="text">{label}</DSText>
         {detail ? (
-          <DSText variant="caption" tone="secondary" style={{ marginTop: 2, fontFamily: fontFamily[400] }}>
+          <DSText variant="meta" style={{ marginTop: 2 }}>
             {detail}
           </DSText>
         ) : null}
       </View>
-      <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: value ? c.brand.primary : c.surface.elevated }}>
+      <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: value ? c.brand.primary : c.layer.raised }}>
         <View
           style={{
             width: 26,

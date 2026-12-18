@@ -4,8 +4,7 @@ import { TextInput, View } from 'react-native';
 import { bannerMessage, fieldError } from '@/api/errors';
 import { parseDecimal } from '@/lib/format';
 import { useToast } from '@/ui';
-import { BottomSheet, DSText, PrimaryButton, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { BottomSheet, DSText, ds, PrimaryButton, useDS } from '@/ui/inoveo';
 
 import { useRecordMeasurement } from '../api';
 
@@ -61,17 +60,19 @@ export function MeasurementSheet({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={`Registrar ${label.toLowerCase()}`}>
-      <View style={{ gap: 16 }}>
-        <DSText tone="secondary" style={{ fontSize: 13, marginTop: -8 }}>{todayLong()}</DSText>
+      <View style={{ gap: ds.spacing.lg }}>
+        <DSText variant="meta" style={{ marginTop: -8 }}>
+          {todayLong()}
+        </DSText>
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             gap: 10,
-            backgroundColor: c.background.input,
+            backgroundColor: c.layer.raised,
             borderWidth: 1,
-            borderColor: error ? c.feedback.error : c.border.subtle,
-            borderRadius: 18,
+            borderColor: error ? c.feedback.error : 'transparent',
+            borderRadius: ds.radius.card,
             paddingHorizontal: 18,
           }}>
           <TextInput
@@ -83,11 +84,17 @@ export function MeasurementSheet({
             accessibilityLabel={`${label} em ${unit}`}
             autoFocus
             onSubmitEditing={submit}
-            style={{ flex: 1, minWidth: 0, height: 72, color: c.text.primary, fontFamily: fontFamily[800], fontSize: 36, fontVariant: ['tabular-nums'] }}
+            style={{ ...ds.type.numberLarge, lineHeight: undefined, flex: 1, minWidth: 0, height: 72, color: c.text.primary, fontVariant: ['tabular-nums'] }}
           />
-          <DSText tone="secondary" style={{ fontFamily: fontFamily[700], fontSize: 18 }}>{unit}</DSText>
+          <DSText variant="cardTitle" tone="secondary">
+            {unit}
+          </DSText>
         </View>
-        {error ? <DSText variant="caption" tone="error">{error}</DSText> : null}
+        {error ? (
+          <DSText variant="meta" tone="error">
+            {error}
+          </DSText>
+        ) : null}
         <PrimaryButton title="Salvar" loading={record.isPending} loadingTitle="Salvando…" onPress={submit} />
       </View>
     </BottomSheet>

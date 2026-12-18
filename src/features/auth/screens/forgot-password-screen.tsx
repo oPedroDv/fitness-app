@@ -2,8 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { DSText, Icon, PrimaryButton, SecondaryButton, TextButton, TextField, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { Card, ds, DSText, Icon, PrimaryButton, SecondaryButton, TextButton, TextField, useDS } from '@/ui/inoveo';
 
 import { usePasswordRecovery } from '../api';
 import { AuthLayout } from '../components/auth-layout';
@@ -29,16 +28,16 @@ export function ForgotPasswordScreen() {
     <AuthLayout title="Recuperar senha" subtitle="Enviamos um link para você criar uma nova senha." onBack={() => router.back()}>
       {request.isSuccess ? (
         <>
-          <View style={{ backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, borderRadius: 22, padding: 22, gap: 14, alignItems: 'flex-start' }}>
-            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: c.brand.soft, alignItems: 'center', justifyContent: 'center' }}>
+          <Card level="standard" style={{ padding: ds.layout.heroPadding, gap: ds.spacing.md, alignItems: 'flex-start' }}>
+            <View style={{ width: 48, height: 48, borderRadius: ds.radius.control, backgroundColor: c.brand.soft, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="mark-email-read" size={26} color={c.brand.primary} />
             </View>
-            <DSText style={{ fontFamily: fontFamily[700], fontSize: 18 }}>Verifique seu e-mail</DSText>
-            <DSText tone="secondary" style={{ fontSize: 14, lineHeight: 21 }}>
+            <DSText variant="cardTitle">Verifique seu e-mail</DSText>
+            <DSText variant="text" tone="secondary">
               {`Se existir uma conta com ${email.trim()}, o link chega em alguns minutos. Ele vale por 30 minutos.`}
             </DSText>
             <SecondaryButton title="Voltar para entrar" onPress={() => router.dismissAll()} style={{ alignSelf: 'stretch' }} />
-          </View>
+          </Card>
           <TextButton title="Já tenho o código do link" onPress={() => router.push('/reset-password')} style={{ alignSelf: 'center' }} />
         </>
       ) : (

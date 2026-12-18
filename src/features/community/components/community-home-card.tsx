@@ -1,36 +1,29 @@
 import { router } from 'expo-router';
 import { Image, View } from 'react-native';
 
-import { DSText, SectionHeader, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { Card, CardHeader, DSText, ds, useDS } from '@/ui/inoveo';
 
 import { useCommunitySummary } from '../api';
 import { compactCount, initialsOf } from '../model/format';
 
 const SIZE = 34;
 
-/** Card "Comunidade" do Início (protótipo): até 4 avatares de pessoas ativas, "+N" e a frase; "Ver mais" abre a aba. */
+/**
+ * Card "Comunidade" do Início (protótipo): até 4 avatares de pessoas ativas, "+N" e a frase; "Ver mais" abre a aba.
+ * Card padrão, ícone na cor de comunidade e a contagem de pessoas ativas no lugar do emoji (ADR 0004 do app).
+ */
 export function CommunityHomeCard() {
   const { c } = useDS();
   const summary = useCommunitySummary();
   const avatars = summary.data?.avatars ?? [];
-  const rest = Math.max(0, (summary.data?.membersActive ?? 0) - avatars.length);
-  const ring = { width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderWidth: 2, borderColor: c.surface.primary, backgroundColor: c.surface.elevated } as const;
+  const active = summary.data?.membersActive ?? 0;
+  const rest = Math.max(0, active - avatars.length);
+  const ring = { width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderWidth: 2, borderColor: c.layer.card, backgroundColor: c.layer.raised } as const;
 
   return (
-    <View
-      style={{
-        borderRadius: 22,
-        borderWidth: 1,
-        borderColor: c.border.subtle,
-        backgroundColor: c.surface.primary,
-        paddingTop: 12,
-        paddingHorizontal: 18,
-        paddingBottom: 16,
-        gap: 10,
-      }}>
-      <SectionHeader icon="group" title="Comunidade" action="Ver mais" onAction={() => router.push('/community')} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    <Card level="standard" style={{ gap: ds.spacing.md }}>
+      <CardHeader icon="group" iconColor={c.data.community} title="Comunidade" action="Ver mais" onAction={() => router.push('/community')} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: ds.spacing.md }}>
         {avatars.length || rest ? (
           <>
             <View
@@ -42,21 +35,27 @@ export function CommunityHomeCard() {
                   {person.avatarUrl ? (
                     <Image source={{ uri: person.avatarUrl }} style={{ width: SIZE, height: SIZE }} />
                   ) : (
-                    <DSText style={{ fontFamily: fontFamily[700], fontSize: 12, color: c.brand.primary }}>{initialsOf(person.name)}</DSText>
+                    <DSText variant="overline">{initialsOf(person.name)}</DSText>
                   )}
                 </View>
               ))}
               {rest ? (
                 <View style={[ring, { width: undefined, marginLeft: avatars.length ? -9 : 0, paddingHorizontal: 10, justifyContent: 'center' }]}>
-                  <DSText style={{ fontFamily: fontFamily[700], fontSize: 12 }}>+{compactCount(rest)}</DSText>
+                  <DSText variant="overline" tone="primary">
+                    +{compactCount(rest)}
+                  </DSText>
                 </View>
               ) : null}
             </View>
             <View style={{ width: 1, height: 30, backgroundColor: c.border.subtle }} />
           </>
         ) : null}
-        <DSText style={{ flex: 1, fontSize: 12.5, lineHeight: 17, color: c.text.secondary }}>Pessoas evoluindo junto com você 💚</DSText>
+        <DSText variant="meta" style={{ flex: 1 }}>
+          {active
+            ? `${compactCount(active)} ${active === 1 ? 'pessoa ativa' : 'pessoas ativas'} na comunidade. Veja o que estão treinando.`
+            : 'Publique seu treino e acompanhe quem treina com você.'}
+        </DSText>
       </View>
-    </View>
+    </Card>
   );
 }

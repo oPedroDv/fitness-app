@@ -26,7 +26,7 @@ export function SegmentedControl<V extends string>({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
-      style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.field, backgroundColor: c.surface.elevated }}>
+      style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.control, backgroundColor: c.layer.raised }}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -38,10 +38,10 @@ export function SegmentedControl<V extends string>({
             accessibilityLabel={o.label}
             accessibilityState={{ selected: active, disabled: !!o.disabled }}
             style={[
-              { flex: 1, height: 40, borderRadius: radius.fieldSm, alignItems: 'center', justifyContent: 'center' },
+              { flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
               active
                 ? {
-                    backgroundColor: c.surface.primary,
+                    backgroundColor: c.layer.top,
                     shadowColor: fixed.shadow,
                     shadowOpacity: 0.18,
                     shadowRadius: 3,

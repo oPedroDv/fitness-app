@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
-import { DSText, PrimaryButton, TextButton, TextField, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { DSText, PrimaryButton, TextButton, TextField } from '@/ui/inoveo';
 
 import { useLogin } from '../api';
 import { AuthLayout } from '../components/auth-layout';
@@ -14,7 +13,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** UC-ID-02: entrar com e-mail e senha (protótipo "Entrar"). */
 export function SignInScreen() {
-  const { c } = useDS();
   const login = useLogin();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,8 +33,10 @@ export function SignInScreen() {
       subtitle="Entre para continuar seus treinos e registros."
       footer={
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 12 }}>
-          <DSText tone="secondary" style={{ fontSize: 14 }}>Ainda não tem conta?</DSText>
-          <TextButton title="Criar conta" onPress={() => router.push('/register')} />
+          <DSText variant="text" tone="secondary">
+            Ainda não tem conta?
+          </DSText>
+          <TextButton title="Criar conta" tone="brand" onPress={() => router.push('/register')} />
         </View>
       }>
       <TextField
@@ -61,7 +61,7 @@ export function SignInScreen() {
         error={fieldError(login.error, 'password')}
       />
       {banner ? (
-        <DSText accessibilityRole="alert" style={{ fontFamily: fontFamily[600], fontSize: 13, color: c.feedback.error }}>
+        <DSText accessibilityRole="alert" variant="meta" tone="error">
           {banner}
         </DSText>
       ) : null}

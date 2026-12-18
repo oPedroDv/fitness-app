@@ -66,7 +66,7 @@ export function PrimaryButton({ title, size = 'lg', loading, loadingTitle, done,
   );
 }
 
-/** Botão secundário: pílula 48 em `surface.elevated`, texto 14·700 (protótipo). `danger` usa a cor de erro. */
+/** Botão secundário: pílula 48 em `layer.raised` (ADR 0004), texto 14·700 (protótipo). `danger` usa a cor de erro. */
 export function SecondaryButton({ title, loading, loadingTitle, done, icon, disabled, onPress, danger, style, accessibilityLabel }: Common & { danger?: boolean }) {
   const { c } = useDS();
   const color = danger ? c.feedback.error : c.text.primary;
@@ -78,7 +78,7 @@ export function SecondaryButton({ title, loading, loadingTitle, done, icon, disa
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ busy: !!loading }}
-      style={[{ height: 48, borderRadius: radius.pill, backgroundColor: danger ? c.feedback.errorSoft : c.surface.elevated, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
+      style={[{ height: 48, borderRadius: radius.pill, backgroundColor: danger ? c.feedback.errorSoft : c.layer.raised, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
       {leading === 'progress' ? <ActivityIndicator size="small" color={color} /> : null}
       {leading && leading !== 'progress' ? <Icon name={leading as IconName} size={18} color={color} /> : null}
       <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color }} numberOfLines={1}>
@@ -88,9 +88,21 @@ export function SecondaryButton({ title, loading, loadingTitle, done, icon, disa
   );
 }
 
-/** Link de ação ("Ver detalhes →", "Esqueci minha senha"): texto `brand.primary`, altura de toque 44. */
-export function TextButton({ title, onPress, icon, disabled, style, accessibilityLabel }: Omit<Common, 'loading' | 'done'>) {
+/**
+ * Link de ação ("Agora não", "Esqueci minha senha"): texto `text.secondary`, altura de toque 44 (ADR 0004: o verde fica
+ * com a ação principal). `tone="brand"` para o link que é a ação da tela (ex.: "Criar conta" no Entrar).
+ */
+export function TextButton({
+  title,
+  onPress,
+  icon,
+  disabled,
+  style,
+  accessibilityLabel,
+  tone = 'neutral',
+}: Omit<Common, 'loading' | 'done'> & { tone?: 'brand' | 'neutral' }) {
   const { c } = useDS();
+  const color = tone === 'brand' ? c.brand.primary : c.text.secondary;
   return (
     <Press
       onPress={onPress}
@@ -98,14 +110,14 @@ export function TextButton({ title, onPress, icon, disabled, style, accessibilit
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       style={[{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: 4 }, style]}>
-      <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color: c.brand.primary }}>{title}</DSText>
-      {icon ? <Icon name={icon} size={18} color={c.brand.primary} /> : null}
+      <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color }}>{title}</DSText>
+      {icon ? <Icon name={icon} size={18} color={color} /> : null}
     </Press>
   );
 }
 
 /**
- * Botão só com ícone: círculo de 44 em `surface.elevated`, ícone 22 (protótipo). `outline` = fundo `surface.primary`
+ * Botão só com ícone: círculo de 44 em `layer.raised` (ADR 0004), ícone 22 (protótipo). `outline` = fundo `surface.primary`
  * com borda (sino do Início). `selected` usa `brand.soft` e ícone `brand.primary`. Exige `accessibilityLabel`.
  */
 export function IconButton({
@@ -141,7 +153,7 @@ export function IconButton({
         borderRadius: touch.min / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: selected ? c.brand.soft : variant === 'outline' ? c.surface.primary : c.surface.elevated,
+        backgroundColor: selected ? c.brand.soft : variant === 'outline' ? c.surface.primary : c.layer.raised,
         borderWidth: variant === 'outline' ? 1 : 0,
         borderColor: c.border.subtle,
       }}>

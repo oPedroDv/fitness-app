@@ -5,19 +5,25 @@
  */
 export type Scheme = 'light' | 'dark';
 
+/** Escuro "grafite" (ADR 0004 do app, 2026-12-17): fundo #141816 em vez do quase preto #090B0A. */
 const dark = {
-  background: { primary: '#090B0A', secondary: '#0E1210', input: '#0E1210', nav: 'rgba(11,14,12,0.94)' },
+  background: { primary: '#141816', secondary: '#181D1A', input: '#181D1A', nav: 'rgba(20,24,22,0.94)' },
   surface: {
-    primary: '#121614',
-    elevated: '#1C211E',
-    sheet: '#151A17',
+    primary: '#1A1F1C',
+    elevated: '#252B27',
+    sheet: '#1C2220',
     /** protótipo (Comunidade): fundo do card do desafio e dos anexos dos posts */
-    highlight: '#101713',
-    attach: '#171C19',
+    highlight: '#18201B',
+    attach: '#1F2522',
   },
+  /**
+   * Camadas sem borda (ADR 0004): card sobre o fundo e elemento dentro do card. Texto terciário não vai sobre o card
+   * (4,3:1); use o secundário. Sombra só no tema claro.
+   */
+  layer: { card: '#1F2522', raised: '#2A312D', /** segmento ativo sobre `raised` */ top: '#3A433E', shadow: '' },
   overlay: 'rgba(0,0,0,0.6)',
   border: { subtle: 'rgba(255,255,255,0.07)', strong: 'rgba(255,255,255,0.13)', /** protótipo */ brand: 'rgba(116,208,138,0.28)' },
-  text: { primary: '#EEF2EF', secondary: '#8F9993', /** fase 7: #5E6862 → contraste 4,5:1 */ tertiary: '#77847C', onBrand: '#06140A', /** protótipo */ soft: '#CDD3CF' },
+  text: { primary: '#EEF2EF', secondary: '#9AA39E', /** fase 7: #5E6862 → contraste 4,5:1 */ tertiary: '#77847C', onBrand: '#06140A', /** protótipo */ soft: '#CDD3CF' },
   brand: {
     primary: '#74D08A',
     secondary: '#4E9C64',
@@ -32,7 +38,19 @@ const dark = {
     /** protótipo */
     errorSoft: 'rgba(240,122,107,0.12)',
   },
-  data: { energy: '#F2A541', hydration: '#6F9FDC', /** protótipo */ achievement: '#F4BE45' },
+  /**
+   * Cor por tipo de dado (ADR 0004): ícones de categoria e seus fundos. Calorias e nutrição em energia (laranja); sono e
+   * carboidratos em hidratação (azul); recordes, objetivos e gorduras em conquista (dourado).
+   */
+  data: {
+    energy: '#F2A541',
+    hydration: '#6F9FDC',
+    /** protótipo */ achievement: '#F4BE45',
+    training: '#74D08A',
+    time: '#4FC3B9',
+    body: '#B794F4',
+    community: '#F28CB1',
+  },
 };
 
 export type DSColors = typeof dark;
@@ -40,12 +58,21 @@ export type DSColors = typeof dark;
 const light: DSColors = {
   background: { primary: '#F2F4F2', secondary: '#E9EDEA', input: '#F6F8F6', nav: 'rgba(255,255,255,0.94)' },
   surface: { primary: '#FFFFFF', elevated: '#E8ECE9', sheet: '#FFFFFF', /** protótipo */ highlight: '#EEF7F1', attach: '#F4F6F4' },
+  layer: { card: '#FFFFFF', raised: '#E8ECE9', top: '#FFFFFF', shadow: '0px 1px 2px rgba(12,24,16,0.04), 0px 4px 14px rgba(12,24,16,0.06)' },
   overlay: 'rgba(10,20,14,0.35)',
   border: { subtle: 'rgba(12,24,16,0.08)', strong: 'rgba(12,24,16,0.14)', /** protótipo */ brand: 'rgba(30,138,67,0.24)' },
   text: { primary: '#0E1410', secondary: '#56605A', /** fase 7: #8A938E → contraste 4,5:1 */ tertiary: '#69726D', onBrand: '#06140A', /** protótipo */ soft: '#2E3631' },
   brand: { /** fase 7: #1E8A43 → contraste 4,5:1 */ primary: '#1B7A3B', secondary: '#57B070', soft: 'rgba(46,160,87,0.12)', tint: 'rgba(80,190,110,0.18)' },
   feedback: { success: '#1B7A3B', warning: '#C77A12', /** fase 7: #C8442F → contraste 4,5:1 */ error: '#C5432E', errorSoft: 'rgba(200,68,47,0.1)' },
-  data: { energy: '#D9822B', hydration: '#2F6FB5', /** protótipo */ achievement: '#B7820A' },
+  data: {
+    energy: '#D9822B',
+    hydration: '#2F6FB5',
+    /** protótipo */ achievement: '#B7820A',
+    training: '#1B7A3B',
+    time: '#17857C',
+    body: '#7B4BC4',
+    community: '#C2457A',
+  },
 };
 
 export const colors: Record<Scheme, DSColors> = { dark, light };
@@ -86,33 +113,46 @@ const t = (fontSize: number, weight: FontWeight, extra: { letterSpacing?: number
   ...extra,
 });
 
-/** Tipografia (plano 1.2). Onde o plano dá uma faixa, ficam as duas pontas. */
+/** Tipografia: os 9 papéis da hierarquia (ADR 0004). As telas usam só eles. */
 export const type = {
-  display: t(31, 700, { letterSpacing: 31 * -0.025, lineHeight: 35 }),
-  titlePage: t(32, 800, { letterSpacing: 32 * -0.03, lineHeight: 38 }),
-  numberHero: t(42, 700, { letterSpacing: 42 * -0.02 }),
-  numberHeroSm: t(38, 700, { letterSpacing: 38 * -0.02 }),
-  titleCard: t(17, 600),
-  numberCard: t(23, 700),
-  numberCardSm: t(18, 700),
-  body: t(15, 500, { lineHeight: 22 }),
-  label: t(13, 600),
-  caption: t(12, 500),
-  captionSm: t(11, 500),
+  pageTitle: t(32, 800, { letterSpacing: 32 * -0.03, lineHeight: 38 }),
+  greeting: t(31, 700, { letterSpacing: 31 * -0.025, lineHeight: 35 }),
+  sectionTitle: t(20, 700, { letterSpacing: 20 * -0.01, lineHeight: 26 }),
+  cardTitle: t(17, 600, { lineHeight: 22 }),
+  numberLarge: t(40, 700, { letterSpacing: 40 * -0.02, lineHeight: 44 }),
+  numberMedium: t(22, 700, { letterSpacing: 22 * -0.01, lineHeight: 26 }),
+  text: t(15, 400, { lineHeight: 22 }),
+  meta: t(13, 500, { lineHeight: 18 }),
+  overline: { ...t(12, 600, { letterSpacing: 12 * 0.06, lineHeight: 16 }), textTransform: 'uppercase' as const },
 } as const;
 export type TypeName = keyof typeof type;
 
-/** Espaçamento (plano 1.3). Margem lateral das telas: 18–20. */
-export const space = [4, 8, 10, 12, 14, 16, 18, 20, 24] as const;
-export const screenPadding = 20;
+/** Escala de espaço da hierarquia (ADR 0004): 4 · 8 · 12 · 16 · 24 · 32. */
+export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-/** Raios (plano 1.3). */
+/** Onde cada espaço entra (ADR 0004). */
+export const layout = {
+  /** Margem lateral das telas. */
+  screenMargin: 20,
+  /** Entre seções da tela (cada uma com título). */
+  sectionGap: 32,
+  /** Entre cards do mesmo grupo e entre o título da seção e o conteúdo. */
+  groupGap: 12,
+  /** Espaço interno do card padrão. */
+  cardPadding: 16,
+  /** Espaço interno do card de destaque. */
+  heroPadding: 20,
+  /** Linha de lista: vertical × horizontal. */
+  rowPaddingV: 12,
+  rowPaddingH: 16,
+} as const;
+
+
+/** Raios (ADR 0004): `control`, `card`, `sheet` e `pill`. */
 export const radius = {
-  fieldSm: 10,
-  field: 14,
-  cardSm: 18,
+  /** Controles: campos, segmentados, botões quadrados. */
+  control: 14,
   card: 20,
-  cardLg: 22,
   sheet: 30,
   pill: 999,
 } as const;
@@ -120,3 +160,10 @@ export const radius = {
 /** Área de toque mínima (plano 1.3) e estados (plano 1.5). */
 export const touch = { min: 44 } as const;
 export const state = { pressedScale: 0.98, disabledOpacity: 0.4 } as const;
+
+/** Cor `#RRGGBB` com transparência (0 a 1), para o fundo dos ícones de categoria (ADR 0004). */
+export function alpha(hex: string, opacity: number): string {
+  return `${hex}${Math.round(opacity * 255)
+    .toString(16)
+    .padStart(2, '0')}`;
+}

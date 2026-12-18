@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { IconButton } from './buttons';
 import type { IconName } from './icon';
 import { DSText } from './text';
-import { fontFamily } from './tokens';
 
 /**
  * Cabeçalho das telas empilhadas (protótipo): botão redondo 44 à esquerda (voltar, minimizar ou fechar), título
@@ -30,12 +29,12 @@ export function StackHeader({
       <IconButton icon={icon} onPress={onBack} accessibilityLabel={backLabel} />
       <View style={{ flex: 1, minWidth: 0 }}>
         {title ? (
-          <DSText accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fontFamily[800], fontSize: 18 }}>
+          <DSText accessibilityRole="header" variant="cardTitle" numberOfLines={1}>
             {title}
           </DSText>
         ) : null}
         {subtitle ? (
-          <DSText tone="secondary" numberOfLines={1} style={{ fontFamily: fontFamily[600], fontSize: 12 }}>
+          <DSText variant="meta" numberOfLines={1}>
             {subtitle}
           </DSText>
         ) : null}

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Share, View } from 'react-native';
 
 import { useToast } from '@/ui';
-import { Avatar, DSScreen, DSStackHeader, DSText, SecondaryButton, ds, useConfirm, useDS } from '@/ui/inoveo';
+import { Avatar, Card, DSScreen, DSStackHeader, DSText, EmptyState, Icon, SecondaryButton, ds, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useFeed, useGroup, useInviteCode, useSquadActions, type Post } from '../api';
 import { CommentsSheet } from '../components/comments-sheet';
@@ -12,7 +12,7 @@ import { PostCard } from '../components/post-card';
 import { PostMenuSheet } from '../components/post-menu-sheet';
 import { initialsOf } from '../model/format';
 
-/** Squad (CM-25): membros, convite por código ou link, publicações do grupo e sair. */
+/** Squad (CM-25): membros, convite por código ou link, publicações do grupo e sair. O convite é o card de destaque (ADR 0004 do app). */
 export function GroupScreen() {
   const { c } = useDS();
   const toast = useToast();
@@ -42,8 +42,8 @@ export function GroupScreen() {
 
   return (
     <DSScreen
-      padding={20}
-      gap={16}
+      padding={ds.layout.screenMargin}
+      gap={ds.spacing.lg}
       header={<DSStackHeader onBack={() => router.back()} title={g?.name ?? 'Squad'} subtitle={g ? `${g.membersCount} ${g.membersCount === 1 ? 'membro' : 'membros'}` : undefined} />}
       onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
       overlay={
@@ -52,38 +52,50 @@ export function GroupScreen() {
           <PostMenuSheet post={menuFor} onClose={() => setMenuFor(null)} />
         </>
       }>
-      {group.isPending ? <ActivityIndicator color={c.brand.primary} /> : null}
-      {group.isError ? <DSText tone="secondary">{group.error.message}</DSText> : null}
+      {group.isPending ? <ActivityIndicator color={c.text.secondary} /> : null}
+      {group.isError ? (
+        <DSText variant="meta" tone="error">
+          {group.error.message}
+        </DSText>
+      ) : null}
       {g ? (
         <>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ds.spacing.md }}>
             {(g.members ?? []).map((m) => (
-              <View key={m.id} style={{ alignItems: 'center', gap: 4, width: 60 }}>
+              <View key={m.id} style={{ alignItems: 'center', gap: ds.spacing.xs, width: 60 }}>
                 <Avatar initials={initialsOf(m.name)} uri={m.avatarUrl} size={44} />
-                <DSText style={{ fontFamily: ds.fontFamily[500], fontSize: 11.5, color: c.text.secondary }} numberOfLines={1}>
+                <DSText variant="meta" numberOfLines={1}>
                   {m.name?.split(' ')[0]}
                 </DSText>
               </View>
             ))}
           </View>
           {code ? (
-            <View style={{ borderRadius: 18, borderWidth: 1, borderColor: c.border.brand, backgroundColor: c.surface.highlight, padding: 16, gap: 10 }}>
-              <DSText style={{ fontFamily: ds.fontFamily[500], fontSize: 12.5, color: c.brand.primary }}>Código de convite</DSText>
-              <DSText selectable style={{ fontFamily: ds.fontFamily[700], fontSize: 28, letterSpacing: 4 }}>{code}</DSText>
-              <DSText style={{ fontFamily: ds.fontFamily[500], fontSize: 12, color: c.text.secondary }}>
+            <Card level="hero" style={{ padding: ds.layout.cardPadding, gap: ds.spacing.sm }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Icon name="vpn-key" size={16} color={c.data.community} />
+                <DSText variant="overline">Código de convite</DSText>
+              </View>
+              <DSText variant="numberLarge" selectable style={{ letterSpacing: 4 }}>
+                {code}
+              </DSText>
+              <DSText variant="meta">
                 {(g.membersCount ?? 0) >= 5 ? 'O squad está completo (5 pessoas).' : 'Squads têm até 5 pessoas. Quem receber o código entra em Grupos › Usar código.'}
               </DSText>
-              <SecondaryButton title="Compartilhar convite" onPress={share} />
-            </View>
+              <SecondaryButton title="Compartilhar convite" icon="ios-share" onPress={share} style={{ marginTop: ds.spacing.xs }} />
+            </Card>
           ) : null}
-          <View style={{ gap: 13.5 }}>
+          <View style={{ gap: ds.layout.groupGap }}>
             {posts.map((post) => (
               <PostCard key={post.id} post={post} onComment={() => setCommentsFor(post)} onMore={() => setMenuFor(post)} />
             ))}
             {feed.isSuccess && !posts.length ? (
-              <DSText style={{ textAlign: 'center', paddingVertical: 20, fontFamily: ds.fontFamily[500], fontSize: 13, color: c.text.secondary }}>
-                Nenhuma publicação no squad ainda. Publique pelo botão + e escolha o squad.
-              </DSText>
+              <EmptyState
+                icon="forum"
+                iconColor={c.data.community}
+                title="Nenhuma publicação no squad"
+                message="Publique pelo + da barra e escolha o squad como destino."
+              />
             ) : null}
           </View>
           {isMember ? <SecondaryButton title="Sair do squad" onPress={onLeave} /> : null}

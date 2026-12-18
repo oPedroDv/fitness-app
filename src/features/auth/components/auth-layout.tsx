@@ -2,7 +2,6 @@ import type { PropsWithChildren } from 'react';
 import { View } from 'react-native';
 
 import { BrandMark, DSScreen, DSText, IconButton, type IconName } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
 
 /**
  * Moldura das telas de acesso (protótipo): padding 24. Sem `onBack` (Entrar), a marca INOVEO no topo e título 32; com
@@ -28,13 +27,11 @@ export function AuthLayout({
         </View>
       )}
       <View style={{ gap: 8 }}>
-        <DSText
-          accessibilityRole="header"
-          style={{ fontFamily: fontFamily[800], fontSize: onBack ? 30 : 32, letterSpacing: (onBack ? 30 : 32) * -0.02, lineHeight: onBack ? 36 : 35 }}>
+        <DSText accessibilityRole="header" variant="pageTitle">
           {title}
         </DSText>
         {subtitle ? (
-          <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22 }}>
+          <DSText variant="text" tone="secondary">
             {subtitle}
           </DSText>
         ) : null}

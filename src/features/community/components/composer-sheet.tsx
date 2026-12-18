@@ -77,7 +77,7 @@ export function ComposerSheet({ visible, onClose }: { visible: boolean; onClose:
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Nova publicação">
-      <View style={{ gap: 14 }}>
+      <View style={{ gap: ds.spacing.lg }}>
         <TextInput
           value={text}
           onChangeText={setText}
@@ -87,7 +87,7 @@ export function ComposerSheet({ visible, onClose }: { visible: boolean; onClose:
           multiline
           maxLength={2000}
           textAlignVertical="top"
-          style={{ height: 110, borderRadius: 16, borderWidth: 1, borderColor: c.border.subtle, backgroundColor: c.background.input, padding: 14, color: c.text.primary, fontFamily: ds.fontFamily[500], fontSize: 15, lineHeight: 21 }}
+          style={{ ...ds.type.text, height: 120, borderRadius: ds.radius.control, backgroundColor: c.layer.raised, padding: 14, color: c.text.primary }}
         />
         {squads.length ? (
           <SegmentedControl
@@ -112,8 +112,8 @@ export function ComposerSheet({ visible, onClose }: { visible: boolean; onClose:
           <Toggle value={false} onChange={askSharing} label="Compartilhar meus números" detail="Peso, treinos e conformidade, só os que você escolher" />
         ) : null}
         {data?.sharingConsent && data.stats?.length ? (
-          <View style={{ gap: 8 }}>
-            <DSText style={{ fontFamily: ds.fontFamily[600], fontSize: 14.5 }}>Números (opcional)</DSText>
+          <View style={{ gap: ds.spacing.sm }}>
+            <DSText variant="meta">Números (opcional)</DSText>
             <ChipGroup
               options={data.stats.map((s) => ({ value: s.key!, label: `${s.label} ${statValue(s)}` }))}
               values={stats}

@@ -1,48 +1,72 @@
-import type { PropsWithChildren } from 'react';
+import { useId, type PropsWithChildren } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Press } from './press';
+import { RadialTint } from './radial-tint';
 import { useDS } from './theme';
-import { radius } from './tokens';
+import { type DSColors, layout, radius } from './tokens';
+
+/** Níveis da hierarquia (ADR 0004). */
+export type CardLevel = 'hero' | 'standard' | 'list';
 
 /**
- * Card: `surface.primary`, borda `border.subtle`. `md` = raio 20, padding 16 (listas); `lg` = raio 22, padding 18
- * (blocos do Início); `sm` = raio 18, padding 12 (indicadores). Com `onPress` vira botão e encolhe ao tocar.
- * `selected` troca a borda por `brand.primary`.
+ * Superfície do card sem borda (ADR 0004): `layer.card`, raio 20 e, no tema claro, a sombra suave. Para os cards que
+ * montam o próprio contêiner (ex.: um `Press` em linha); o resto usa `Card level`.
+ */
+export function cardSurface(c: DSColors): ViewStyle {
+  return { backgroundColor: c.layer.card, borderRadius: radius.card, ...(c.layer.shadow ? { boxShadow: c.layer.shadow } : null) };
+}
+
+/**
+ * Card (ADR 0004): superfície sem borda (`cardSurface`). `hero` = destaque, um por tela, com o brilho verde e espaço 20;
+ * `standard` (padrão) = espaço 16; `list` = sem espaço, para `ListRow`s. Com `onPress` vira botão e encolhe ao tocar;
+ * `selected` desenha a borda `brand.primary`.
  */
 export function Card({
   children,
-  size = 'md',
+  level = 'standard',
   onPress,
   selected,
+  expanded,
   accessibilityLabel,
   style,
 }: PropsWithChildren<{
-  size?: 'sm' | 'md' | 'lg';
+  level?: CardLevel;
   onPress?: () => void;
   selected?: boolean;
+  /** Card que abre e fecha conteúdo (leitores de tela). */
+  expanded?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }>) {
   const { c } = useDS();
+  const tintId = `cardTint${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const box: ViewStyle = {
-    backgroundColor: c.surface.primary,
-    borderWidth: 1,
-    borderColor: selected ? c.brand.primary : c.border.subtle,
-    borderRadius: { sm: radius.cardSm, md: radius.card, lg: radius.cardLg }[size],
-    padding: { sm: 12, md: 16, lg: 18 }[size],
+    ...cardSurface(c),
+    ...(selected ? { borderWidth: 1, borderColor: c.brand.primary } : null),
+    padding: { hero: layout.heroPadding, standard: layout.cardPadding, list: 0 }[level],
+    overflow: level === 'standard' ? undefined : 'hidden',
   };
+  const content =
+    level === 'hero' ? (
+      <>
+        <RadialTint id={tintId} />
+        {children}
+      </>
+    ) : (
+      children
+    );
   if (onPress) {
     return (
       <Press
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        accessibilityState={{ selected: !!selected }}
+        accessibilityState={expanded === undefined ? { selected: !!selected } : { selected: !!selected, expanded }}
         style={[box, style]}>
-        {children}
+        {content}
       </Press>
     );
   }
-  return <View style={[box, style]}>{children}</View>;
+  return <View style={[box, style]}>{content}</View>;
 }

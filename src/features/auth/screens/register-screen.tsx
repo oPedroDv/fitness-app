@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
-import { DSText, PrimaryButton, TextField, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { DSText, PrimaryButton, TextField } from '@/ui/inoveo';
 
 import { useLegalDocuments, useRegister } from '../api';
 import { AuthLayout } from '../components/auth-layout';
@@ -29,7 +28,6 @@ function openDocument(url: string) {
  * documentos vêm do servidor; sem eles publicados, o cadastro fica fechado (ADR 0019, V-02).
  */
 export function RegisterScreen() {
-  const { c } = useDS();
   const register = useRegister();
   const legal = useLegalDocuments();
   const documents = legal.data?.documents ?? [];
@@ -65,9 +63,12 @@ export function RegisterScreen() {
     });
   };
 
-  const strong = { fontFamily: fontFamily[700], color: c.text.primary } as const;
-  const text = { fontSize: 14, lineHeight: 20, color: c.text.secondary } as const;
-  const err = (message?: string) => (message ? <DSText variant="caption" tone="error">{message}</DSText> : null);
+  const err = (message?: string) =>
+    message ? (
+      <DSText variant="meta" tone="error">
+        {message}
+      </DSText>
+    ) : null;
   const banner = closed
     ? 'O cadastro está temporariamente indisponível. Tente novamente mais tarde.'
     : missingConsent && !ready
@@ -109,9 +110,8 @@ export function RegisterScreen() {
       />
       <View>
         <CheckRow label="Li e aceito os termos de uso e a política de privacidade." checked={acceptTerms} onChange={setAcceptTerms}>
-          <DSText style={text}>
-            Li e aceito os <DSText style={[text, strong]}>Termos de uso</DSText> e a{' '}
-            <DSText style={[text, strong]}>Política de privacidade</DSText>.
+          <DSText variant="text" tone="secondary">
+            Li e aceito os <DSText variant="text">Termos de uso</DSText> e a <DSText variant="text">Política de privacidade</DSText>.
           </DSText>
         </CheckRow>
         {err(fieldError(error, 'acceptTerms'))}
@@ -119,9 +119,9 @@ export function RegisterScreen() {
           label="Autorizo o tratamento dos meus dados de saúde (medidas, treinos, alimentação e sono) para uso no app."
           checked={acceptHealthDataConsent}
           onChange={setAcceptHealth}>
-          <DSText style={text}>
-            Autorizo o tratamento dos meus <DSText style={[text, strong]}>dados de saúde</DSText> (medidas, treinos,
-            alimentação e sono) para uso no app.
+          <DSText variant="text" tone="secondary">
+            Autorizo o tratamento dos meus <DSText variant="text">dados de saúde</DSText> (medidas, treinos, alimentação e
+            sono) para uso no app.
           </DSText>
         </CheckRow>
         {err(fieldError(error, 'acceptHealthDataConsent'))}
@@ -132,15 +132,20 @@ export function RegisterScreen() {
                 key={d.type}
                 accessibilityRole="link"
                 onPress={() => d.url && openDocument(d.url)}
-                style={{ fontFamily: fontFamily[700], fontSize: 13, color: c.brand.primary }}>
+                variant="meta"
+                tone="brand">
                 {DOCUMENT_LABELS[d.type ?? ''] ?? d.type}
               </DSText>
             ))}
           </View>
         )}
       </View>
-      <DSText variant="caption" tone="tertiary">Os textos dos termos e do consentimento estão em validação jurídica.</DSText>
-      {banner ? <DSText accessibilityRole="alert" style={{ fontFamily: fontFamily[600], fontSize: 13, color: c.feedback.error }}>{banner}</DSText> : null}
+      <DSText variant="meta">Os textos dos termos e do consentimento estão em validação jurídica.</DSText>
+      {banner ? (
+        <DSText accessibilityRole="alert" variant="meta" tone="error">
+          {banner}
+        </DSText>
+      ) : null}
       <View style={{ opacity: ready ? 1 : 0.4, marginTop: 6 }}>
         <PrimaryButton title="Criar conta" onPress={submit} loading={register.isPending} loadingTitle="Criando conta…" />
       </View>

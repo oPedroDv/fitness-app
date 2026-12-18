@@ -1,6 +1,7 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useDS } from './theme';
+import { alpha } from './tokens';
 
 const W = 110;
 const H = 30;
@@ -22,17 +23,18 @@ export function sparkPath(values: number[], w = W, h = H) {
   return { line, area: `${line} L${last[0].toFixed(1)} ${h} L${first[0].toFixed(1)} ${h} Z`, first, last };
 }
 
-/** Minigráfico do pé dos indicadores: área `brand.soft`, linha `brand.primary` 1,6 e pontos nas pontas. */
-export function Sparkline({ values }: { values: number[] }) {
+/** Minigráfico do pé dos indicadores: área `brand.soft`, linha `brand.primary` 1,6 e pontos nas pontas; `color` troca o verde pela cor do tipo de dado. */
+export function Sparkline({ values, color }: { values: number[]; color?: string }) {
   const { c } = useDS();
   if (values.length < 2) return null;
   const { line, area, first, last } = sparkPath(values);
+  const stroke = color ?? c.brand.primary;
   return (
     <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-      <Path d={area} fill={c.brand.soft} />
-      <Path d={line} fill="none" stroke={c.brand.primary} strokeWidth={1.6} strokeLinecap="round" />
-      <Circle cx={first[0]} cy={first[1]} r={2} fill={c.brand.primary} />
-      <Circle cx={last[0]} cy={last[1]} r={2.6} fill={c.brand.primary} />
+      <Path d={area} fill={color ? alpha(color, 0.13) : c.brand.soft} />
+      <Path d={line} fill="none" stroke={stroke} strokeWidth={1.6} strokeLinecap="round" />
+      <Circle cx={first[0]} cy={first[1]} r={2} fill={stroke} />
+      <Circle cx={last[0]} cy={last[1]} r={2.6} fill={stroke} />
     </Svg>
   );
 }

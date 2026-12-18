@@ -58,7 +58,7 @@ export function OnboardingScreen() {
     if (!error) {
       return (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.background.primary }}>
-          <ActivityIndicator color={c.brand.primary} />
+          <ActivityIndicator color={c.text.secondary} />
         </View>
       );
     }
@@ -71,7 +71,7 @@ export function OnboardingScreen() {
           />
         }>
         <Title title="Não foi possível carregar" />
-        <DSText tone="secondary">{error.message}</DSText>
+        <DSText variant="meta" tone="error">{error.message}</DSText>
       </Frame>
     );
   }
@@ -221,7 +221,7 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
   if (phase === 'restoring') {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.background.primary }}>
-        <ActivityIndicator color={c.brand.primary} />
+        <ActivityIndicator color={c.text.secondary} />
       </View>
     );
   }
@@ -240,7 +240,7 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
     );
   }
 
-  const footerError = serverError && !serverError.step ? <DSText variant="caption" tone="error">{serverError.message}</DSText> : null;
+  const footerError = serverError && !serverError.step ? <DSText variant="meta" tone="error">{serverError.message}</DSText> : null;
 
   if (phase === 'orientation') {
     const { clearanceRequired } = healthScreening(answers);
@@ -265,12 +265,12 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
           <Icon name="health-and-safety" size={30} color={c.feedback.warning} />
         </View>
         <Title title="Antes de começar" />
-        <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22 }}>
+        <DSText variant="text" tone="secondary">
           {clearanceRequired
             ? 'Você informou uma restrição médica para atividade física. Antes de começar, procure um médico ou fisioterapeuta para receber a liberação.'
             : 'Pelas suas respostas, vale conversar com um médico ou fisioterapeuta antes de começar ou ao sentir qualquer desconforto.'}
         </DSText>
-        <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22 }}>
+        <DSText variant="text" tone="secondary">
           Este questionário não substitui uma avaliação profissional. Os treinos do app são gerais e não são adaptados a
           lesões ou condições de saúde.
         </DSText>
@@ -290,10 +290,10 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
       top={
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <DSText variant="label" tone="brand">
+            <DSText variant="overline" tone="brand">
               {step.section}
             </DSText>
-            <DSText variant="caption" tone="tertiary" numeric>
+            <DSText variant="meta" numeric>
               {index + 1} de {steps.length}
             </DSText>
           </View>
@@ -308,11 +308,11 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
         </View>
       }>
       <Title title={step.title} />
-      <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22, marginTop: -8 }}>
+      <DSText variant="text" tone="secondary" style={{ marginTop: -8 }}>
         {step.why}
       </DSText>
       <StepBody id={step.id} answers={answers} set={set} choose={choose} error={error} />
-      {serverError?.step === step.id ? <DSText variant="caption" tone="error">{serverError.message}</DSText> : null}
+      {serverError?.step === step.id ? <DSText variant="meta" tone="error">{serverError.message}</DSText> : null}
     </Frame>
   );
 }

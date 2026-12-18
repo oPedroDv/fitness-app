@@ -6,7 +6,7 @@ import { useAccount } from '@/features/account';
 import { useSessionHistory } from '@/features/training';
 import { readProfilePromptSnooze, writeProfilePromptSnooze } from '@/lib/preferences';
 import { useNow } from '@/lib/use-now';
-import { DSText, LinearProgress, PrimaryButton, SectionHeader, TextButton, useDS } from '@/ui/inoveo';
+import { Card, CardHeader, DSText, ds, LinearProgress, SecondaryButton, TextButton, useDS } from '@/ui/inoveo';
 
 import { useOnboarding } from '../api';
 import { offersCompletion, sessionEnd } from '../model/completion';
@@ -17,7 +17,8 @@ const MINUTE = 60_000;
 
 /**
  * Cartão "Complete seu perfil" do Início (ADR 0025 do backend, OE-05): o próximo bloco da etapa 2, quantos faltam e
- * "Agora não". Não aparece antes da primeira sessão concluída nem no mesmo dia da etapa 1.
+ * "Agora não". Não aparece antes da primeira sessão concluída nem no mesmo dia da etapa 1. Card padrão, botões
+ * neutros: no Início o verde fica com o treino de hoje (ADR 0004 do app).
  */
 export function ProfileCompletionCard() {
   const { c } = useDS();
@@ -61,32 +62,31 @@ export function ProfileCompletionCard() {
   };
 
   return (
-    <View
-      style={{
-        borderRadius: 22,
-        borderWidth: 1,
-        borderColor: c.border.subtle,
-        backgroundColor: c.surface.primary,
-        paddingTop: 12,
-        paddingHorizontal: 18,
-        paddingBottom: 12,
-        gap: 12,
-      }}>
-      <SectionHeader icon="person-outline" title="Complete seu perfil" />
-      <DSText tone="secondary" style={{ fontSize: 14, lineHeight: 20 }}>
+    <Card level="standard" style={{ gap: ds.spacing.md }}>
+      <CardHeader icon="person-outline" iconColor={c.data.body} title="Complete seu perfil" />
+      <DSText variant="meta">
         Próximo: {BLOCKS[next].title} · {questions} {questions === 1 ? 'pergunta' : 'perguntas'}. Todas opcionais; ficam no seu
         perfil e não mudam o treino sugerido.
       </DSText>
       <View style={{ gap: 6 }}>
-        <LinearProgress percent={(done / BLOCK_ORDER.length) * 100} height={5} accessibilityLabel={`${done} de ${BLOCK_ORDER.length} blocos`} />
-        <DSText variant="caption" tone="tertiary" numeric>
+        <LinearProgress
+          percent={(done / BLOCK_ORDER.length) * 100}
+          height={5}
+          trackColor={c.layer.raised}
+          accessibilityLabel={`${done} de ${BLOCK_ORDER.length} blocos`}
+        />
+        <DSText variant="meta" numeric>
           {done} de {BLOCK_ORDER.length} blocos
         </DSText>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ds.spacing.md }}>
         <TextButton title="Agora não" onPress={later} />
-        <PrimaryButton size="md" title="Responder" onPress={() => router.push({ pathname: '/onboarding', params: { block: next } })} style={{ flex: 1 }} />
+        <SecondaryButton
+          title="Responder"
+          onPress={() => router.push({ pathname: '/onboarding', params: { block: next } })}
+          style={{ flex: 1, height: 42, backgroundColor: c.layer.raised }}
+        />
       </View>
-    </View>
+    </Card>
   );
 }

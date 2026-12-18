@@ -3,9 +3,9 @@ import { ScrollView, View } from 'react-native';
 import { Press } from './press';
 import { DSText } from './text';
 import { useDS } from './theme';
-import { fontFamily, radius, screenPadding } from './tokens';
+import { fontFamily, layout, radius } from './tokens';
 
-/** Chip: pílula 40, 14·700. Selecionado `brand.primary` com texto `background.primary`; senão `surface.elevated`. */
+/** Chip: pílula 40, 14·700. Selecionado `brand.primary` com texto `background.primary`; senão `layer.raised` (ADR 0004). */
 export function Chip({ label, selected, onPress, disabled }: { label: string; selected?: boolean; onPress?: () => void; disabled?: boolean }) {
   const { c } = useDS();
   return (
@@ -21,7 +21,7 @@ export function Chip({ label, selected, onPress, disabled }: { label: string; se
         paddingHorizontal: 16,
         borderRadius: radius.pill,
         justifyContent: 'center',
-        backgroundColor: selected ? c.brand.primary : c.surface.elevated,
+        backgroundColor: selected ? c.brand.primary : c.layer.raised,
       }}>
       <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color: selected ? c.background.primary : c.text.primary }} numberOfLines={1}>
         {label}
@@ -63,8 +63,8 @@ export function ChipGroup<V extends string>({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ marginHorizontal: -screenPadding }}
-        contentContainerStyle={{ paddingHorizontal: screenPadding, gap: 8 }}>
+        style={{ marginHorizontal: -layout.screenMargin }}
+        contentContainerStyle={{ paddingHorizontal: layout.screenMargin, gap: 8 }}>
         {chips}
       </ScrollView>
     );

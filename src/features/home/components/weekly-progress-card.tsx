@@ -2,19 +2,33 @@ import { router } from 'expo-router';
 import { Animated, View } from 'react-native';
 import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { DSText, Icon, Press, useDS } from '@/ui/inoveo';
+import { cardSurface, DSText, ds, Icon, Press, Skeleton, SkeletonText, useDS } from '@/ui/inoveo';
 import { FillSvg } from '@/ui/inoveo/fill-svg';
-import { fixed, fontFamily } from '@/ui/inoveo/tokens';
+import { fixed } from '@/ui/inoveo/tokens';
 
 import { useEntrance } from './use-entrance';
 
 const BAR_AREA = 58;
 
 /**
- * "Seu progresso esta semana" (protótipo): % das séries planejadas feitas na semana, diferença para a semana
- * passada e barras das últimas 6 semanas. Sem plano, mostra "—" e o convite para criar um. Abre Treino.
+ * "Progresso da semana" (protótipo): % das séries planejadas feitas na semana, diferença para a semana passada e
+ * barras das últimas 6 semanas. Sem plano, mostra "—" e o convite para criar um. Abre Treino. Card padrão (ADR 0004
+ * do app): sem o brilho, que fica com o card de destaque; o verde fica nas barras e na variação positiva.
  */
-export function WeeklyProgressCard({ series, current, delta, hasPlan }: { series: (number | null)[]; current: number | null; delta: number | null; hasPlan: boolean }) {
+export function WeeklyProgressCard({
+  series,
+  current,
+  delta,
+  hasPlan,
+  loading,
+}: {
+  series: (number | null)[];
+  current: number | null;
+  delta: number | null;
+  hasPlan: boolean;
+  /** Esqueleto no número, na variação e nas barras enquanto carrega (microinteração 5). */
+  loading?: boolean;
+}) {
   const { c } = useDS();
   const grow = useEntrance(900);
   const values = series.map((v) => v ?? 0);
@@ -24,11 +38,13 @@ export function WeeklyProgressCard({ series, current, delta, hasPlan }: { series
   const barFill = (i: number): string | readonly [string, string] => {
     const fromEnd = values.length - 1 - i;
     if (fromEnd <= 2) return fixed.weekBars[2 - fromEnd];
-    return fromEnd === 3 ? c.border.strong : c.surface.elevated;
+    return fromEnd === 3 ? c.border.strong : c.layer.raised;
   };
-  const label = hasPlan
-    ? `Seu progresso esta semana: ${current ?? 0}%${delta != null ? `, ${up ? 'mais' : 'menos'} ${Math.abs(delta)} pontos que a semana passada` : ''}. Abrir Treino`
-    : 'Seu progresso esta semana: crie um plano para acompanhar. Abrir Treino';
+  const label = loading
+    ? 'Progresso da semana: carregando. Abrir Treino'
+    : hasPlan
+    ? `Progresso da semana: ${current ?? 0}%${delta != null ? `, ${up ? 'mais' : 'menos'} ${Math.abs(delta)} pontos que a semana passada` : ''}. Abrir Treino`
+    : 'Progresso da semana: crie um plano para acompanhar. Abrir Treino';
 
   return (
     <Press
@@ -37,65 +53,50 @@ export function WeeklyProgressCard({ series, current, delta, hasPlan }: { series
       accessibilityLabel={label}
       pressedScale={0.985}
       style={{
+        ...cardSurface(c),
         minHeight: 100,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: c.border.subtle,
-        backgroundColor: c.surface.primary,
-        overflow: 'hidden',
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 15,
-        paddingVertical: 16,
-        paddingHorizontal: 18,
+        gap: ds.spacing.lg,
+        padding: ds.layout.cardPadding,
       }}>
-      <FillSvg>
-        {(w, h) => (
-          <>
-            <Defs>
-              <LinearGradient id="weekTint" x1="0" y1="0.37" x2="1" y2="0.63">
-                <Stop offset="0.42" stopColor={c.brand.tint} stopOpacity={0} />
-                <Stop offset="1" stopColor={c.brand.tint} stopOpacity={0.59} />
-              </LinearGradient>
-            </Defs>
-            <Rect width={w} height={h} fill="url(#weekTint)" />
-          </>
-        )}
-      </FillSvg>
-
-      <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Icon name="timeline" size={20} color={c.brand.primary} />
-          <DSText style={{ fontFamily: fontFamily[500], fontSize: 13, flexShrink: 1 }} numberOfLines={2}>
-            Seu progresso esta semana
+      <View style={{ flex: 1, minWidth: 0, gap: ds.spacing.xs }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name="timeline" size={16} color={c.data.training} />
+          <DSText variant="overline" style={{ flexShrink: 1 }} numberOfLines={1}>
+            Progresso da semana
           </DSText>
         </View>
-        <DSText variant="numberHeroSm" numeric>
-          {hasPlan ? `${current ?? 0}%` : '—'}
-        </DSText>
-        {hasPlan ? (
+        {loading ? (
+          <>
+            <SkeletonText variant="numberLarge" width={84} />
+            <SkeletonText variant="meta" width="80%" />
+          </>
+        ) : (
+          <DSText variant="numberLarge" numeric>
+            {hasPlan ? `${current ?? 0}%` : '—'}
+          </DSText>
+        )}
+        {loading ? null : hasPlan ? (
           delta != null ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: ds.spacing.xs }}>
               <Icon name={up ? 'arrow-upward' : 'arrow-downward'} size={15} color={deltaColor} />
-              <DSText numeric style={{ fontFamily: fontFamily[700], fontSize: 12.5, color: deltaColor }}>
+              <DSText variant="meta" numeric style={{ color: deltaColor }}>
                 {`${up ? '+' : '−'}${Math.abs(delta)}%`}
               </DSText>
-              <DSText tone="secondary" style={{ fontSize: 12.5 }}>
-                vs semana passada
-              </DSText>
+              <DSText variant="meta">vs semana passada</DSText>
             </View>
           ) : null
         ) : (
-          <DSText tone="secondary" style={{ fontSize: 12.5 }}>
-            Crie um plano em Treino para acompanhar.
-          </DSText>
+          <DSText variant="meta">Crie um plano em Treino para acompanhar.</DSText>
         )}
       </View>
 
       <View style={{ width: 1, height: 60, backgroundColor: c.border.subtle }} />
 
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: BAR_AREA }} importantForAccessibility="no-hide-descendants">
-        {values.map((v, i) => {
+        {loading ? [18, 26, 22, 34, 30, 44].map((h, i) => <Skeleton key={i} width={9} height={h} radius={5} />) : null}
+        {loading ? null : values.map((v, i) => {
           const fill = barFill(i);
           const target = Math.max(10, (v / max) * BAR_AREA);
           return (

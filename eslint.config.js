@@ -11,6 +11,34 @@ const featureInternals = {
 const noFeatures = { group: ['@/features', '@/features/*'], message: 'Esta camada não depende de features.' };
 const rule = (...patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
 
+/**
+ * Hierarquia visual (docs/decisions/0004): texto só pelos papéis do `DSText`, sem tamanho, fonte ou peso escritos à mão.
+ * Vale para todas as telas e para os componentes de composição do design system; os controles (botões, chips,
+ * segmentado, campo, aviso) guardam a própria tipografia em `src/ui/inoveo`.
+ */
+const hierarchyMigrated = [
+  'src/features/**',
+  'src/app/**',
+  'src/ui/inoveo/area-chart.tsx',
+  'src/ui/inoveo/card.tsx',
+  'src/ui/inoveo/card-header.tsx',
+  'src/ui/inoveo/empty-state.tsx',
+  'src/ui/inoveo/list-row.tsx',
+  'src/ui/inoveo/section.tsx',
+  'src/ui/inoveo/stack-header.tsx',
+  'src/ui/inoveo/toggle.tsx',
+];
+const hierarchyOnly = {
+  'no-restricted-syntax': [
+    'error',
+    {
+      selector: 'Property[key.name=/^(fontSize|fontFamily|fontWeight)$/]',
+      message:
+        'Use um papel do DSText (ADR 0004): pageTitle, greeting, sectionTitle, cardTitle, numberLarge, numberMedium, text, meta ou overline.',
+    },
+  ],
+};
+
 module.exports = defineConfig([
   expoConfig,
   { ignores: ['dist/*', 'src/api/schema.d.ts', 'docs/*'] },
@@ -30,4 +58,5 @@ module.exports = defineConfig([
     }),
   },
   { files: ['src/lib/**', 'src/api/**', 'src/auth/**'], rules: rule(noAppRoutes, noFeatures) },
+  { files: hierarchyMigrated, rules: hierarchyOnly },
 ]);

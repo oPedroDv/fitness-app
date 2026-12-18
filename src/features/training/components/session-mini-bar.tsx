@@ -3,15 +3,15 @@ import { View } from 'react-native';
 
 import { useNow } from '@/lib/use-now';
 import { DSText, Icon, Press, useDS } from '@/ui/inoveo';
-import { fixed, fontFamily } from '@/ui/inoveo/tokens';
+import { fixed } from '@/ui/inoveo/tokens';
 
 import { useCurrentSession } from '../api';
 import { clock, progressText, sessionProgress } from '../model/session-draft';
 
 /**
  * Mini barra da sessão em andamento (protótipo): fica acima da barra inferior em todas as abas, exceto Início.
- * Altura 56, raio 18, fundo `surface.sheet` com borda e sombra; ponto `brand.primary` com halo `brand.soft`, nome do
- * treino 14·800, progresso 12, cronômetro 15·800 e botão redondo de 40 que abre a sessão.
+ * Altura 56, raio 18, fundo `surface.sheet` sem borda e com sombra; ponto `brand.primary` com halo `brand.soft`, nome
+ * do treino (`cardTitle`), progresso (`meta`), cronômetro e botão redondo de 40 que abre a sessão (ADR 0004 do app).
  */
 export function SessionMiniBar() {
   const { c } = useDS();
@@ -31,8 +31,6 @@ export function SessionMiniBar() {
           height: 56,
           borderRadius: 18,
           backgroundColor: c.surface.sheet,
-          borderWidth: 1,
-          borderColor: c.border.subtle,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 12,
@@ -48,14 +46,14 @@ export function SessionMiniBar() {
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.brand.primary }} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <DSText style={{ fontFamily: fontFamily[800], fontSize: 14 }} numberOfLines={1}>
+          <DSText variant="cardTitle" numberOfLines={1}>
             {name}
           </DSText>
-          <DSText variant="caption" tone="secondary" style={{ fontFamily: fontFamily[400] }} numberOfLines={1}>
+          <DSText variant="meta" numberOfLines={1}>
             {progressText(sessionProgress(session))}
           </DSText>
         </View>
-        <DSText numeric style={{ fontFamily: fontFamily[800], fontSize: 15 }}>
+        <DSText variant="cardTitle" numeric>
           {elapsed}
         </DSText>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.brand.primary, alignItems: 'center', justifyContent: 'center' }}>

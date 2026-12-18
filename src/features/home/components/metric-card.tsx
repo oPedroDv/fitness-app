@@ -1,62 +1,68 @@
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
-import { DSText, Icon, type IconName, Press, Sparkline, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { cardSurface, DSText, ds, Icon, type IconName, Press, SkeletonText, Sparkline, useDS } from '@/ui/inoveo';
 
 /**
- * Indicador do Início (protótipo): ícone 22, valor 18·700 + unidade 14·600, rótulo 11,5 e minigráfico no pé.
- * Em telas de até 360 pt a fonte diminui para os três caberem em linha (plano, fase 3).
+ * Indicador do Início (protótipo): ícone, valor (número de card 22 com a unidade em metadado), rótulo em até duas linhas
+ * e minigráfico no pé, ambos na cor do tipo de dado (`color`; ADR 0004 do app). Card compacto: espaço interno 12,
+ * para os três caberem em linha. Em telas estreitas o valor encolhe para caber (celular).
  */
 export function MetricCard({
   icon,
+  color,
   value,
   unit,
   label,
   trend,
+  loading,
   onPress,
 }: {
   icon: IconName;
+  color: string;
   value: string;
   unit?: string;
   label: string;
   trend: number[];
+  /** Esqueleto no valor e no rótulo enquanto carrega (microinteração 5); o card mantém a altura. */
+  loading?: boolean;
   onPress: () => void;
 }) {
   const { c } = useDS();
-  const small = useWindowDimensions().width <= 360;
   return (
     <Press
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}`}
+      accessibilityLabel={loading ? `${label}: carregando` : `${label}: ${value}${unit ? ` ${unit}` : ''}`}
+      accessibilityState={{ busy: !!loading }}
       pressedScale={0.97}
       style={{
         flex: 1,
         minWidth: 0,
-        height: 108,
-        borderRadius: 18,
-        borderWidth: 1,
-        borderColor: c.border.subtle,
-        backgroundColor: c.surface.primary,
+        ...cardSurface(c),
+        height: 132,
         overflow: 'hidden',
-        paddingTop: 12,
-        paddingHorizontal: small ? 10 : 12,
+        padding: ds.spacing.md,
       }}>
-      <Icon name={icon} size={22} color={c.brand.primary} />
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 9 }}>
-        <DSText numeric numberOfLines={1} style={{ fontFamily: fontFamily[700], fontSize: small ? 16 : 18, letterSpacing: -0.36 }}>
-          {value}
-        </DSText>
-        {unit ? (
-          <DSText numberOfLines={1} style={{ fontFamily: fontFamily[600], fontSize: small ? 12 : 14 }}>
-            {` ${unit}`}
+      <Icon name={icon} size={20} color={color} />
+      {loading ? (
+        <>
+          <SkeletonText variant="numberMedium" width="60%" style={{ marginTop: ds.spacing.sm }} />
+          <SkeletonText variant="meta" width="80%" style={{ marginTop: 2 }} />
+        </>
+      ) : (
+        <>
+          <View style={{ marginTop: ds.spacing.sm }}>
+            <DSText variant="numberMedium" numeric numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              {value}
+              {unit ? <DSText variant="meta" tone="primary">{` ${unit}`}</DSText> : null}
+            </DSText>
+          </View>
+          <DSText variant="meta" numberOfLines={2} style={{ marginTop: 2 }}>
+            {label}
           </DSText>
-        ) : null}
-      </View>
-      <DSText tone="secondary" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: small ? 10.5 : 11.5, marginTop: 2 }}>
-        {label}
-      </DSText>
-      <Sparkline values={trend} />
+          <Sparkline values={trend} color={color} />
+        </>
+      )}
     </Press>
   );
 }

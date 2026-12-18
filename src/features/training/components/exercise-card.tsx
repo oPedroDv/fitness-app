@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import { TextInput, View } from 'react-native';
 
-import { DSText, Icon, Press, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { cardSurface, DSText, ds, Icon, Press, useDS } from '@/ui/inoveo';
 
 import type { DraftExercise, DraftSet } from '../model/session-draft';
 import { describePlanned, describeSetShort, performedFields, SHORT_COLUMN } from '../model/recording';
 
-const COL = { n: 34, a: 62, b: 54, check: 44, gap: 6 };
+const COL = { n: 44, a: 62, b: 54, check: 44, gap: 6 };
 
 /** Campos da série na ordem do protótipo: carga antes das repetições. */
 function columns(exercise: DraftExercise) {
@@ -16,9 +15,9 @@ function columns(exercise: DraftExercise) {
 }
 
 /**
- * Exercício na sessão (protótipo): nome em `brand.primary` que abre a evolução, remover; grade Série · Última vez ·
- * valores · check. A série marcada ganha fundo `brand.soft`; só as marcadas vão para o servidor. Com `readOnly`, só
- * mostra o que foi registrado.
+ * Exercício na sessão (protótipo): nome que abre a evolução, remover; grade Série · Última vez · valores · check. A
+ * série marcada ganha fundo `brand.soft`; só as marcadas vão para o servidor. Com `readOnly`, só mostra o que foi
+ * registrado. Card sem borda, campos preenchidos em `layer.raised` (ADR 0004 do app).
  */
 export function ExerciseCard({
   exercise,
@@ -43,26 +42,27 @@ export function ExerciseCard({
   const fields = columns(exercise);
   const planned = describePlanned(exercise.planned);
   const lastSets = exercise.last?.sets ?? [];
-  const head = { fontFamily: fontFamily[800], fontSize: 10, letterSpacing: 0.6, color: c.text.tertiary } as const;
   let doneIndex = -1;
 
   return (
-    <View style={{ backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, borderRadius: 22, paddingTop: 14, paddingHorizontal: 12, paddingBottom: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4, paddingBottom: 10 }}>
+    <View style={{ ...cardSurface(c), paddingTop: ds.spacing.lg, paddingHorizontal: ds.spacing.md, paddingBottom: ds.spacing.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: ds.spacing.sm, paddingHorizontal: ds.spacing.xs, paddingBottom: ds.spacing.md }}>
         <Press
           onPress={() => router.push(`/exercise/${exercise.exerciseId}`)}
           accessibilityRole="button"
           accessibilityLabel={`${exercise.exerciseName}. Ver evolução`}
           pressedScale={1}
           style={{ flex: 1, minWidth: 0 }}>
-          <DSText style={{ fontFamily: fontFamily[800], fontSize: 16, color: c.brand.primary }}>{exercise.exerciseName}</DSText>
-          <DSText variant="caption" tone="secondary" style={{ marginTop: 1 }}>
+          <DSText variant="cardTitle">{exercise.exerciseName}</DSText>
+          <DSText variant="meta" style={{ marginTop: 2 }}>
             {[planned ? `Planejado: ${planned}` : undefined, 'ver evolução'].filter(Boolean).join(' · ')}
           </DSText>
           {personalRecord ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-              <Icon name="emoji-events" size={16} color={c.brand.primary} />
-              <DSText style={{ fontFamily: fontFamily[700], fontSize: 12, color: c.brand.primary }}>Recorde pessoal</DSText>
+              <Icon name="emoji-events" size={16} color={c.data.achievement} />
+              <DSText variant="meta" tone="brand">
+                Recorde pessoal
+              </DSText>
             </View>
           ) : null}
         </Press>
@@ -72,21 +72,29 @@ export function ExerciseCard({
             accessibilityRole="button"
             accessibilityLabel={`Remover ${exercise.exerciseName}`}
             style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="close" size={20} color={c.text.tertiary} />
+            <Icon name="close" size={20} color={c.text.secondary} />
           </Press>
         ) : null}
       </View>
 
-      <View style={{ flexDirection: 'row', gap: COL.gap, paddingHorizontal: 4, paddingBottom: 6 }} importantForAccessibility="no-hide-descendants">
-        <DSText style={[head, { width: COL.n }]}>SÉRIE</DSText>
-        <DSText style={[head, { flex: 1 }]}>{readOnly ? '' : 'ÚLTIMA VEZ'}</DSText>
-        <DSText style={[head, { width: COL.a, textAlign: 'center' }]}>{fields[0] ? SHORT_COLUMN[fields[0].key] : ''}</DSText>
-        <DSText style={[head, { width: COL.b, textAlign: 'center' }]}>{fields[1] ? SHORT_COLUMN[fields[1].key] : ''}</DSText>
+      <View style={{ flexDirection: 'row', gap: COL.gap, paddingHorizontal: ds.spacing.xs, paddingBottom: 6 }} importantForAccessibility="no-hide-descendants">
+        <DSText variant="overline" style={{ width: COL.n, textAlign: 'center' }}>
+          Série
+        </DSText>
+        <DSText variant="overline" style={{ flex: 1 }}>
+          {readOnly ? '' : 'Última vez'}
+        </DSText>
+        <DSText variant="overline" style={{ width: COL.a, textAlign: 'center' }}>
+          {fields[0] ? SHORT_COLUMN[fields[0].key] : ''}
+        </DSText>
+        <DSText variant="overline" style={{ width: COL.b, textAlign: 'center' }}>
+          {fields[1] ? SHORT_COLUMN[fields[1].key] : ''}
+        </DSText>
         {readOnly ? null : <View style={{ width: COL.check }} />}
       </View>
 
       {exercise.sets.length === 0 ? (
-        <DSText variant="caption" tone="secondary" style={{ paddingHorizontal: 4, paddingVertical: 8 }}>
+        <DSText variant="meta" style={{ paddingHorizontal: ds.spacing.xs, paddingVertical: ds.spacing.sm }}>
           Sem séries registradas.
         </DSText>
       ) : null}
@@ -104,10 +112,10 @@ export function ExerciseCard({
                 borderRadius: 12,
                 backgroundColor: set.done && !readOnly ? c.brand.soft : 'transparent',
               }}>
-              <DSText numeric style={{ width: COL.n, textAlign: 'center', fontFamily: fontFamily[800], fontSize: 14 }}>
+              <DSText variant="text" numeric style={{ width: COL.n, textAlign: 'center' }}>
                 {i + 1}
               </DSText>
-              <DSText numeric numberOfLines={1} style={{ flex: 1, fontFamily: fontFamily[600], fontSize: 13, color: c.text.secondary }}>
+              <DSText variant="meta" numeric numberOfLines={1} style={{ flex: 1 }}>
                 {readOnly ? '' : describeSetShort(lastSets[i])}
               </DSText>
               {[0, 1].map((col) => {
@@ -117,7 +125,7 @@ export function ExerciseCard({
                 const value = set.values[f.key] ?? '';
                 if (readOnly) {
                   return (
-                    <DSText key={col} numeric style={{ width, textAlign: 'center', fontFamily: fontFamily[700], fontSize: 15 }}>
+                    <DSText key={col} variant="cardTitle" numeric style={{ width, textAlign: 'center' }}>
                       {value || '—'}
                     </DSText>
                   );
@@ -133,16 +141,16 @@ export function ExerciseCard({
                     placeholderTextColor={c.text.tertiary}
                     selectTextOnFocus
                     style={{
+                      ...ds.type.cardTitle,
+                      lineHeight: undefined,
                       width,
                       height: 40,
                       borderRadius: 10,
                       borderWidth: 1,
-                      borderColor: error ? c.feedback.error : c.border.subtle,
-                      backgroundColor: c.background.input,
+                      borderColor: error ? c.feedback.error : 'transparent',
+                      backgroundColor: c.layer.raised,
                       color: c.text.primary,
                       textAlign: 'center',
-                      fontFamily: fontFamily[700],
-                      fontSize: 15,
                       fontVariant: ['tabular-nums'],
                     }}
                   />
@@ -159,16 +167,16 @@ export function ExerciseCard({
                     width: COL.check,
                     height: 44,
                     borderRadius: 12,
-                    backgroundColor: set.done ? c.brand.primary : c.surface.elevated,
+                    backgroundColor: set.done ? c.brand.primary : c.layer.raised,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}>
-                  <Icon name="check" size={22} color={set.done ? c.background.primary : c.text.tertiary} />
+                  <Icon name="check" size={22} color={set.done ? c.background.primary : c.text.secondary} />
                 </Press>
               )}
             </View>
             {error ? (
-              <DSText variant="caption" tone="error" style={{ paddingHorizontal: 4 }}>
+              <DSText variant="meta" tone="error" style={{ paddingHorizontal: ds.spacing.xs }}>
                 {error}
               </DSText>
             ) : null}
@@ -183,7 +191,7 @@ export function ExerciseCard({
           pressedScale={1}
           style={{ height: 44, marginTop: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           <Icon name="add" size={18} color={c.text.secondary} />
-          <DSText style={{ fontFamily: fontFamily[700], fontSize: 13, color: c.text.secondary }}>Adicionar série</DSText>
+          <DSText variant="meta">Adicionar série</DSText>
         </Press>
       ) : null}
     </View>

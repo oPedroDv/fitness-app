@@ -22,7 +22,7 @@ export function OnboardingGate({ children }: PropsWithChildren) {
     if (!onboarding.error) {
       return (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.background.primary }}>
-          <ActivityIndicator color={c.brand.primary} />
+          <ActivityIndicator color={c.text.secondary} />
         </View>
       );
     }
@@ -35,7 +35,7 @@ export function OnboardingGate({ children }: PropsWithChildren) {
           </View>
         }>
         <Title title="Não foi possível carregar sua conta" />
-        <DSText tone="secondary">{onboarding.error.message}</DSText>
+        <DSText variant="meta" tone="error">{onboarding.error.message}</DSText>
       </Frame>
     );
   }

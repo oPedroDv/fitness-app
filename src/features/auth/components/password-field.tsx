@@ -15,7 +15,7 @@ export function PasswordField(props: Omit<React.ComponentProps<typeof TextField>
         accessibilityRole="button"
         accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
         style={{ position: 'absolute', right: 4, top: props.label ? 25 : 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={visible ? 'visibility-off' : 'visibility'} size={20} color={c.text.tertiary} />
+        <Icon name={visible ? 'visibility-off' : 'visibility'} size={20} color={c.text.secondary} />
       </Press>
     </View>
   );

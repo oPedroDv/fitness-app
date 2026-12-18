@@ -3,8 +3,7 @@ import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
 import type { RecordingType } from '@/api/types';
-import { BottomSheet, ChipGroup, DSText, Icon, Press, PrimaryButton, TextButton, TextField, useDS } from '@/ui/inoveo';
-import { fontFamily } from '@/ui/inoveo/tokens';
+import { BottomSheet, ChipGroup, DSText, ds, EmptyState, Icon, Press, PrimaryButton, SecondaryButton, TextButton, TextField, useDS } from '@/ui/inoveo';
 
 import { type MuscleGroup, useCreateCustomExercise, useExerciseSearch } from '../api';
 import { MUSCLE_GROUP } from '../model/catalog';
@@ -63,46 +62,28 @@ export function CatalogSheet({
               accessibilityLabel="Buscar exercício"
               autoCorrect={false}
               style={{
+                ...ds.type.text,
+                lineHeight: undefined,
                 height: 50,
-                borderRadius: 14,
-                borderWidth: 1,
-                borderColor: c.border.subtle,
-                backgroundColor: c.background.input,
+                borderRadius: ds.radius.control,
+                backgroundColor: c.layer.raised,
                 paddingLeft: 44,
                 paddingRight: 14,
                 color: c.text.primary,
-                fontFamily: fontFamily[500],
-                fontSize: 15,
               }}
             />
           </View>
           <ChipGroup options={GROUPS} value={group} onChange={setGroup} scroll />
           <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>
-            <Press
-              onPress={() => setCreating(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Criar exercício personalizado"
-              style={{
-                height: 50,
-                borderRadius: 14,
-                borderWidth: 1.5,
-                borderStyle: 'dashed',
-                borderColor: c.border.subtle,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                marginBottom: 6,
-              }}>
-              <Icon name="add" size={20} color={c.brand.primary} />
-              <DSText style={{ fontFamily: fontFamily[800], fontSize: 14, color: c.brand.primary }}>Criar exercício personalizado</DSText>
-            </Press>
-            {search.isPending ? <ActivityIndicator color={c.brand.primary} style={{ paddingVertical: 20 }} /> : null}
-            {search.error ? <DSText variant="caption" tone="error">{search.error.message}</DSText> : null}
-            {!search.isPending && items.length === 0 ? (
-              <DSText tone="secondary" style={{ textAlign: 'center', padding: 20, fontSize: 14 }}>
-                Nada encontrado. Crie um exercício personalizado.
+            <SecondaryButton title="Criar exercício personalizado" icon="add" onPress={() => setCreating(true)} style={{ marginBottom: 6 }} />
+            {search.isPending ? <ActivityIndicator color={c.text.secondary} style={{ paddingVertical: 20 }} /> : null}
+            {search.error ? (
+              <DSText variant="meta" tone="error">
+                {search.error.message}
               </DSText>
+            ) : null}
+            {!search.isPending && items.length === 0 ? (
+              <EmptyState inline icon="search" message="Nada encontrado com essa busca. Crie um exercício personalizado." />
             ) : null}
             {items.map((exercise) => {
               const meta = [
@@ -119,16 +100,16 @@ export function CatalogSheet({
                   accessibilityLabel={`Adicionar ${exercise.name}`}
                   pressedScale={1}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.border.subtle }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.surface.elevated, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="fitness-center" size={20} color={c.brand.primary} />
+                  <View style={{ width: 40, height: 40, borderRadius: ds.radius.control, backgroundColor: ds.alpha(c.data.training, 0.16), alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name="fitness-center" size={20} color={c.data.training} />
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <DSText style={{ fontFamily: fontFamily[700], fontSize: 15 }}>{exercise.name}</DSText>
-                    <DSText variant="caption" tone="secondary" style={{ marginTop: 1 }}>
+                    <DSText variant="text">{exercise.name}</DSText>
+                    <DSText variant="meta" style={{ marginTop: 2 }}>
                       {meta}
                     </DSText>
                   </View>
-                  <Icon name="add-circle" size={24} color={c.brand.primary} />
+                  <Icon name="add-circle-outline" size={24} color={c.text.secondary} />
                 </Press>
               );
             })}
@@ -154,18 +135,22 @@ function CreateCustom({
   const banner = bannerMessage(create.error, ['name', 'recordingType']);
   return (
     <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 14 }}>
-      <DSText tone="secondary" style={{ fontSize: 13, lineHeight: 19 }}>
-        Visível só para você. O tipo de registro não pode ser alterado depois.
-      </DSText>
+      <DSText variant="meta">Visível só para você. O tipo de registro não pode ser alterado depois.</DSText>
       <TextField label="Nome do exercício" value={name} onChangeText={setName} error={fieldError(create.error, 'name')} />
       <View style={{ gap: 6 }}>
-        <DSText variant="label" tone="secondary">Como registrar</DSText>
+        <DSText variant="meta">Como registrar</DSText>
         <ChipGroup options={TYPES} value={recordingType} onChange={setType} />
         {fieldError(create.error, 'recordingType') ? (
-          <DSText variant="caption" tone="error">{fieldError(create.error, 'recordingType')}</DSText>
+          <DSText variant="meta" tone="error">
+            {fieldError(create.error, 'recordingType')}
+          </DSText>
         ) : null}
       </View>
-      {banner ? <DSText variant="caption" tone="error">{banner}</DSText> : null}
+      {banner ? (
+        <DSText variant="meta" tone="error">
+          {banner}
+        </DSText>
+      ) : null}
       <PrimaryButton
         size="md"
         title="Criar e adicionar"

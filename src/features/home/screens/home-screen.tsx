@@ -9,14 +9,14 @@ import { useMeasurements } from '@/features/progress';
 import { clock, progressText, sessionProgress, useCurrentSession, useStartSession, useWeeklySummary } from '@/features/training';
 import { formatNumber, localDate } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
-import { DSScreen, DSText, useDS } from '@/ui/inoveo';
+import { DSScreen, DSText, ds, SkeletonText, useContentLoad, useDS } from '@/ui/inoveo';
 
 import { AppHeader } from '../components/app-header';
 import { MetricCard } from '../components/metric-card';
 import { NutritionCard } from '../components/nutrition-card';
 import { type TodayWorkout, TodayWorkoutCard } from '../components/today-workout-card';
 import { WeeklyProgressCard } from '../components/weekly-progress-card';
-import { estimatedDuration, formatMinutes, formatVolume, weekProgress } from '../model/home-summary';
+import { durationParts, estimatedDuration, formatVolume, weekLine, weekProgress } from '../model/home-summary';
 
 function greeting(hour: number) {
   if (hour < 12) return 'Bom dia';
@@ -32,7 +32,8 @@ function initialsOf(name: string | undefined) {
 
 /**
  * Início INOVEO (plano, fase 3): cabeçalho → saudação → progresso da semana → treino de hoje → 3 indicadores →
- * nutrição. Sem metas, sem água e sem Comunidade (ADR 0003).
+ * nutrição → comunidade. Sem metas e sem água (ADR 0003). Hierarquia do ADR 0004 do app: o treino de hoje é o card de
+ * destaque; margem 20, 12 entre cards e 24 depois da saudação.
  */
 export function HomeScreen() {
   const { c } = useDS();
@@ -43,6 +44,10 @@ export function HomeScreen() {
   const weight = useMeasurements('BODY_WEIGHT');
   const start = useStartSession();
   const now = useNow(1000);
+
+  const summaryLoad = useContentLoad(summary.isPending || current.isPending);
+  const mealsLoad = useContentLoad(meals.isPending);
+  const weightLoad = useContentLoad(weight.isPending);
 
   const refresh = () => Promise.all([account.refetch(), current.refetch(), summary.refetch(), meals.refetch(), weight.refetch()]);
   const name = account.data?.displayName;
@@ -58,6 +63,7 @@ export function HomeScreen() {
   const today: TodayWorkout = session
     ? {
         kicker: 'Sessão em andamento',
+        active: true,
         name: session.workoutName ?? 'Treino livre',
         meta: [
           { icon: 'timer', text: clock(session.startedAt ? (now - new Date(session.startedAt).getTime()) / 1000 : 0) },
@@ -87,30 +93,40 @@ export function HomeScreen() {
 
   const weights = (weight.data?.items ?? []).slice(0, 8).reverse();
   const lastWeight = weights[weights.length - 1];
+  const time = durationParts(thisWeek?.durationSeconds ?? 0);
 
   return (
-    <DSScreen refreshing={account.isRefetching || summary.isRefetching} onRefresh={refresh}>
+    <DSScreen
+      padding={ds.layout.screenMargin}
+      gap={ds.layout.groupGap}
+      refreshing={account.isRefetching || summary.isRefetching}
+      onRefresh={refresh}>
       <AppHeader initials={initialsOf(name)} />
 
-      <View style={{ paddingTop: 8, paddingBottom: 6 }}>
-        <DSText variant="display">
+      <View style={{ paddingTop: ds.spacing.sm, marginBottom: ds.spacing.md }}>
+        <DSText variant="greeting">
           {greeting(new Date(now).getHours())}
           {firstName ? (
             <>
               {', '}
-              <DSText variant="display" tone="brand">{`${firstName}!`}</DSText>
+              <DSText variant="greeting" tone="brand">{`${firstName}!`}</DSText>
             </>
           ) : null}
         </DSText>
-        <DSText tone="secondary" style={{ marginTop: 8, fontSize: 15, lineHeight: 21 }}>
-          Continue evoluindo. Você está indo muito bem! 💪
-        </DSText>
+        {summaryLoad.skeleton ? (
+          <SkeletonText variant="text" width="65%" style={{ marginTop: ds.spacing.sm }} />
+        ) : (
+          <DSText variant="text" tone="secondary" style={{ marginTop: ds.spacing.sm }}>
+            {weekLine(thisWeek)}
+          </DSText>
+        )}
       </View>
 
-      <WeeklyProgressCard series={progress.series} current={progress.current} delta={progress.delta} hasPlan={!!plan} />
+      <WeeklyProgressCard series={progress.series} current={progress.current} delta={progress.delta} hasPlan={!!plan} loading={summaryLoad.skeleton} />
 
       <TodayWorkoutCard
         workout={today}
+        loading={summaryLoad.skeleton}
         starting={start.isPending}
         error={start.error?.message}
         onStart={startToday}
@@ -119,27 +135,34 @@ export function HomeScreen() {
 
       <ProfileCompletionCard />
 
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: ds.layout.groupGap }}>
         <MetricCard
           icon="fitness-center"
+          color={c.data.training}
           value={formatVolume(thisWeek?.volumeKg ?? 0)}
           unit="kg"
           label="Volume semanal"
+          loading={summaryLoad.skeleton}
           trend={weeks.map((w) => w.volumeKg ?? 0)}
           onPress={() => router.push('/training')}
         />
         <MetricCard
           icon="schedule"
-          value={formatMinutes(thisWeek?.durationSeconds ?? 0)}
+          color={c.data.time}
+          value={time.value}
+          unit={time.unit}
           label="Tempo semanal"
+          loading={summaryLoad.skeleton}
           trend={weeks.map((w) => w.durationSeconds ?? 0)}
           onPress={() => router.push('/training')}
         />
         <MetricCard
           icon="monitor-weight"
+          color={c.data.body}
           value={lastWeight ? formatNumber(lastWeight.value) : '—'}
           unit={lastWeight ? (lastWeight.unit ?? 'kg') : undefined}
-          label="Peso corporal"
+          label={lastWeight ? 'Peso corporal' : 'Registre seu peso'}
+          loading={weightLoad.skeleton}
           trend={weights.map((m) => m.value ?? 0)}
           onPress={() => router.push('/training?view=progress')}
         />
@@ -147,6 +170,7 @@ export function HomeScreen() {
 
       <NutritionCard
         mealCount={meals.data?.meals?.length ?? 0}
+        loading={mealsLoad.skeleton}
         kcal={meals.data?.energyKcal}
         protein={meals.data?.proteinGrams}
         carbs={meals.data?.carbohydrateGrams}
@@ -155,7 +179,7 @@ export function HomeScreen() {
       />
       <CommunityHomeCard />
       {summary.error ? (
-        <DSText variant="caption" tone="error" style={{ color: c.feedback.error }}>
+        <DSText variant="meta" tone="error">
           {summary.error.message}
         </DSText>
       ) : null}

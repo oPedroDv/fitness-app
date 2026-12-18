@@ -21,13 +21,12 @@ export function TextField({
 }: TextInputProps & { label?: string; hint?: string; error?: string; disabled?: boolean }) {
   const { c } = useDS();
   const [focused, setFocused] = useState(false);
-  const border = error ? c.feedback.error : focused ? c.brand.primary : c.border.subtle;
+  // Campo preenchido sem borda (ADR 0004): a borda só aparece no foco e no erro.
+  const border = error ? c.feedback.error : focused ? c.brand.primary : 'transparent';
   return (
     <View style={[{ gap: 6 }, disabled ? { opacity: 0.4 } : null]}>
       {label ? (
-        <DSText variant="label" tone="secondary">
-          {label}
-        </DSText>
+        <DSText variant="meta">{label}</DSText>
       ) : null}
       <TextInput
         editable={!disabled}
@@ -47,10 +46,10 @@ export function TextField({
         style={[
           {
             minHeight: 52,
-            backgroundColor: c.background.input,
+            backgroundColor: c.layer.raised,
             borderWidth: 1,
             borderColor: border,
-            borderRadius: radius.field,
+            borderRadius: radius.control,
             paddingHorizontal: 16,
             paddingVertical: multiline ? 14 : 0,
             color: c.text.primary,
@@ -63,13 +62,11 @@ export function TextField({
         {...props}
       />
       {error ? (
-        <DSText variant="label" tone="error" accessibilityRole="alert">
+        <DSText variant="meta" tone="error" accessibilityRole="alert">
           {error}
         </DSText>
       ) : hint ? (
-        <DSText variant="caption" tone="tertiary" style={{ fontFamily: fontFamily[400] }}>
-          {hint}
-        </DSText>
+        <DSText variant="meta">{hint}</DSText>
       ) : null}
     </View>
   );

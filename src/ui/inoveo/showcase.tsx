@@ -6,18 +6,21 @@ import { Avatar } from './avatar';
 import { BottomSheet } from './bottom-sheet';
 import { IconButton, PrimaryButton, SecondaryButton, TextButton } from './buttons';
 import { Card } from './card';
+import { CardHeader } from './card-header';
 import { Chip, ChipGroup } from './chip';
 import { Dialog } from './dialog';
 import { EmptyState } from './empty-state';
+import { Icon } from './icon';
+import { ListRow } from './list-row';
 import { CircularProgress, LinearProgress } from './progress';
-import { SectionHeader } from './section-header';
+import { Section } from './section';
 import { SegmentedControl } from './segmented';
 import { DSText } from './text';
 import { TextField } from './text-field';
 import { DSScheme, useDS } from './theme';
 import { Toast } from './toast';
 import { Toggle } from './toggle';
-import { type Scheme, screenPadding } from './tokens';
+import { alpha, layout, type Scheme, spacing, type TypeName } from './tokens';
 
 /**
  * Página interna de componentes (critério de aceite da fase 1 do plano): todos os componentes base, nos dois temas e
@@ -42,9 +45,9 @@ function Gallery({ top, scheme, onScheme }: { top: number; scheme: Scheme; onSch
   const [sheet, setSheet] = useState(false);
   const [dialog, setDialog] = useState<'ok' | 'danger' | null>(null);
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: c.background.primary }} contentContainerStyle={{ padding: screenPadding, paddingTop: top + 16, gap: 28, paddingBottom: 60 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: c.background.primary }} contentContainerStyle={{ padding: layout.screenMargin, paddingTop: top + 16, gap: 28, paddingBottom: 60 }}>
       <View style={{ gap: 12 }}>
-        <DSText variant="titlePage">Componentes</DSText>
+        <DSText variant="pageTitle">Componentes</DSText>
         <SegmentedControl
           accessibilityLabel="Tema"
           options={[
@@ -56,37 +59,119 @@ function Gallery({ top, scheme, onScheme }: { top: number; scheme: Scheme; onSch
         />
       </View>
 
-      <Block title="Tipografia (Geist)">
-        <DSText variant="display">
-          display 31 · Bom dia, <DSText variant="display" tone="brand">Pedro!</DSText>
-        </DSText>
-        <DSText variant="titlePage">title.page 32</DSText>
-        <DSText variant="numberHero" numeric>78%</DSText>
-        <DSText variant="titleCard">title.card 17</DSText>
-        <DSText variant="numberCard" numeric>4.8k kg</DSText>
-        <DSText variant="body">body 15 · texto corrido e campos</DSText>
-        <DSText variant="label" tone="secondary">label 13 · rótulos</DSText>
-        <DSText variant="caption" tone="tertiary">caption 12 · texto auxiliar</DSText>
+      <Block title="Hierarquia (ADR 0004) · papéis de texto">
+        {ROLES.map(([variant, size, sample]) => (
+          <View key={variant} style={{ gap: 2 }}>
+            <DSText variant="meta" tone="tertiary">{`${variant} · ${size}`}</DSText>
+            <DSText variant={variant} numeric={variant.startsWith('number')}>
+              {sample}
+            </DSText>
+          </View>
+        ))}
+      </Block>
+
+      <Block title="Hierarquia · espaço (4 · 8 · 12 · 16 · 24 · 32)">
+        {Object.entries(spacing).map(([name, value]) => (
+          <View key={name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: value * 4, height: 12, borderRadius: 3, backgroundColor: c.text.tertiary }} />
+            <DSText variant="meta">{`${name} · ${value}`}</DSText>
+          </View>
+        ))}
+        <DSText variant="meta">Dentro do card 16 · entre cards do grupo 12 · entre seções 32 · margem 20</DSText>
+      </Block>
+
+      <Block title="Hierarquia · níveis de card">
+        <Card level="hero">
+          <DSText variant="overline">hero · destaque, um por tela</DSText>
+          <DSText variant="numberMedium" style={{ marginTop: 6 }}>Força · corpo inteiro</DSText>
+          <DSText variant="meta" style={{ marginTop: 4 }}>Espaço 20, brilho e borda verdes</DSText>
+        </Card>
+        <Card level="standard">
+          <CardHeader overline="standard · padrão" title="Sua nutrição" icon="restaurant" iconColor={c.data.energy} action="Ver detalhes" onAction={() => {}} />
+          <DSText variant="text" style={{ marginTop: 8 }}>Espaço 16, ícone e ação neutros.</DSText>
+        </Card>
+        <Card level="list">
+          <ListRow icon="fitness-center" iconColor={c.data.training} title="list · linhas com divisória" meta="Linha 12 × 16" onPress={() => {}} />
+          <ListRow icon="history" iconColor={c.data.time} title="Treino de ontem" meta="45 min · 6 exercícios" onPress={() => {}} divider />
+          <ListRow icon="lock-outline" title="Sem toque" meta="trailing opcional" trailing={<DSText variant="meta">72,5 kg</DSText>} divider />
+        </Card>
+      </Block>
+
+      <Block title="Hierarquia · exemplo de tela">
+        <View style={{ gap: layout.sectionGap }}>
+          <DSText variant="greeting">
+            Boa tarde, <DSText variant="greeting" tone="brand">Pedro!</DSText>
+          </DSText>
+          <Section title="Hoje">
+            <Card level="hero">
+              <DSText variant="overline">Seu treino de hoje</DSText>
+              <DSText variant="numberMedium" style={{ marginTop: 6 }}>Força · corpo inteiro</DSText>
+              <DSText variant="meta" style={{ marginTop: 4 }}>cerca de 45 min · 6 exercícios</DSText>
+              <PrimaryButton title="Iniciar treino" icon="play-arrow" size="md" onPress={() => {}} style={{ marginTop: 16, alignSelf: 'flex-start', paddingHorizontal: 22 }} />
+            </Card>
+          </Section>
+          <Section title="Sua semana" action="Ver tudo" onAction={() => {}}>
+            <View style={{ flexDirection: 'row', gap: layout.groupGap }}>
+              {[
+                ['3', 'treinos'],
+                ['2h 10', 'tempo'],
+                ['72,5', 'kg'],
+              ].map(([value, label]) => (
+                <Card key={label} level="standard" style={{ flex: 1 }}>
+                  <DSText variant="numberMedium" numeric>{value}</DSText>
+                  <DSText variant="meta">{label}</DSText>
+                </Card>
+              ))}
+            </View>
+            <LinearProgress percent={60} accessibilityLabel="60% da semana" />
+          </Section>
+          <Section title="Atalhos">
+            <Card level="list">
+              <ListRow icon="restaurant" iconColor={c.data.energy} title="Registrar refeição" onPress={() => {}} />
+              <ListRow icon="bedtime" iconColor={c.data.hydration} title="Registrar sono" meta="Última noite: 7 h" onPress={() => {}} divider />
+            </Card>
+          </Section>
+        </View>
       </Block>
 
       <Block title="Cores">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {[
-            ['bg', c.background.primary],
-            ['bg 2', c.background.secondary],
-            ['surface', c.surface.primary],
-            ['elevated', c.surface.elevated],
+            ['fundo', c.background.primary],
+            ['card', c.layer.card],
+            ['elevado', c.layer.raised],
             ['brand', c.brand.primary],
             ['brand 2', c.brand.secondary],
             ['sucesso', c.feedback.success],
             ['aviso', c.feedback.warning],
             ['erro', c.feedback.error],
-            ['energia', c.data.energy],
-            ['hidratação', c.data.hydration],
           ].map(([name, color]) => (
             <View key={name} style={{ width: 70, gap: 4 }}>
               <View style={{ height: 40, borderRadius: 10, backgroundColor: color, borderWidth: 1, borderColor: c.border.strong }} />
-              <DSText variant="captionSm" tone="secondary">{name}</DSText>
+              <DSText variant="meta">{name}</DSText>
+            </View>
+          ))}
+        </View>
+      </Block>
+
+      <Block title="Cor por tipo de dado (ícones)">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          {(
+            [
+              ['local-fire-department', 'calorias', c.data.energy],
+              ['fitness-center', 'treino', c.data.training],
+              ['schedule', 'tempo', c.data.time],
+              ['monitor-weight', 'corpo', c.data.body],
+              ['bedtime', 'sono', c.data.hydration],
+              ['emoji-events', 'recordes', c.data.achievement],
+              ['group', 'comunidade', c.data.community],
+            ] as const
+          ).map(([icon, name, color]) => (
+            <View key={name} style={{ width: 70, gap: 4, alignItems: 'center' }}>
+              <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: alpha(color, 0.16), alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={icon} size={20} color={color} />
+              </View>
+              <DSText variant="meta">{name}</DSText>
             </View>
           ))}
         </View>
@@ -110,6 +195,7 @@ function Gallery({ top, scheme, onScheme }: { top: number; scheme: Scheme; onSch
         <SecondaryButton title="Desabilitado" disabled />
         <SecondaryButton title="Excluir sessão" danger onPress={() => {}} />
         <TextButton title="Esqueci minha senha" onPress={() => {}} />
+        <TextButton title="Criar conta" tone="brand" onPress={() => {}} />
       </Block>
 
       <Block title="IconButton · Avatar">
@@ -119,24 +205,17 @@ function Gallery({ top, scheme, onScheme }: { top: number; scheme: Scheme; onSch
           <IconButton icon="favorite" selected accessibilityLabel="Selecionado" onPress={() => {}} />
           <IconButton icon="close" disabled accessibilityLabel="Desabilitado" />
           <Avatar initials="PS" accessibilityLabel="Pedro" />
-          <Avatar initials="AL" size={36} />
+          <Avatar initials="AL" size={36} tone="brand" />
         </View>
       </Block>
 
-      <Block title="Card · SectionHeader">
-        <Card size="lg">
-          <SectionHeader title="Sua nutrição" icon="restaurant" action="Ver detalhes" onAction={() => {}} />
+      <Block title="Card tocável · selecionado">
+        <Card level="standard" onPress={() => {}} accessibilityLabel="Card tocável">
+          <DSText variant="cardTitle">Card tocável</DSText>
+          <DSText variant="meta">Encolhe ao pressionar</DSText>
         </Card>
-        <Card onPress={() => {}} accessibilityLabel="Card tocável">
-          <DSText variant="titleCard">Card tocável</DSText>
-          <DSText variant="caption" tone="secondary">Encolhe ao pressionar</DSText>
-        </Card>
-        <Card selected onPress={() => {}} accessibilityLabel="Card selecionado">
-          <DSText variant="titleCard">Card selecionado</DSText>
-        </Card>
-        <Card size="sm">
-          <DSText variant="numberCard" numeric>1h 12min</DSText>
-          <DSText variant="caption" tone="secondary">Tempo ativo</DSText>
+        <Card level="standard" selected onPress={() => {}} accessibilityLabel="Card selecionado">
+          <DSText variant="cardTitle">Card selecionado</DSText>
         </Card>
       </Block>
 
@@ -233,10 +312,23 @@ function Gallery({ top, scheme, onScheme }: { top: number; scheme: Scheme; onSch
 function Block({ title, children }: PropsWithChildren<{ title: string }>) {
   return (
     <View style={{ gap: 12 }}>
-      <DSText variant="label" tone="tertiary" accessibilityRole="header">
-        {title.toUpperCase()}
+      <DSText variant="overline" accessibilityRole="header">
+        {title}
       </DSText>
       {children}
     </View>
   );
 }
+
+/** Os 9 papéis da hierarquia (ADR 0004), na ordem da tabela. */
+const ROLES: [TypeName, string, string][] = [
+  ['pageTitle', '32 / 800', 'Treino'],
+  ['greeting', '31 / 700', 'Boa tarde, Pedro!'],
+  ['sectionTitle', '20 / 700', 'Meus planos'],
+  ['cardTitle', '17 / 600', 'Sua nutrição'],
+  ['numberLarge', '40 / 700', '72,5 kg'],
+  ['numberMedium', '22 / 700', 'Força · corpo inteiro'],
+  ['text', '15 / 400', 'Texto corrido e linhas de lista.'],
+  ['meta', '13 / 500', 'cerca de 45 min · 6 exercícios'],
+  ['overline', '12 / 600', 'Sessão em andamento'],
+];

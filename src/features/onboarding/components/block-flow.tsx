@@ -117,13 +117,13 @@ export function BlockFlow({
           <Icon name="check" size={30} color={c.brand.primary} />
         </View>
         <Title title={next ? 'Respostas salvas' : 'Perfil completo'} />
-        <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22 }}>
+        <DSText variant="text" tone="secondary">
           {next
             ? `${result.remaining === 1 ? 'Falta só mais um bloco' : `Faltam ${result.remaining} blocos`}. Você pode continuar agora ou depois, pelo Início.`
             : 'Obrigado! Você pode rever ou mudar as respostas quando quiser em Conta → Questionário inicial.'}
         </DSText>
         {result.weightFailed ? (
-          <DSText variant="caption" tone="error">
+          <DSText variant="meta" tone="error">
             Não foi possível salvar o seu peso agora. Você pode registrá-lo em Progresso.
           </DSText>
         ) : null}
@@ -134,7 +134,7 @@ export function BlockFlow({
   const answered = isAnswered(step.id, answers);
   const error = answered ? stepError(step.id, answers, today) : undefined;
   const isLast = index === steps.length - 1;
-  const footerError = serverError && serverError.step !== step.id ? <DSText variant="caption" tone="error">{serverError.message}</DSText> : null;
+  const footerError = serverError && serverError.step !== step.id ? <DSText variant="meta" tone="error">{serverError.message}</DSText> : null;
 
   return (
     <Frame
@@ -142,10 +142,10 @@ export function BlockFlow({
       top={
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <DSText variant="label" tone="brand">
+            <DSText variant="overline" tone="brand">
               {BLOCKS[block].title}
             </DSText>
-            <DSText variant="caption" tone="tertiary" numeric>
+            <DSText variant="meta" numeric>
               {index + 1} de {steps.length}
             </DSText>
           </View>
@@ -160,11 +160,11 @@ export function BlockFlow({
         </View>
       }>
       <Title title={step.title} />
-      <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22, marginTop: -8 }}>
+      <DSText variant="text" tone="secondary" style={{ marginTop: -8 }}>
         {step.why}
       </DSText>
       <StepBody id={step.id} answers={answers} set={set} choose={choose} error={error} />
-      {serverError?.step === step.id ? <DSText variant="caption" tone="error">{serverError.message}</DSText> : null}
+      {serverError?.step === step.id ? <DSText variant="meta" tone="error">{serverError.message}</DSText> : null}
     </Frame>
   );
 }

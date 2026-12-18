@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { ApiError, messageOf } from '@/api/errors';
 import { describePlanned, FAMILY_LABEL, REALITY_LABEL, useStartSession, useWorkoutSuggestion } from '@/features/training';
-import { Card, DSText, PrimaryButton, SecondaryButton, TextButton, useDS } from '@/ui/inoveo';
+import { Card, DSText, ds, PrimaryButton, SecondaryButton, TextButton, useDS } from '@/ui/inoveo';
 
 import { Frame, Notice, Title } from './frame';
 
@@ -38,7 +38,7 @@ export function SuggestionResult({
   const start = useStartSession();
   const error = suggestion.error instanceof ApiError ? suggestion.error : undefined;
   const extra = notice ? (
-    <DSText variant="caption" tone="secondary">
+    <DSText variant="meta">
       {notice}
     </DSText>
   ) : null;
@@ -47,7 +47,7 @@ export function SuggestionResult({
     return (
       <Frame>
         <Title title="Montando seu primeiro treino" />
-        <ActivityIndicator color={c.brand.primary} style={{ marginTop: 24 }} />
+        <ActivityIndicator color={c.text.secondary} style={{ marginTop: 24 }} />
       </Frame>
     );
   }
@@ -58,12 +58,12 @@ export function SuggestionResult({
         footer={
           <View style={{ gap: 10 }}>
             <SecondaryButton title="Já tenho liberação" loading={confirming} onPress={onConfirmClearance} />
-            {confirmError ? <DSText variant="caption" tone="error">{confirmError}</DSText> : null}
+            {confirmError ? <DSText variant="meta" tone="error">{confirmError}</DSText> : null}
             <PrimaryButton title="Ir para o Início" onPress={onLater} />
           </View>
         }>
         <Title title="Tudo pronto por aqui" />
-        <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22 }}>
+        <DSText variant="text" tone="secondary">
           Guardamos suas respostas. Assim que tiver a liberação profissional, confirme aqui ou em Conta e mostramos o seu
           primeiro treino.
         </DSText>
@@ -76,7 +76,7 @@ export function SuggestionResult({
     return (
       <Frame footer={<PrimaryButton title="Ir para o Início" onPress={onLater} />}>
         <Title title="Seu treino está a caminho" />
-        <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22 }}>
+        <DSText variant="text" tone="secondary">
           Guardamos suas respostas. Os treinos prontos ainda estão em revisão profissional; enquanto isso, você pode montar
           um plano ou registrar um treino livre na aba Treino.
         </DSText>
@@ -96,7 +96,7 @@ export function SuggestionResult({
           </View>
         }>
         <Title title="Não foi possível carregar o treino" />
-        <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22 }}>
+        <DSText variant="text" tone="secondary">
           {messageOf(suggestion.error)}
         </DSText>
       </Frame>
@@ -113,7 +113,7 @@ export function SuggestionResult({
         <View style={{ gap: 4 }}>
           <PrimaryButton title="Começar treino" icon="play-arrow" loading={start.isPending} onPress={begin} />
           {start.error ? (
-            <DSText variant="caption" tone="error" style={{ textAlign: 'center' }}>
+            <DSText variant="meta" tone="error" style={{ textAlign: 'center' }}>
               {start.error.message}
             </DSText>
           ) : null}
@@ -124,13 +124,13 @@ export function SuggestionResult({
         </View>
       }>
       <Title title="Seu primeiro treino" />
-      <DSText tone="secondary" style={{ fontSize: 15, lineHeight: 22, marginTop: -8 }}>
+      <DSText variant="text" tone="secondary" style={{ marginTop: -8 }}>
         Escolhido pelo seu objetivo, pelo tempo e pelo lugar onde você treina.
       </DSText>
-      <Card size="lg" style={{ gap: 14 }}>
+      <Card level="hero" style={{ gap: ds.spacing.lg }}>
         <View style={{ gap: 6 }}>
-          <DSText variant="titleCard">{workout.name}</DSText>
-          <DSText variant="caption" tone="secondary">
+          <DSText variant="cardTitle">{workout.name}</DSText>
+          <DSText variant="meta">
             {[
               workout.goal ? FAMILY_LABEL[workout.goal] : undefined,
               workout.reality ? REALITY_LABEL[workout.reality] : undefined,
@@ -143,18 +143,20 @@ export function SuggestionResult({
         <View style={{ gap: 10 }}>
           {(workout.exercises ?? []).map((e, i) => (
             <View key={`${e.exerciseId}-${i}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-              <DSText variant="caption" tone="tertiary" numeric style={{ width: 18 }}>
+              <DSText variant="meta" numeric style={{ width: 18 }}>
                 {i + 1}
               </DSText>
-              <DSText style={{ flex: 1, fontSize: 15 }}>{e.exerciseName}</DSText>
-              <DSText variant="caption" tone="secondary" numeric>
+              <DSText variant="text" style={{ flex: 1 }}>
+                {e.exerciseName}
+              </DSText>
+              <DSText variant="meta" numeric>
                 {describePlanned(e.planned)}
               </DSText>
             </View>
           ))}
         </View>
         {workout.provisional ? (
-          <DSText variant="captionSm" tone="tertiary">
+          <DSText variant="meta">
             Prévia: treino provisório, sem revisão profissional.
           </DSText>
         ) : null}

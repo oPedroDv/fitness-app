@@ -1,4 +1,4 @@
-import { BottomSheet, DSText, Icon, Press, ds, useConfirm, useDS, type IconName } from '@/ui/inoveo';
+import { BottomSheet, DSText, Icon, Press, useConfirm, useDS, type IconName } from '@/ui/inoveo';
 import { useToast } from '@/ui';
 
 import { usePostActions, useToggleSave, type Post } from '../api';
@@ -62,8 +62,10 @@ export function PostMenuSheet({ post, onClose }: { post: Post | null; onClose: (
           accessibilityRole="button"
           accessibilityLabel={item.label}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 14, height: 52, paddingHorizontal: 8, borderRadius: 12 }}>
-          <Icon name={item.icon} size={22} color={item.danger ? c.feedback.error : c.text.primary} />
-          <DSText style={{ fontFamily: ds.fontFamily[600], fontSize: 15, color: item.danger ? c.feedback.error : c.text.primary }}>{item.label}</DSText>
+          <Icon name={item.icon} size={22} color={item.danger ? c.feedback.error : c.text.secondary} />
+          <DSText variant="text" tone={item.danger ? 'error' : 'primary'}>
+            {item.label}
+          </DSText>
         </Press>
       ))}
     </BottomSheet>

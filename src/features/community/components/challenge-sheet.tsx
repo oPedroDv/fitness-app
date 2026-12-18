@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useToast } from '@/ui';
-import { BottomSheet, ChipGroup, DSText, PrimaryButton, TextField, ds, useConfirm, useDS } from '@/ui/inoveo';
+import { BottomSheet, ChipGroup, DSText, PrimaryButton, TextField, ds, useConfirm } from '@/ui/inoveo';
 
 import { useAuthorizations, useChallengeActions, useComposer } from '../api';
 
@@ -11,7 +11,6 @@ const WEEKS = [1, 2, 3, 4].map((n) => ({ value: String(n), label: n === 1 ? '1 s
 
 /** CM-26: desafio global "fazer N treinos", de 1 a 7 por semana, por 1 a 4 semanas; quem cria já participa. */
 export function ChallengeSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { c } = useDS();
   const toast = useToast();
   const confirm = useConfirm();
   const { create } = useChallengeActions();
@@ -52,17 +51,17 @@ export function ChallengeSheet({ visible, onClose }: { visible: boolean; onClose
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Criar desafio">
-      <View style={{ gap: 16 }}>
+      <View style={{ gap: ds.spacing.lg }}>
         <TextField label="Nome do desafio" placeholder="Ex.: Semana sem falhar" value={title} onChangeText={setTitle} maxLength={80} />
-        <View style={{ gap: 8 }}>
-          <DSText variant="label" tone="secondary">Treinos por semana</DSText>
+        <View style={{ gap: ds.spacing.sm }}>
+          <DSText variant="meta">Treinos por semana</DSText>
           <ChipGroup options={PER_WEEK} value={perWeek} onChange={setPerWeek} />
         </View>
-        <View style={{ gap: 8 }}>
-          <DSText variant="label" tone="secondary">Duração</DSText>
+        <View style={{ gap: ds.spacing.sm }}>
+          <DSText variant="meta">Duração</DSText>
           <ChipGroup options={WEEKS} value={weeks} onChange={setWeeks} />
         </View>
-        <DSText style={{ fontFamily: ds.fontFamily[500], fontSize: 12.5, color: c.text.secondary }}>
+        <DSText variant="meta">
           Meta: {total} {total === 1 ? 'treino' : 'treinos'} até o fim. Começa agora e é visível para toda a comunidade.
         </DSText>
         <PrimaryButton title="Criar" loading={create.isPending} disabled={!title.trim()} onPress={submit} />

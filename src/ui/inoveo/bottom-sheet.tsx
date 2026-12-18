@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DSText } from './text';
 import { useDS } from './theme';
-import { fixed, fontFamily, radius } from './tokens';
+import { fixed, radius } from './tokens';
 
 /**
- * Folha inferior (protótipo): fundo `overlay` que fecha ao tocar; folha `surface.sheet`, cantos superiores 30, borda
- * de cima `border.subtle`, até 86% da altura, sombra para cima; alça 40 × 5 em `surface.elevated`; conteúdo com
- * padding 8 · 20 · 34 e título 22·700.
+ * Folha inferior (protótipo): fundo `overlay` que fecha ao tocar; folha `surface.sheet` sem borda (ADR 0004), cantos
+ * superiores 30, até 86% da altura, sombra para cima; alça 40 × 5 em `layer.raised`; conteúdo com padding 8 · 20 · 34
+ * e título `sectionTitle`.
  */
 export function BottomSheet({ visible, onClose, title, children }: PropsWithChildren<{ visible: boolean; onClose: () => void; title: string }>) {
   const { c } = useDS();
@@ -30,8 +30,6 @@ export function BottomSheet({ visible, onClose, title, children }: PropsWithChil
             backgroundColor: c.surface.sheet,
             borderTopLeftRadius: radius.sheet,
             borderTopRightRadius: radius.sheet,
-            borderTopWidth: 1,
-            borderColor: c.border.subtle,
             maxHeight: '86%',
             shadowColor: fixed.shadow,
             shadowOpacity: 0.3,
@@ -40,10 +38,10 @@ export function BottomSheet({ visible, onClose, title, children }: PropsWithChil
             elevation: 16,
           }}>
           <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 4 }}>
-            <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.surface.elevated }} />
+            <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.layer.raised }} />
           </View>
           <View style={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: 34 + insets.bottom, gap: 2 }}>
-            <DSText accessibilityRole="header" style={{ fontSize: 22, fontFamily: fontFamily[700], marginBottom: 8 }}>
+            <DSText accessibilityRole="header" variant="sectionTitle" style={{ marginBottom: 8 }}>
               {title}
             </DSText>
             {children}

@@ -10,19 +10,21 @@ import { useNow } from '@/lib/use-now';
 import { useToast } from '@/ui';
 import {
   BottomSheet,
+  Card,
   DSScreen,
   DSStackHeader,
   DSText,
+  ds,
+  EmptyState,
   Icon,
   Press,
   PrimaryButton,
-  RadialTint,
   SecondaryButton,
   TextField,
   useConfirm,
   useDS,
 } from '@/ui/inoveo';
-import { fixed, fontFamily, radius } from '@/ui/inoveo/tokens';
+import { fixed, radius } from '@/ui/inoveo/tokens';
 
 import { useDeleteSession, useFinishSession, useLastPerformances, useSaveSessionExercises, useSession } from '../api';
 import { CatalogSheet } from '../components/catalog-sheet';
@@ -42,7 +44,10 @@ import {
   type DraftSet,
 } from '../model/session-draft';
 
-/** UC-TR-09/10/14: registrar, finalizar e descartar a sessão; consultar, corrigir e excluir a concluída. */
+/**
+ * UC-TR-09/10/14: registrar, finalizar e descartar a sessão; consultar, corrigir e excluir a concluída. Hierarquia do
+ * ADR 0004 do app: o resumo do topo é o card de destaque; o verde fica com "Finalizar" e com o descanso em curso.
+ */
 export function SessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useDS();
@@ -57,8 +62,10 @@ export function SessionScreen() {
   }
   if (session.isError || !data) {
     return (
-      <DSScreen padding={16} header={<DSStackHeader onBack={() => router.back()} title="Sessão" />}>
-        <DSText tone="error">{session.error?.message ?? 'Sessão não encontrada.'}</DSText>
+      <DSScreen padding={ds.layout.screenMargin} header={<DSStackHeader onBack={() => router.back()} title="Sessão" />}>
+        <DSText variant="text" tone="error">
+          {session.error?.message ?? 'Sessão não encontrada.'}
+        </DSText>
       </DSScreen>
     );
   }
@@ -72,66 +79,34 @@ function totals(draft: DraftExercise[]) {
   return { done: all.filter((s) => s.done).length, total: all.length, volume: volumeOf(done) };
 }
 
-/** Resumo do topo da sessão (protótipo): Tempo · Séries · Volume, com brilho no canto. */
+/** Resumo do topo da sessão (protótipo): Tempo · Séries · Volume, no card de destaque (ADR 0004 do app). */
 function StatsCard({ time, sets, volume }: { time: string; sets: string; volume: string }) {
   const { c } = useDS();
   const cell = (value: string, label: string, middle?: boolean) => (
     <View
       accessible
       accessibilityLabel={`${label}: ${value}`}
-      style={[
-        { flex: 1, alignItems: 'center' },
-        middle ? { borderLeftWidth: 1, borderRightWidth: 1, borderColor: c.border.subtle } : null,
-      ]}>
-      <DSText numeric style={{ fontFamily: fontFamily[800], fontSize: 22, letterSpacing: -0.44 }}>
+      style={[{ flex: 1, alignItems: 'center' }, middle ? { borderLeftWidth: 1, borderRightWidth: 1, borderColor: c.border.subtle } : null]}>
+      <DSText variant="numberMedium" numeric>
         {value}
       </DSText>
-      <DSText style={{ fontFamily: fontFamily[600], fontSize: 11, color: c.text.secondary, marginTop: 2 }}>{label}</DSText>
+      <DSText variant="meta" style={{ marginTop: 2 }}>
+        {label}
+      </DSText>
     </View>
   );
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: c.border.subtle,
-        backgroundColor: c.surface.primary,
-        overflow: 'hidden',
-        paddingVertical: 14,
-        paddingHorizontal: 4,
-      }}>
-      <RadialTint id="sessionTint" />
+    <Card level="hero" style={{ flexDirection: 'row', paddingVertical: ds.spacing.lg, paddingHorizontal: ds.spacing.xs }}>
       {cell(time, 'Tempo')}
       {cell(sets, 'Séries', true)}
       {cell(volume, 'Volume')}
-    </View>
+    </Card>
   );
 }
 
-/** Botão tracejado "Adicionar exercício" (protótipo). */
+/** "Adicionar exercício": botão secundário de largura total (antes tracejado; ADR 0004 do app). */
 function AddExerciseButton({ onPress }: { onPress: () => void }) {
-  const { c } = useDS();
-  return (
-    <Press
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="Adicionar exercício"
-      style={{
-        height: 54,
-        borderRadius: 18,
-        borderWidth: 1.5,
-        borderStyle: 'dashed',
-        borderColor: c.border.subtle,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-      }}>
-      <Icon name="add" size={22} color={c.brand.primary} />
-      <DSText style={{ fontFamily: fontFamily[800], fontSize: 15, color: c.brand.primary }}>Adicionar exercício</DSText>
-    </Press>
-  );
+  return <SecondaryButton title="Adicionar exercício" icon="add" onPress={onPress} />;
 }
 
 /** Edição do rascunho comum às duas telas, com os erros no caminho do servidor. */
@@ -280,8 +255,6 @@ function Recording({ id }: { id: string }) {
         right: 12,
         bottom: 30,
         borderRadius: 22,
-        borderWidth: 1,
-        borderColor: c.border.subtle,
         backgroundColor: c.surface.sheet,
         overflow: 'hidden',
         shadowColor: fixed.shadow,
@@ -297,14 +270,14 @@ function Recording({ id }: { id: string }) {
           top: 0,
           bottom: 0,
           width: `${Math.min(100, ((restLeft * 1000) / rest.total) * 100)}%`,
-          backgroundColor: c.brand.soft,
+          backgroundColor: ds.alpha(c.data.time, 0.14),
         }}
       />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingRight: 10, paddingLeft: 18 }}>
-        <Icon name="timer" size={24} color={c.brand.primary} />
+        <Icon name="timer" size={24} color={c.data.time} />
         <View style={{ flex: 1 }}>
-          <DSText style={{ fontFamily: fontFamily[700], fontSize: 12, color: c.text.secondary }}>Descanso</DSText>
-          <DSText numeric style={{ fontFamily: fontFamily[800], fontSize: 24, letterSpacing: -0.48 }}>
+          <DSText variant="overline">Descanso</DSText>
+          <DSText variant="numberMedium" numeric>
             {clock(restLeft)}
           </DSText>
         </View>
@@ -312,15 +285,19 @@ function Recording({ id }: { id: string }) {
           onPress={() => setRest((r) => (r ? { until: r.until + 15_000, total: r.total + 15_000 } : r))}
           accessibilityRole="button"
           accessibilityLabel="Mais 15 segundos de descanso"
-          style={{ height: 44, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.surface.elevated, justifyContent: 'center' }}>
-          <DSText style={{ fontFamily: fontFamily[800], fontSize: 14 }}>+15s</DSText>
+          style={{ height: 44, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.layer.raised, justifyContent: 'center' }}>
+          <DSText variant="meta" tone="primary">
+            +15s
+          </DSText>
         </Press>
         <Press
           onPress={() => setRest(null)}
           accessibilityRole="button"
           accessibilityLabel="Pular descanso"
           style={{ height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: c.brand.primary, justifyContent: 'center' }}>
-          <DSText style={{ fontFamily: fontFamily[800], fontSize: 14, color: c.background.primary }}>Pular</DSText>
+          <DSText variant="meta" tone="onBrand">
+            Pular
+          </DSText>
         </Press>
       </View>
     </View>
@@ -328,7 +305,8 @@ function Recording({ id }: { id: string }) {
 
   return (
     <DSScreen
-      padding={16}
+      padding={ds.layout.screenMargin}
+      gap={ds.layout.groupGap}
       bottomInset={rest ? 140 : 40}
       overlay={restBar}
       header={
@@ -344,9 +322,7 @@ function Recording({ id }: { id: string }) {
       <StatsCard time={elapsed} sets={`${t.done}/${t.total}`} volume={`${formatNumber(t.volume)} kg`} />
 
       {draft.length === 0 ? (
-        <DSText tone="secondary" style={{ textAlign: 'center', paddingVertical: 28, paddingHorizontal: 20, fontSize: 14, lineHeight: 21 }}>
-          Sessão sem exercícios. Adicione o primeiro para começar a registrar séries.
-        </DSText>
+        <EmptyState icon="fitness-center" iconColor={c.data.training} title="Sessão sem exercícios" message="Adicione o primeiro para começar a registrar as séries." />
       ) : null}
       {draft.map((exercise, i) => (
         <ExerciseCard
@@ -368,7 +344,11 @@ function Recording({ id }: { id: string }) {
           errorOf={errorOf(i, exercise)}
         />
       ))}
-      {error ? <DSText variant="caption" tone="error">{error}</DSText> : null}
+      {error ? (
+        <DSText variant="meta" tone="error">
+          {error}
+        </DSText>
+      ) : null}
 
       <AddExerciseButton onPress={() => setPicking(true)} />
       <TextField
@@ -392,8 +372,8 @@ function Recording({ id }: { id: string }) {
       />
 
       <BottomSheet visible={finishing} onClose={() => setFinishing(false)} title="Finalizar sessão?">
-        <View style={{ gap: 16 }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <View style={{ gap: ds.spacing.lg }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ds.spacing.md }}>
             {[
               ['Duração', elapsed],
               ['Volume', `${formatNumber(t.volume)} kg`],
@@ -404,20 +384,20 @@ function Recording({ id }: { id: string }) {
                 key={label}
                 accessible
                 accessibilityLabel={`${label}: ${value}`}
-                style={{ flexBasis: '47%', flexGrow: 1, backgroundColor: c.surface.primary, borderWidth: 1, borderColor: c.border.subtle, borderRadius: 16, padding: 14 }}>
-                <DSText style={{ fontFamily: fontFamily[700], fontSize: 12, color: c.text.secondary }}>{label}</DSText>
-                <DSText numeric style={{ fontFamily: fontFamily[800], fontSize: 20, marginTop: 4 }}>
+                style={{ flexBasis: '45%', flexGrow: 1, backgroundColor: c.layer.raised, borderRadius: radius.control, padding: ds.spacing.lg }}>
+                <DSText variant="meta">{label}</DSText>
+                <DSText variant="numberMedium" numeric style={{ marginTop: ds.spacing.xs }}>
                   {value}
                 </DSText>
               </View>
             ))}
           </View>
-          <DSText tone="secondary" style={{ fontSize: 13, lineHeight: 19 }}>
-            Séries não marcadas não são salvas.
-          </DSText>
+          <DSText variant="meta">Séries não marcadas não são salvas.</DSText>
           <PrimaryButton title="Finalizar e salvar" loading={finish.isPending} loadingTitle="Salvando…" onPress={onFinish} />
           <Press onPress={onDiscard} accessibilityRole="button" accessibilityLabel="Descartar sessão" pressedScale={1} style={{ height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <DSText style={{ fontFamily: fontFamily[700], fontSize: 14, color: c.feedback.error }}>Descartar sessão</DSText>
+            <DSText variant="text" tone="error">
+              Descartar sessão
+            </DSText>
           </Press>
         </View>
       </BottomSheet>
@@ -463,7 +443,8 @@ function Completed({ id }: { id: string }) {
 
   return (
     <DSScreen
-      padding={16}
+      padding={ds.layout.screenMargin}
+      gap={ds.layout.groupGap}
       bottomInset={40}
       header={
         correcting ? (
@@ -495,9 +476,7 @@ function Completed({ id }: { id: string }) {
       <StatsCard time={`${minutes} min`} sets={String(t.done)} volume={`${formatNumber(t.volume)} kg`} />
 
       {shown.length === 0 ? (
-        <DSText tone="secondary" style={{ textAlign: 'center', paddingVertical: 28, fontSize: 14 }}>
-          Nenhum exercício registrado.
-        </DSText>
+        <EmptyState icon="fitness-center" iconColor={c.data.training} message="Nenhum exercício registrado nesta sessão." />
       ) : null}
       {correcting
         ? draft.map((exercise, i) => (
@@ -519,7 +498,11 @@ function Completed({ id }: { id: string }) {
         <>
           <AddExerciseButton onPress={() => setPicking(true)} />
           <TextField label="Observações (opcional)" value={notes} onChangeText={setNotes} multiline />
-          {banner ? <DSText variant="caption" tone="error">{banner}</DSText> : null}
+          {banner ? (
+            <DSText variant="meta" tone="error">
+              {banner}
+            </DSText>
+          ) : null}
           <PrimaryButton title="Salvar correções" loading={saving} loadingTitle="Salvando…" onPress={save} />
           <CatalogSheet
             visible={picking}
@@ -534,12 +517,16 @@ function Completed({ id }: { id: string }) {
       ) : (
         <>
           {data.notes ? (
-            <View style={{ gap: 4 }}>
-              <DSText variant="label" tone="secondary">Observações</DSText>
-              <DSText>{data.notes}</DSText>
+            <View style={{ gap: ds.spacing.xs }}>
+              <DSText variant="overline">Observações</DSText>
+              <DSText variant="text">{data.notes}</DSText>
             </View>
           ) : null}
-          {remove.error ? <DSText variant="caption" tone="error">{remove.error.message}</DSText> : null}
+          {remove.error ? (
+            <DSText variant="meta" tone="error">
+              {remove.error.message}
+            </DSText>
+          ) : null}
           <SecondaryButton title="Corrigir registros" icon="edit" onPress={startCorrection} />
         </>
       )}
