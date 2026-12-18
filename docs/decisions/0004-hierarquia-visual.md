@@ -134,10 +134,10 @@ antigos (`display`, `titlePage`, `titleCard`, `body`, `label`, `caption`…), `S
   `GlassSurface` e `useGlassEnabled` (`src/ui/inoveo/glass-surface.tsx`): vidro só com `Platform.OS === 'ios'`,
   `isLiquidGlassAvailable()`, `isGlassEffectAPIAvailable()` (calculados uma vez, fora do render) e "Reduzir
   transparência" desligado (escutado em `reduceTransparencyChanged`); em qualquer outro caso o elemento usa o
-  `fallbackStyle`, que é o visual de hoje. Aplicado na barra de abas (cápsula de vidro arredondada e flutuante, com o +
-  em vidro verde interativo fundido pelo `GlassContainer`) e no cabeçalho das telas empilhadas, que passa a ficar sobre
-  a rolagem; só com vidro, as telas reservam o espaço da barra e do cabeçalho. Menus e popovers recebem o vidro quando
-  existirem (microinteração 7). Sem opacidade no vidro nem nos pais; entrada pelo `glassEffectStyle` com `animate`.
+  `fallbackStyle`, que é o visual de hoje. Aplicado no cabeçalho das telas empilhadas, que passa a ficar sobre a
+  rolagem (só com vidro, as telas reservam o espaço dele). A barra de abas chegou a virar uma cápsula de vidro
+  arredondada e flutuante, mas voltou à barra de sempre no mesmo dia: o responsável viu no iPhone e não gostou. Menus e
+  popovers recebem o vidro quando existirem (microinteração 7). Sem opacidade no vidro nem nos pais; entrada pelo `glassEffectStyle` com `animate`.
   Android, iOS antigo e web: nada muda. Sem como testar o vidro aqui (Linux); conferir num iPhone com iOS 26.
 
 ## Acabamento "premium" (2026-12-17)

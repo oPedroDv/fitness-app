@@ -28,5 +28,5 @@ export { RadialTint } from './radial-tint';
 export { AreaChart, AreaChartSkeleton } from './area-chart';
 export { PillButton } from './pill-button';
 export * as motion from './motion';
-export { GlassSurface, GlassTabInsetProvider, useGlassEnabled, useGlassTabInset } from './glass-surface';
+export { GlassSurface, useGlassEnabled } from './glass-surface';
 export { Skeleton, SkeletonGroup, SkeletonText, Stagger, useContentLoad } from './skeleton';

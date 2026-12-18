@@ -2,15 +2,15 @@ import { useState, type PropsWithChildren, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassSurface, useGlassEnabled, useGlassTabInset } from './glass-surface';
+import { GlassSurface, useGlassEnabled } from './glass-surface';
 import { useDS } from './theme';
 
 /**
  * Tela rolável no visual INOVEO: fundo `background.primary`, área segura no topo, margem lateral `padding` (18 no
  * Início, 20 nas abas, 16 na sessão, como no protótipo) e `gap` entre blocos. `header` fica fixo acima da rolagem;
  * `overlay` flutua sobre ela (ex.: descanso da sessão); `onEndReached` carrega a página seguinte de uma lista.
- * No iPhone com vidro (`useGlassEnabled`), o cabeçalho vira vidro sobre a rolagem e o conteúdo passa por baixo dele e
- * da barra de abas; fora disso, a tela é a de sempre.
+ * No iPhone com vidro (`useGlassEnabled`), o cabeçalho vira vidro sobre a rolagem e o conteúdo passa por baixo dele;
+ * fora disso, a tela é a de sempre.
  */
 export function DSScreen({
   children,
@@ -36,7 +36,6 @@ export function DSScreen({
   const { c } = useDS();
   const insets = useSafeAreaInsets();
   const glass = useGlassEnabled();
-  const tabInset = useGlassTabInset().height;
   const [glassHeader, setGlassHeader] = useState(0);
   const glassTop = glass && !!header;
   return (
@@ -61,7 +60,7 @@ export function DSScreen({
         contentContainerStyle={{
           paddingHorizontal: padding,
           paddingTop: (glassTop ? glassHeader : 0) + (header ? 10 : 6),
-          paddingBottom: bottomInset + insets.bottom + (glass ? tabInset : 0),
+          paddingBottom: bottomInset + insets.bottom,
           gap,
         }}>
         {children}

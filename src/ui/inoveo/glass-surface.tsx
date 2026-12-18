@@ -1,5 +1,5 @@
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable, type GlassEffectStyleConfig } from 'expo-glass-effect';
-import { createContext, useContext, useMemo, useState, useSyncExternalStore, type PropsWithChildren } from 'react';
+import { useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Platform, View, type ColorValue, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
 import { useDS } from './theme';
@@ -74,20 +74,4 @@ export function GlassSurface({
       {children}
     </GlassView>
   );
-}
-
-/**
- * Altura da barra de abas quando ela flutua sobre o conteúdo (só com vidro), para as telas das abas reservarem o espaço
- * no fim da rolagem.
- */
-const TabInset = createContext<{ height: number; setHeight: (height: number) => void }>({ height: 0, setHeight: () => undefined });
-
-export function GlassTabInsetProvider({ children }: PropsWithChildren) {
-  const [height, setHeight] = useState(0);
-  const value = useMemo(() => ({ height, setHeight }), [height]);
-  return <TabInset.Provider value={value}>{children}</TabInset.Provider>;
-}
-
-export function useGlassTabInset() {
-  return useContext(TabInset);
 }

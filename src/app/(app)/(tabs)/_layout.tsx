@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { ComposerSheet } from '@/features/community';
 import { SessionMiniBar } from '@/features/training';
 import { TabBar, type TabItem } from '@/ui';
-import { GlassTabInsetProvider } from '@/ui/inoveo';
 
 // Barra com o + no meio para publicar (decisão de 2026-12-15): Progresso e Diário ficam no segmentado da aba Treino.
 // Comunidade no lugar do Diário (decisão de 2026-12-12).
@@ -18,7 +17,7 @@ const TABS: Record<string, { label: string; icon: TabItem['icon'] }> = {
 export default function TabsLayout() {
   const [composing, setComposing] = useState(false);
   return (
-    <GlassTabInsetProvider>
+    <>
       <Tabs
         screenOptions={{ headerShown: false }}
         tabBar={({ state, navigateToTab }) => (
@@ -41,6 +40,6 @@ export default function TabsLayout() {
       </Tabs>
       {/* Montada de novo a cada abertura: começa vazia. */}
       <ComposerSheet key={composing ? 'open' : 'closed'} visible={composing} onClose={() => setComposing(false)} />
-    </GlassTabInsetProvider>
+    </>
   );
 }
