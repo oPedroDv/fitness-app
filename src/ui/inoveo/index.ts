@@ -20,6 +20,7 @@ export { Toast } from './toast';
 export { Toggle } from './toggle';
 export * as ds from './tokens';
 export { BrandMark } from './brand-mark';
+export { BrandIntro } from './brand-intro';
 export { DSScreen } from './screen';
 export { Sparkline, sparkPath } from './sparkline';
 export { ConfirmProvider, useConfirm } from './confirm';

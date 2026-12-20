@@ -14,14 +14,16 @@ import {
   Geist_800ExtraBold,
 } from '@expo-google-fonts/geist';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, ThemeProvider as NavigationTheme, SplashScreen, Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider as NavigationTheme, SplashScreen, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { createQueryClient } from '@/api/query-client';
 import { SessionProvider, useSession } from '@/auth/session';
+import { AUTH_BRAND_POSITION } from '@/features/auth';
 import { ThemeProvider, ToastProvider, useTheme } from '@/ui';
-import { ConfirmProvider, useDS } from '@/ui/inoveo';
+import { BrandIntro, ConfirmProvider, useDS } from '@/ui/inoveo';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -73,19 +75,31 @@ function ThemedApp() {
   );
 }
 
-/** Rotas protegidas: `(app)` só com sessão; `(auth)` só sem sessão (Expo Router, Stack.Protected). */
+/** Telas de acesso abertas por link que não mostram a marca no topo: a abertura não leva a marca até elas. */
+const AUTH_WITHOUT_BRAND = ['/register', '/forgot-password', '/reset-password'];
+
+/**
+ * Rotas protegidas: `(app)` só com sessão; `(auth)` só sem sessão (Expo Router, Stack.Protected). Por cima, uma vez a
+ * cada abertura do app, a animação da marca (`BrandIntro`): sem sessão ela termina no lugar da marca da tela Entrar.
+ */
 function RootNavigator() {
   const { token, isLoading } = useSession();
+  const pathname = usePathname();
+  const [showIntro, setShowIntro] = useState(true);
   if (isLoading) return null;
   SplashScreen.hide();
+  const toSignIn = !token && !AUTH_WITHOUT_BRAND.includes(pathname);
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!token}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!token}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+    <View style={{ flex: 1 }}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={!!token}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!token}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+      {showIntro ? <BrandIntro target={toSignIn ? AUTH_BRAND_POSITION : null} onDone={() => setShowIntro(false)} /> : null}
+    </View>
   );
 }
