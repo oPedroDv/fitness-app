@@ -43,6 +43,21 @@ export function useRecentMeasurements(metricCodes: string[]) {
   });
 }
 
+/** Medições de uma métrica num dia (data local AAAA-MM-DD), da mais recente à mais antiga. */
+export function useMeasurementsOn(metricCode: string, date: string) {
+  return useQuery({
+    queryKey: ['measurements', metricCode, 'day', date],
+    queryFn: async () => {
+      const from = new Date(`${date}T00:00:00`);
+      const to = new Date(from.getTime() + 86_400_000 - 1);
+      return (
+        (await unwrap(api.GET('/api/v1/measurements', { params: { query: { metricCode, from: from.toISOString(), to: to.toISOString(), size: 5 } } })))
+          .items ?? []
+      );
+    },
+  });
+}
+
 function useInvalidateMeasurements() {
   const client = useQueryClient();
   return () =>
