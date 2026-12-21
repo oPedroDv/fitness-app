@@ -13,14 +13,11 @@ import {
   Avatar,
   BottomSheet,
   Card,
-  CardHeader,
   ds,
   DSScreen,
   DSText,
   Icon,
-  ListRow,
   Press,
-  SecondaryButton,
   SegmentedControl,
   TextButton,
   TextField,
@@ -49,8 +46,8 @@ const initials = (name?: string) =>
     .toUpperCase();
 
 /**
- * Aba Conta (protótipo): dados e perfil, aparência, privacidade, feedback, sair e exclusão (UC-ID-05..07, UC-PR-01/03).
- * ADR 0004 do app: o cartão da pessoa é o destaque; cada opção tem o ícone num quadrado colorido, como nos Ajustes.
+ * Aba Conta (Instrumento, ADR 0005 do app): a pessoa no topo sem placa, com "Editar perfil"; aparência, comunidade,
+ * opções em linhas, a nota de privacidade, sair e excluir (UC-ID-05..07, UC-PR-01/03).
  */
 export function AccountScreen() {
   const { c } = useDS();
@@ -71,81 +68,122 @@ export function AccountScreen() {
   return (
     <DSScreen
       padding={ds.layout.screenMargin}
-      gap={ds.layout.groupGap}
+      gap={28}
       refreshing={account.isRefetching}
       onRefresh={() => Promise.all([account.refetch(), profile.refetch()])}>
       <DSText accessibilityRole="header" variant="pageTitle" style={{ paddingVertical: ds.spacing.xs }}>
         Conta
       </DSText>
 
-      <Card
-        level="hero"
-        onPress={() => setEditing((v) => !v)}
-        expanded={showProfile}
-        accessibilityLabel={`${account.data?.displayName ?? 'Perfil'}, ${account.data?.email ?? ''}. ${showProfile ? 'Ocultar perfil' : 'Editar perfil'}`}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Avatar initials={initials(account.data?.displayName)} size={60} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <DSText variant="sectionTitle" numberOfLines={1}>
-            {account.data?.displayName ?? ' '}
-          </DSText>
-          <DSText variant="meta" numberOfLines={1} style={{ marginTop: 2 }}>
-            {account.data?.email ?? ' '}
-          </DSText>
+      <View style={{ gap: ds.layout.groupGap }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Avatar initials={initials(account.data?.displayName)} size={64} tone="ink" />
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <DSText variant="sectionTitle" numberOfLines={1}>
+              {account.data?.displayName ?? ' '}
+            </DSText>
+            <DSText variant="label" tone="secondary" numberOfLines={1}>
+              {account.data?.email ?? ' '}
+            </DSText>
+          </View>
+          <Press
+            onPress={() => setEditing((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showProfile }}
+            style={{ height: 40, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: c.layer.raised, justifyContent: 'center' }}>
+            <DSText variant="labelStrong">{showProfile ? 'Fechar' : 'Editar perfil'}</DSText>
+          </Press>
         </View>
-        <Icon name={showProfile ? 'expand-less' : 'chevron-right'} size={22} color={c.text.secondary} />
-      </Card>
-      {account.error ? (
-        <DSText variant="meta" tone="error">
-          {account.error.message}
-        </DSText>
-      ) : null}
-      {showProfile ? (
-        profile.isPending ? (
-          <ActivityIndicator color={c.text.secondary} />
-        ) : (
-          <ProfileCard key={profile.dataUpdatedAt} profile={profile.data} />
-        )
-      ) : null}
-      {profile.error ? (
-        <DSText variant="meta" tone="error">
-          {profile.error.message}
-        </DSText>
-      ) : null}
+        {account.error ? (
+          <DSText variant="meta" tone="error">
+            {account.error.message}
+          </DSText>
+        ) : null}
+        {showProfile ? (
+          profile.isPending ? (
+            <ActivityIndicator color={c.text.secondary} />
+          ) : (
+            <ProfileCard key={profile.dataUpdatedAt} profile={profile.data} />
+          )
+        ) : null}
+        {profile.error ? (
+          <DSText variant="meta" tone="error">
+            {profile.error.message}
+          </DSText>
+        ) : null}
+      </View>
 
-      <Card level="standard" style={{ gap: ds.spacing.md }}>
-        <CardHeader icon="contrast" iconColor={c.data.hydration} title="Aparência" />
+      <View style={{ gap: 10 }}>
+        <DSText variant="labelStrong">
+          Aparência
+        </DSText>
         <SegmentedControl options={APPEARANCE} value={appearance} onChange={setAppearance} accessibilityLabel="Aparência" />
-      </Card>
+      </View>
 
       <CommunityPrivacy />
 
       <Card level="list">
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: ds.spacing.md, paddingVertical: ds.layout.rowPaddingV, paddingHorizontal: ds.layout.rowPaddingH }}>
-          <View style={{ width: 40, height: 40, borderRadius: radius.control, backgroundColor: ds.alpha(c.data.training, 0.16), alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="lock" size={20} color={c.data.training} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <DSText variant="text">Seus dados são privados</DSText>
-            <DSText variant="meta" style={{ marginTop: 2 }}>
-              Treinos, medidas, sono e refeições ficam visíveis só para você.
-            </DSText>
-          </View>
-        </View>
-        <ListRow icon="fact-check" iconColor={c.data.body} title="Questionário inicial" onPress={() => router.push('/onboarding')} divider />
-        {FEEDBACK_URL ? <ListRow icon="chat" iconColor={c.data.community} title="Enviar feedback" onPress={() => Linking.openURL(FEEDBACK_URL)} divider /> : null}
-        <ListRow icon="logout" title="Sair" onPress={onSignOut} trailing={<View />} divider />
+        <SettingRow title="Questionário inicial" detail="Objetivo, rotina e saúde" onPress={() => router.push('/onboarding')} />
+        {FEEDBACK_URL ? <SettingRow title="Enviar feedback" detail="Conte o que podemos melhorar" onPress={() => Linking.openURL(FEEDBACK_URL)} divider /> : null}
       </Card>
 
-      <SecondaryButton title="Excluir conta" danger onPress={() => setDeleting(true)} style={{ marginTop: ds.spacing.md }} />
-      {version ? (
-        <DSText variant="meta" style={{ textAlign: 'center' }}>
-          {version}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 2 }}>
+        <Icon name="lock" size={18} color={c.text.secondary} />
+        <DSText variant="label" tone="secondary" style={{ flex: 1, lineHeight: 20 }}>
+          <DSText variant="labelStrong">Seus dados são privados. </DSText>
+          Treinos, medidas, sono e refeições só aparecem na comunidade quando você compartilha.
         </DSText>
-      ) : null}
+      </View>
+
+      <View>
+        <Press onPress={onSignOut} accessibilityRole="button" pressedScale={1} style={{ paddingVertical: ds.spacing.lg, borderTopWidth: 1, borderTopColor: c.border.subtle }}>
+          <DSText variant="value">Sair da conta</DSText>
+        </Press>
+        <Press
+          onPress={() => setDeleting(true)}
+          accessibilityRole="button"
+          pressedScale={1}
+          style={{ paddingVertical: ds.spacing.lg, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border.subtle }}>
+          <DSText variant="value" tone="error">
+            Excluir minha conta
+          </DSText>
+        </Press>
+        {version ? (
+          <DSText variant="meta" style={{ textAlign: 'center', marginTop: ds.spacing.xl }}>
+            {version}
+          </DSText>
+        ) : null}
+      </View>
 
       <DeleteAccountSheet visible={deleting} onClose={() => setDeleting(false)} onDeleted={() => signOut()} />
     </DSScreen>
+  );
+}
+
+/** Linha de opção da Conta: título, detalhe e seta, sem ícone colorido (Instrumento). */
+function SettingRow({ title, detail, onPress, divider }: { title: string; detail: string; onPress: () => void; divider?: boolean }) {
+  const { c } = useDS();
+  return (
+    <Press
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${detail}`}
+      pressedScale={1}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        paddingVertical: ds.spacing.lg,
+        paddingHorizontal: ds.layout.rowPaddingH,
+        borderTopWidth: divider ? 1 : 0,
+        borderTopColor: c.border.subtle,
+      }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <DSText variant="value">{title}</DSText>
+        <DSText variant="meta">{detail}</DSText>
+      </View>
+      <Icon name="chevron-right" size={20} color={c.text.secondary} />
+    </Press>
   );
 }
 
