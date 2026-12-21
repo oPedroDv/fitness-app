@@ -56,8 +56,8 @@ export function SessionMiniBar() {
         <DSText variant="cardTitle" numeric>
           {elapsed}
         </DSText>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.brand.primary, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="play-arrow" size={24} color={c.background.primary} />
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: fixed.pulse.fill, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="play-arrow" size={24} color={fixed.pulse.onFill} />
         </View>
       </Press>
     </View>

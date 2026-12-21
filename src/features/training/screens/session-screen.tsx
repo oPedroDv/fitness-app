@@ -294,7 +294,7 @@ function Recording({ id }: { id: string }) {
           onPress={() => setRest(null)}
           accessibilityRole="button"
           accessibilityLabel="Pular descanso"
-          style={{ height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: c.brand.primary, justifyContent: 'center' }}>
+          style={{ height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: fixed.pulse.fill, justifyContent: 'center' }}>
           <DSText variant="meta" tone="onBrand">
             Pular
           </DSText>

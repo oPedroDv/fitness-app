@@ -11,6 +11,7 @@ import { Chip, ChipGroup } from './chip';
 import { Dialog } from './dialog';
 import { EmptyState } from './empty-state';
 import { Icon } from './icon';
+import { BladeProgress, BladeWeek, Capsule, Metric } from './instrument';
 import { ListRow } from './list-row';
 import { CircularProgress, LinearProgress } from './progress';
 import { Section } from './section';
@@ -58,6 +59,25 @@ function Gallery({ top, scheme, onScheme }: { top: number; scheme: Scheme; onSch
           onChange={onScheme}
         />
       </View>
+
+      <Block title="Instrumento (ADR 0005) · Métrica, Lâmina e Cápsula">
+        <Card level="hero">
+          <Metric size="numeral" value="78,4" unit="kg" label="Peso hoje" />
+          <View style={{ height: 20 }} />
+          <BladeWeek values={[42, 0, 55, 38, 0, 0, 0]} labels={['S', 'T', 'Q', 'Q', 'S', 'S', 'D']} today={4} accessibilityLabel="3 treinos nesta semana" />
+        </Card>
+        <Card>
+          <View style={{ flexDirection: 'row', gap: 24 }}>
+            <Metric size="medium" value="1.840" unit="kcal" label="Consumidas" />
+            <Metric size="medium" value="3" unit="de 4" label="Treinos" accent />
+          </View>
+          <View style={{ height: 16 }} />
+          <BladeProgress value={3} max={4} accessibilityLabel="Meta da semana: 3 de 4 treinos" />
+        </Card>
+        <Capsule>
+          <Metric size="large" value="01:24" label="Descanso · Supino reto" onCapsule />
+        </Capsule>
+      </Block>
 
       <Block title="Hierarquia (ADR 0004) · papéis de texto">
         {ROLES.map(([variant, size, sample]) => (
@@ -320,15 +340,16 @@ function Block({ title, children }: PropsWithChildren<{ title: string }>) {
   );
 }
 
-/** Os 9 papéis da hierarquia (ADR 0004), na ordem da tabela. */
+/** Papéis de texto (ADR 0004, valores Instrumento do ADR 0005), na ordem da tabela. */
 const ROLES: [TypeName, string, string][] = [
-  ['pageTitle', '32 / 800', 'Treino'],
-  ['greeting', '31 / 700', 'Boa tarde, Pedro!'],
-  ['sectionTitle', '20 / 700', 'Meus planos'],
+  ['pageTitle', '34 / 600', 'Treino'],
+  ['greeting', '30 / 600', 'Boa tarde, Pedro'],
+  ['sectionTitle', '20 / 600', 'Meus planos'],
   ['cardTitle', '17 / 600', 'Sua nutrição'],
-  ['numberLarge', '40 / 700', '72,5 kg'],
-  ['numberMedium', '22 / 700', 'Força · corpo inteiro'],
-  ['text', '15 / 400', 'Texto corrido e linhas de lista.'],
+  ['numeral', '64 / 300', '78,4'],
+  ['numberLarge', '44 / 300', '72,5'],
+  ['numberMedium', '28 / 300', '1.840'],
+  ['text', '16 / 400', 'Texto corrido e linhas de lista.'],
   ['meta', '13 / 500', 'cerca de 45 min · 6 exercícios'],
-  ['overline', '12 / 600', 'Sessão em andamento'],
+  ['overline', '15 / 500', 'Sessão em andamento'],
 ];

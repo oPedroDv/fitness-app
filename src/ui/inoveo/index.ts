@@ -31,3 +31,4 @@ export { PillButton } from './pill-button';
 export * as motion from './motion';
 export { GlassSurface, useGlassEnabled } from './glass-surface';
 export { Skeleton, SkeletonGroup, SkeletonText, Stagger, useContentLoad } from './skeleton';
+export { Blade, BladeProgress, BladeWeek, Capsule, Metric, bladeHeights, clampRatio } from './instrument';
