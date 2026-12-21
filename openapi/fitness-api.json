@@ -7,7 +7,7 @@
     },
     "servers": [
         {
-            "url": "http://localhost:8080",
+            "url": "http://localhost:18080",
             "description": "Generated server url"
         }
     ],
@@ -952,6 +952,54 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/FeedController.Participation"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/community/me": {
+            "get": {
+                "tags": [
+                    "community-profile-controller"
+                ],
+                "operationId": "me",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityMeView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "community-profile-controller"
+                ],
+                "operationId": "update_3",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCommunityMe"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityMeView"
                                 }
                             }
                         }
@@ -2303,6 +2351,90 @@
                 }
             }
         },
+        "/api/v1/community/profiles/{id}/follow": {
+            "post": {
+                "tags": [
+                    "follow-controller"
+                ],
+                "operationId": "follow",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RelationshipView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "follow-controller"
+                ],
+                "operationId": "unfollow",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/community/me/follow-requests/{id}/accept": {
+            "post": {
+                "tags": [
+                    "follow-controller"
+                ],
+                "operationId": "accept_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RelationshipView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/challenges": {
             "get": {
                 "tags": [
@@ -2622,7 +2754,7 @@
                 "tags": [
                     "account-controller"
                 ],
-                "operationId": "update_3",
+                "operationId": "update_4",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -3307,6 +3439,174 @@
                 }
             }
         },
+        "/api/v1/community/profiles/{id}": {
+            "get": {
+                "tags": [
+                    "community-profile-controller"
+                ],
+                "operationId": "profile",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicProfileView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/community/me/interest-suggestions": {
+            "get": {
+                "tags": [
+                    "community-profile-controller"
+                ],
+                "operationId": "interestSuggestions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityInterestsSource.Suggestions"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/community/me/following": {
+            "get": {
+                "tags": [
+                    "follow-controller"
+                ],
+                "operationId": "following",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CursorPagePersonCard"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/community/me/followers": {
+            "get": {
+                "tags": [
+                    "follow-controller"
+                ],
+                "operationId": "followers",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CursorPagePersonCard"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/community/me/follow-requests": {
+            "get": {
+                "tags": [
+                    "follow-controller"
+                ],
+                "operationId": "requests",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CursorPageFollowRequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/community/feed": {
             "get": {
                 "tags": [
@@ -3447,6 +3747,54 @@
                     "group-controller"
                 ],
                 "operationId": "leave_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/community/me/followers/{id}": {
+            "delete": {
+                "tags": [
+                    "follow-controller"
+                ],
+                "operationId": "removeFollower",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/community/me/follow-requests/{id}": {
+            "delete": {
+                "tags": [
+                    "follow-controller"
+                ],
+                "operationId": "decline",
                 "parameters": [
                     {
                         "name": "id",
@@ -4976,6 +5324,118 @@
                     }
                 }
             },
+            "UpdateCommunityMe": {
+                "properties": {
+                    "activate": {
+                        "type": "boolean"
+                    },
+                    "visibility": {
+                        "type": "string"
+                    },
+                    "bio": {
+                        "type": "string"
+                    },
+                    "discoverable": {
+                        "type": "boolean"
+                    },
+                    "interests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UpdateCommunityMe.InterestInput"
+                        }
+                    }
+                }
+            },
+            "UpdateCommunityMe.InterestInput": {
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "CommunityMeView": {
+                "properties": {
+                    "activated": {
+                        "type": "boolean"
+                    },
+                    "activatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "avatarUrl": {
+                        "type": "string"
+                    },
+                    "bio": {
+                        "type": "string"
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "OPEN",
+                            "CLOSED"
+                        ]
+                    },
+                    "discoverable": {
+                        "type": "boolean"
+                    },
+                    "interests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommunityMeView.InterestView"
+                        }
+                    },
+                    "counts": {
+                        "$ref": "#/components/schemas/CommunityMeView.Counts"
+                    },
+                    "suspendedUntil": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "CommunityMeView.Counts": {
+                "properties": {
+                    "followers": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "following": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "pendingRequests": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "CommunityMeView.InterestView": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "OBJECTIVE",
+                            "MODALITY",
+                            "LEVEL"
+                        ]
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "AccountController.ChangePasswordRequest": {
                 "properties": {
                     "currentPassword": {
@@ -5265,6 +5725,13 @@
             "GroupController.JoinByCodeRequest": {
                 "properties": {
                     "code": {
+                        "type": "string"
+                    }
+                }
+            },
+            "RelationshipView": {
+                "properties": {
+                    "relationship": {
                         "type": "string"
                     }
                 }
@@ -6386,6 +6853,200 @@
                     }
                 }
             },
+            "PublicProfileView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "avatarUrl": {
+                        "type": "string"
+                    },
+                    "bio": {
+                        "type": "string"
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "OPEN",
+                            "CLOSED"
+                        ]
+                    },
+                    "interests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicProfileView.InterestRef"
+                        }
+                    },
+                    "relationship": {
+                        "type": "string"
+                    },
+                    "common": {
+                        "$ref": "#/components/schemas/PublicProfileView.Common"
+                    },
+                    "canSeeFollowersPosts": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "PublicProfileView.ChallengeRef": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PublicProfileView.Common": {
+                "properties": {
+                    "objective": {
+                        "type": "boolean"
+                    },
+                    "modalities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicProfileView.GroupRef"
+                        }
+                    },
+                    "challenges": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicProfileView.ChallengeRef"
+                        }
+                    }
+                }
+            },
+            "PublicProfileView.GroupRef": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PublicProfileView.InterestRef": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "OBJECTIVE",
+                            "MODALITY",
+                            "LEVEL"
+                        ]
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "CommunityInterestsSource.Suggestions": {
+                "properties": {
+                    "objective": {
+                        "type": "string"
+                    },
+                    "modalities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "experienceLevel": {
+                        "type": "string"
+                    }
+                }
+            },
+            "CursorPagePersonCard": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonCard"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PersonCard": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "avatarUrl": {
+                        "type": "string"
+                    },
+                    "bio": {
+                        "type": "string"
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "enum": [
+                            "OPEN",
+                            "CLOSED"
+                        ]
+                    },
+                    "interests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicProfileView.InterestRef"
+                        }
+                    },
+                    "relationship": {
+                        "type": "string"
+                    }
+                }
+            },
+            "CursorPageFollowRequestView": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FollowRequestView"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": "string"
+                    }
+                }
+            },
+            "FollowRequestView": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "avatarUrl": {
+                        "type": "string"
+                    },
+                    "requestedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
             "FeedPage": {
                 "properties": {
                     "items": {
@@ -6408,6 +7069,12 @@
                         "type": "boolean"
                     },
                     "points": {
+                        "type": "boolean"
+                    },
+                    "follow": {
+                        "type": "boolean"
+                    },
+                    "explore": {
                         "type": "boolean"
                     }
                 }
