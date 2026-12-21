@@ -135,8 +135,26 @@ export const type = {
   numeral: t(64, 300, { letterSpacing: 64 * -0.05, lineHeight: 64 }),
   numberLarge: t(44, 300, { letterSpacing: 44 * -0.045, lineHeight: 46 }),
   numberMedium: t(28, 300, { letterSpacing: 28 * -0.04, lineHeight: 32 }),
+  /** Instrumento (ADR 0005): o nome do treino de hoje, em duas linhas (a segunda leve). */
+  display: t(42, 600, { letterSpacing: 42 * -0.035, lineHeight: 44 }),
+  displayLight: t(42, 300, { letterSpacing: 42 * -0.035, lineHeight: 44 }),
+  /** Cronômetro da Cápsula. */
+  clock: t(56, 300, { letterSpacing: 56 * -0.04, lineHeight: 58 }),
+  /** Contagem ao lado da semana em Lâminas. */
+  stat: t(52, 300, { letterSpacing: 52 * -0.05, lineHeight: 52 }),
+  /** Número de indicador sem placa (três lado a lado). */
+  indicator: t(34, 300, { letterSpacing: 34 * -0.045, lineHeight: 36 }),
+  /** Valor pequeno com unidade (macros, "62,5 kg × 8"). */
+  value: t(16, 600, { lineHeight: 22 }),
   text: t(16, 400, { lineHeight: 22 }),
+  /** Unidade ao lado de um número grande. */
+  unit: t(15, 500, { lineHeight: 20 }),
+  label: t(14, 500, { lineHeight: 18 }),
   meta: t(13, 500, { lineHeight: 18 }),
+  metaStrong: t(13, 600, { lineHeight: 18 }),
+  /** Rótulos de eixo e de dia. */
+  caption: t(12, 500, { lineHeight: 16 }),
+  captionStrong: t(12, 600, { lineHeight: 16 }),
   /** Era maiúsculas espaçadas; no refinamento de 2026-12-21 vira legenda em frase. O nome fica. */
   overline: t(15, 500, { lineHeight: 20 }),
 } as const;

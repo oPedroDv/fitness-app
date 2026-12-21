@@ -6,17 +6,13 @@ import { CommunityHomeCard } from '@/features/community';
 import { useDailyMeals } from '@/features/nutrition';
 import { ProfileCompletionCard } from '@/features/onboarding';
 import { useMeasurements } from '@/features/progress';
-import { clock, progressText, sessionProgress, useCurrentSession, useStartSession, useWeeklySummary } from '@/features/training';
-import { formatNumber, localDate } from '@/lib/format';
+import { clock, sessionProgress, useCurrentSession, useSessionHistory, useStartSession, useWeeklySummary } from '@/features/training';
+import { localDate } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
-import { DSScreen, DSText, ds, SkeletonText, useContentLoad, useDS } from '@/ui/inoveo';
+import { DSScreen, DSText, ds, useContentLoad } from '@/ui/inoveo';
 
-import { AppHeader } from '../components/app-header';
-import { MetricCard } from '../components/metric-card';
-import { NutritionCard } from '../components/nutrition-card';
-import { type TodayWorkout, TodayWorkoutCard } from '../components/today-workout-card';
-import { WeeklyProgressCard } from '../components/weekly-progress-card';
-import { durationParts, estimatedDuration, formatVolume, weekLine, weekProgress } from '../model/home-summary';
+import { BodyCard, HomeHeader, IndicatorRow, LiveCapsule, NutritionPlate, TodayHero, type TodayPlan, WeekStrip } from '../components/home-sections';
+import { dateLine, durationParts, estimatedDuration, percentDelta, volumeParts, weekDays, weekPercent, weightChange } from '../model/home-summary';
 
 function greeting(hour: number) {
   if (hour < 12) return 'Bom dia';
@@ -30,58 +26,51 @@ function initialsOf(name: string | undefined) {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
+const shortDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' });
+
 /**
- * Início INOVEO (plano, fase 3): cabeçalho → saudação → progresso da semana → treino de hoje → 3 indicadores →
- * nutrição → comunidade. Sem metas e sem água (ADR 0003). Hierarquia do ADR 0004 do app: o treino de hoje é o card de
- * destaque; margem 20, 12 entre cards e 24 depois da saudação.
+ * Início Instrumento (ADR 0005 do app; mock "Início" no canvas): data e saudação → treino de hoje (ou a sessão em
+ * andamento na Cápsula) → semana em Lâminas → 3 indicadores → evolução física → nutrição → comunidade. Mesmos dados e
+ * ações do Início anterior; sem metas e sem água (ADR 0003).
  */
 export function HomeScreen() {
-  const { c } = useDS();
   const account = useAccount();
   const current = useCurrentSession();
   const summary = useWeeklySummary();
+  const history = useSessionHistory();
   const meals = useDailyMeals(localDate());
   const weight = useMeasurements('BODY_WEIGHT');
   const start = useStartSession();
   const now = useNow(1000);
+  const today = new Date(now);
 
   const summaryLoad = useContentLoad(summary.isPending || current.isPending);
   const mealsLoad = useContentLoad(meals.isPending);
   const weightLoad = useContentLoad(weight.isPending);
 
-  const refresh = () => Promise.all([account.refetch(), current.refetch(), summary.refetch(), meals.refetch(), weight.refetch()]);
+  const refresh = () =>
+    Promise.all([account.refetch(), current.refetch(), summary.refetch(), history.refetch(), meals.refetch(), weight.refetch()]);
   const name = account.data?.displayName;
   const firstName = name?.split(' ')[0];
 
   const weeks = summary.data?.weeks ?? [];
   const plan = summary.data?.plan;
   const next = summary.data?.nextWorkout;
-  const progress = weekProgress(weeks, plan?.plannedSets);
   const thisWeek = weeks[weeks.length - 1];
+  const lastWeek = weeks[weeks.length - 2];
 
   const session = current.data;
-  const today: TodayWorkout = session
+  const progress = session ? sessionProgress(session) : null;
+
+  const duration = estimatedDuration(next?.averageDurationSeconds);
+  const exercises = next?.exerciseCount ?? 0;
+  const todayPlan: TodayPlan = next
     ? {
-        kicker: 'Sessão em andamento',
-        active: true,
-        name: session.workoutName ?? 'Treino livre',
-        meta: [
-          { icon: 'timer', text: clock(session.startedAt ? (now - new Date(session.startedAt).getTime()) / 1000 : 0) },
-          { icon: 'check-circle', text: progressText(sessionProgress(session)) },
-        ],
-        cta: 'Continuar treino',
+        name: next.name ?? 'Treino',
+        detail: plan?.name ?? null,
+        meta: [`${exercises} ${exercises === 1 ? 'exercício' : 'exercícios'}`, duration?.replace('~', 'cerca de')].filter(Boolean).join(' · '),
       }
-    : next
-      ? {
-          kicker: 'Seu treino de hoje',
-          name: next.name ?? 'Treino',
-          meta: [
-            ...(estimatedDuration(next.averageDurationSeconds) ? [{ icon: 'schedule' as const, text: estimatedDuration(next.averageDurationSeconds)! }] : []),
-            { icon: 'format-list-bulleted', text: `${next.exerciseCount ?? 0} ${next.exerciseCount === 1 ? 'exercício' : 'exercícios'}` },
-          ],
-          cta: 'Iniciar treino',
-        }
-      : { kicker: 'Seu treino de hoje', name: 'Treino livre', meta: [{ icon: 'edit', text: 'Monte a sessão enquanto treina' }], cta: 'Iniciar treino' };
+    : { name: 'Treino livre', detail: null, meta: 'Monte a sessão enquanto treina' };
 
   const startToday = () => {
     if (session?.id) return router.push(`/session/${session.id}`);
@@ -91,93 +80,75 @@ export function HomeScreen() {
     });
   };
 
-  const weights = (weight.data?.items ?? []).slice(0, 8).reverse();
-  const lastWeight = weights[weights.length - 1];
+  const week = weekDays(history.data?.items ?? [], today);
   const time = durationParts(thisWeek?.durationSeconds ?? 0);
+  const volume = volumeParts(thisWeek?.volumeKg ?? 0);
+
+  const weights = (weight.data?.items ?? []).slice(0, 8).reverse();
+  const first = weights[0];
+  const last = weights[weights.length - 1];
+  const lastIsToday = last?.measuredAt && localDate(0, new Date(last.measuredAt)) === localDate(0, today);
 
   return (
-    <DSScreen
-      padding={ds.layout.screenMargin}
-      gap={ds.layout.groupGap}
-      refreshing={account.isRefetching || summary.isRefetching}
-      onRefresh={refresh}>
-      <AppHeader initials={initialsOf(name)} />
+    <DSScreen padding={ds.layout.screenMargin} gap={28} refreshing={account.isRefetching || summary.isRefetching} onRefresh={refresh}>
+      <HomeHeader
+        date={dateLine(today)}
+        greeting={`${greeting(today.getHours())}${firstName ? `, ${firstName}` : ''}`}
+        initials={initialsOf(name)}
+      />
 
-      <View style={{ paddingTop: ds.spacing.sm, marginBottom: ds.spacing.md }}>
-        <DSText variant="greeting">
-          {greeting(new Date(now).getHours())}
-          {firstName ? (
-            <>
-              {', '}
-              <DSText variant="greeting" tone="brand">{`${firstName}!`}</DSText>
-            </>
-          ) : null}
-        </DSText>
-        {summaryLoad.skeleton ? (
-          <SkeletonText variant="text" width="65%" style={{ marginTop: ds.spacing.sm }} />
-        ) : (
-          <DSText variant="text" tone="secondary" style={{ marginTop: ds.spacing.sm }}>
-            {weekLine(thisWeek)}
-          </DSText>
-        )}
-      </View>
+      {session ? (
+        <LiveCapsule
+          name={session.workoutName ?? 'Treino livre'}
+          elapsed={clock(session.startedAt ? (now - new Date(session.startedAt).getTime()) / 1000 : 0)}
+          done={progress?.done ?? 0}
+          total={progress?.total ?? 0}
+          onOpen={startToday}
+        />
+      ) : (
+        <TodayHero plan={todayPlan} loading={summaryLoad.skeleton} starting={start.isPending} error={start.error?.message} onStart={startToday} />
+      )}
 
-      <WeeklyProgressCard series={progress.series} current={progress.current} delta={progress.delta} hasPlan={!!plan} loading={summaryLoad.skeleton} />
-
-      <TodayWorkoutCard
-        workout={today}
+      <WeekStrip
+        minutes={week.minutes}
+        today={week.today}
+        sessions={thisWeek?.sessions ?? 0}
+        planPercent={weekPercent(thisWeek, plan?.plannedSets)}
         loading={summaryLoad.skeleton}
-        starting={start.isPending}
-        error={start.error?.message}
-        onStart={startToday}
-        onOpen={() => router.push('/training')}
+      />
+
+      <IndicatorRow
+        loading={summaryLoad.skeleton}
+        items={[
+          { value: volume.value, unit: volume.unit, label: 'Volume', delta: percentDelta(thisWeek?.volumeKg, lastWeek?.volumeKg) },
+          { value: time.value, unit: time.unit, label: 'Tempo total' },
+          { value: String(thisWeek?.setsDone ?? 0), label: 'Séries feitas' },
+        ]}
       />
 
       <ProfileCompletionCard />
 
-      <View style={{ flexDirection: 'row', gap: ds.layout.groupGap }}>
-        <MetricCard
-          icon="fitness-center"
-          color={c.data.training}
-          value={formatVolume(thisWeek?.volumeKg ?? 0)}
-          unit="kg"
-          label="Volume semanal"
-          loading={summaryLoad.skeleton}
-          trend={weeks.map((w) => w.volumeKg ?? 0)}
-          onPress={() => router.push('/training')}
-        />
-        <MetricCard
-          icon="schedule"
-          color={c.data.time}
-          value={time.value}
-          unit={time.unit}
-          label="Tempo semanal"
-          loading={summaryLoad.skeleton}
-          trend={weeks.map((w) => w.durationSeconds ?? 0)}
-          onPress={() => router.push('/training')}
-        />
-        <MetricCard
-          icon="monitor-weight"
-          color={c.data.body}
-          value={lastWeight ? formatNumber(lastWeight.value) : '—'}
-          unit={lastWeight ? (lastWeight.unit ?? 'kg') : undefined}
-          label={lastWeight ? 'Peso corporal' : 'Registre seu peso'}
+      <View style={{ gap: ds.layout.groupGap }}>
+        <BodyCard
           loading={weightLoad.skeleton}
-          trend={weights.map((m) => m.value ?? 0)}
-          onPress={() => router.push('/training?view=progress')}
+          values={weights.map((m) => m.value ?? 0)}
+          unit={last?.unit ?? 'kg'}
+          change={weightChange(first?.value, last?.value, last?.unit ?? 'kg')}
+          since={first?.measuredAt ? shortDate.format(new Date(first.measuredAt)) : undefined}
+          until={lastIsToday ? 'Hoje' : last?.measuredAt ? shortDate.format(new Date(last.measuredAt)) : undefined}
         />
+        <NutritionPlate
+          loading={mealsLoad.skeleton}
+          meals={meals.data?.meals ?? []}
+          kcal={meals.data?.energyKcal?.total}
+          protein={meals.data?.proteinGrams?.total}
+          carbs={meals.data?.carbohydrateGrams?.total}
+          fat={meals.data?.fatGrams?.total}
+          now={today}
+        />
+        <CommunityHomeCard />
       </View>
 
-      <NutritionCard
-        mealCount={meals.data?.meals?.length ?? 0}
-        loading={mealsLoad.skeleton}
-        kcal={meals.data?.energyKcal}
-        protein={meals.data?.proteinGrams}
-        carbs={meals.data?.carbohydrateGrams}
-        fat={meals.data?.fatGrams}
-        onOpen={() => router.push('/dashboard')}
-      />
-      <CommunityHomeCard />
       {summary.error ? (
         <DSText variant="meta" tone="error">
           {summary.error.message}

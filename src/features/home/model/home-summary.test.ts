@@ -1,4 +1,19 @@
-import { durationParts, estimatedDuration, formatVolume, weekLine, weekPercent, weekProgress } from './home-summary';
+import {
+  dateLine,
+  dayPosition,
+  durationParts,
+  estimatedDuration,
+  formatVolume,
+  percentDelta,
+  splitWorkoutName,
+  weekDays,
+  weekLine,
+  weekPercent,
+  weekProgress,
+  weekStartOf,
+  volumeParts,
+  weightChange,
+} from './home-summary';
 
 describe('resumo do Início', () => {
   it('descreve a semana sob a saudação, sem emoji', () => {
@@ -35,4 +50,56 @@ describe('resumo do Início', () => {
     expect(estimatedDuration(2650)).toBe('~ 45 min');
     expect(estimatedDuration(undefined)).toBeNull();
   });
+});
+
+describe('Início Instrumento', () => {
+  const monday = new Date(2026, 11, 21, 21, 30);
+
+  it('a semana começa na segunda, também quando hoje é domingo', () => {
+    expect(weekStartOf(monday).getDate()).toBe(21);
+    expect(weekStartOf(new Date(2026, 11, 27, 10)).getDate()).toBe(21);
+  });
+
+  it('distribui as sessões da semana pelos dias e ignora as de outras semanas', () => {
+    const thursday = new Date(2026, 11, 24, 18);
+    const sessions = [
+      { startedAt: new Date(2026, 11, 21, 7).toISOString(), durationSeconds: 45 * 60 },
+      { startedAt: new Date(2026, 11, 23, 19).toISOString() },
+      { startedAt: new Date(2026, 11, 20, 9).toISOString(), durationSeconds: 3600 },
+    ];
+    expect(weekDays(sessions, thursday)).toEqual({ minutes: [45, 0, 1, 0, 0, 0, 0], today: 3 });
+  });
+
+  it('compara a semana com a anterior', () => {
+    expect(percentDelta(5900, 5000)).toBe('+18% na semana');
+    expect(percentDelta(4650, 5000)).toBe('−7% na semana');
+    expect(percentDelta(5000, 5000)).toBe('igual à semana passada');
+    expect(percentDelta(5000, 0)).toBeNull();
+  });
+
+  it('escreve a data por extenso com inicial maiúscula', () => {
+    expect(dateLine(monday)).toBe('Segunda-feira, 21 de dezembro');
+  });
+
+  it('separa o nome do treino em duas linhas só quando há separador', () => {
+    expect(splitWorkoutName('Superior A — Empurrar')).toEqual(['Superior A', 'Empurrar']);
+    expect(splitWorkoutName('Full-body')).toEqual(['Full-body', null]);
+  });
+
+  it('descreve a variação de peso', () => {
+    expect(weightChange(80, 78.4)).toBe('−1,6 kg');
+    expect(weightChange(78, 78.5)).toBe('+0,5 kg');
+    expect(weightChange(undefined, 78)).toBeNull();
+  });
+
+  it('coloca o horário da refeição entre 6h e 24h', () => {
+    expect(dayPosition(new Date(2026, 0, 1, 6))).toBe(0);
+    expect(dayPosition(new Date(2026, 0, 1, 15))).toBe(0.5);
+    expect(dayPosition(new Date(2026, 0, 1, 3))).toBe(0);
+  });
+});
+
+it('mostra volume grande em toneladas', () => {
+  expect(volumeParts(950)).toEqual({ value: '950', unit: 'kg' });
+  expect(volumeParts(12400)).toEqual({ value: '12,4', unit: 't' });
 });
