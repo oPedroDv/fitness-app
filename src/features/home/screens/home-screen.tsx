@@ -6,12 +6,12 @@ import { CommunityHomeCard } from '@/features/community';
 import { useDailyMeals } from '@/features/nutrition';
 import { ProfileCompletionCard } from '@/features/onboarding';
 import { useMeasurements } from '@/features/progress';
-import { clock, sessionProgress, useCurrentSession, useSessionHistory, useStartSession, useWeeklySummary } from '@/features/training';
+import { clock, LiveCapsule, sessionProgress, useCurrentSession, useSessionHistory, useStartSession, useWeeklySummary } from '@/features/training';
 import { localDate } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
 import { DSScreen, DSText, ds, useContentLoad } from '@/ui/inoveo';
 
-import { BodyCard, HomeHeader, IndicatorRow, LiveCapsule, NutritionPlate, TodayHero, type TodayPlan, WeekStrip } from '../components/home-sections';
+import { BodyCard, HomeHeader, IndicatorRow, NutritionPlate, TodayHero, type TodayPlan, WeekStrip } from '../components/home-sections';
 import { dateLine, durationParts, estimatedDuration, percentDelta, volumeParts, weekDays, weekPercent, weightChange } from '../model/home-summary';
 
 function greeting(hour: number) {

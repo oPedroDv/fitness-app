@@ -98,11 +98,7 @@ export function dateLine(now: Date): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Nome do treino em duas linhas quando tem separador ("Superior A — Empurrar"): a segunda fica leve. */
-export function splitWorkoutName(name: string): [string, string | null] {
-  const m = /^(.+?)\s+[—–·:-]\s+(.+)$/.exec(name.trim());
-  return m ? [m[1], m[2]] : [name.trim(), null];
-}
+export { splitWorkoutName } from '@/lib/format';
 
 /** Diferença de peso entre a primeira e a última medição: "−1,6 kg". */
 export function weightChange(first: number | undefined, last: number | undefined, unit = 'kg'): string | null {
