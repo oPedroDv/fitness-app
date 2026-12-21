@@ -337,3 +337,47 @@ export function usePost(id: string | undefined) {
     queryFn: () => unwrap(api.GET('/api/v1/posts/{id}', { params: { path: { id: id! } } })),
   });
 }
+
+// ---------- Comunidade v2, fase C1: perfil e ativação (UC-CM-23..25)
+
+/** O mesmo cliente, aceitando os caminhos da C1 que ainda não estão no OpenAPI (ver `model/c1-contract.ts`). */
+const c1 = api as unknown as Client<C1Paths>;
+
+/**
+ * Meu perfil da comunidade. `null` quando o backend ainda não tem a C1 (404 na rota): o app segue com a comunidade
+ * atual, sem a ativação.
+ */
+export function useCommunityMe() {
+  return useQuery({
+    queryKey: ['community', 'me'],
+    retry: false,
+    queryFn: async (): Promise<CommunityMe | null> => {
+      try {
+        return await unwrap(c1.GET('/api/v1/community/me'));
+      } catch (error) {
+        if (error instanceof ApiError && (error.status === 404 || error.status === 405)) return null;
+        throw error;
+      }
+    },
+  });
+}
+
+export function useInterestSuggestions(enabled: boolean) {
+  return useQuery({
+    queryKey: ['community', 'me', 'interest-suggestions'],
+    enabled,
+    queryFn: () => unwrap(c1.GET('/api/v1/community/me/interest-suggestions')),
+  });
+}
+
+/** UC-CM-24: ativar, desativar e editar o perfil da comunidade. */
+export function useSaveCommunityMe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CommunityMeInput) => unwrap(c1.PUT('/api/v1/community/me', { body })),
+    onSuccess: (me) => {
+      client.setQueryData(['community', 'me'], me);
+      return client.invalidateQueries({ queryKey: ['community'], predicate: (q) => q.queryKey[1] !== 'me' });
+    },
+  });
+}
