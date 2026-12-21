@@ -140,6 +140,12 @@ export const type = {
   /** Instrumento (ADR 0005): o nome do treino de hoje, em duas linhas (a segunda leve). */
   display: t(42, 600, { letterSpacing: 42 * -0.035, lineHeight: 44 }),
   displayLight: t(42, 300, { letterSpacing: 42 * -0.035, lineHeight: 44 }),
+  /** Tela larga (web): o nome do treino de hoje, o número fantasma atrás dele, o cronômetro e os números da semana. */
+  displayWide: t(88, 600, { letterSpacing: 88 * -0.05, lineHeight: 88 }),
+  displayWideLight: t(88, 300, { letterSpacing: 88 * -0.05, lineHeight: 88 }),
+  ghostWide: t(400, 300, { letterSpacing: 400 * -0.07, lineHeight: 400 }),
+  clockWide: t(144, 300, { letterSpacing: 144 * -0.06, lineHeight: 136 }),
+  statWide: t(48, 300, { letterSpacing: 48 * -0.045, lineHeight: 50 }),
   /** Cronômetro da Cápsula. */
   clock: t(56, 300, { letterSpacing: 56 * -0.04, lineHeight: 58 }),
   /** Contagem ao lado da semana em Lâminas. */
@@ -182,6 +188,13 @@ export const layout = {
   rowPaddingV: 14,
   rowPaddingH: 18,
 } as const;
+
+/**
+ * Tela larga (web em computador, design "Versão web" do canvas). `breakpoint` é a largura mínima da janela; abaixo dela
+ * vale o layout do celular. `content` é a largura das telas já desenhadas para computador; `reading`, a coluna central
+ * das que ainda usam o layout do celular.
+ */
+export const wide = { breakpoint: 1024, content: 1280, reading: 720, margin: 48, cardPadding: 28 } as const;
 
 /** Raios concêntricos (Instrumento): interno = externo − recuo. */
 export const radius = {
