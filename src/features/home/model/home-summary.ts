@@ -51,3 +51,74 @@ export function estimatedDuration(averageSeconds: number | undefined): string | 
   if (!averageSeconds) return null;
   return `~ ${Math.max(5, Math.round(averageSeconds / 300) * 5)} min`;
 }
+
+/* ---------- Instrumento (ADR 0005 do app) ---------- */
+
+const DAY = 86_400_000;
+
+/** Segunda-feira 00:00 (hora local) da semana de `now`, como o resumo semanal do backend. */
+export function weekStartOf(now: Date): Date {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const offset = (d.getDay() + 6) % 7;
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - offset);
+}
+
+/**
+ * Minutos treinados em cada dia da semana atual (segunda a domingo), a partir das sessões do histórico, e o índice de
+ * hoje. Sessão sem duração conta 1 minuto, para o dia aparecer como feito.
+ */
+export function weekDays(sessions: { startedAt?: string; durationSeconds?: number }[], now: Date) {
+  const start = weekStartOf(now).getTime();
+  const minutes = [0, 0, 0, 0, 0, 0, 0];
+  for (const s of sessions) {
+    if (!s.startedAt) continue;
+    const t = new Date(s.startedAt);
+    const day = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+    const i = Math.round((day - start) / DAY);
+    if (i >= 0 && i < 7) minutes[i] += Math.max(1, Math.round((s.durationSeconds ?? 0) / 60));
+  }
+  return { minutes, today: (now.getDay() + 6) % 7 };
+}
+
+export const WEEK_LABELS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] as const;
+
+/** Variação entre a semana atual e a anterior, em %: "+18%" / "−7%". Sem base de comparação: nulo. */
+export function percentDelta(current: number | undefined, previous: number | undefined): string | null {
+  if (!previous || current === undefined) return null;
+  const pct = Math.round(((current - previous) / previous) * 100);
+  if (pct === 0) return 'igual à semana passada';
+  return `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% na semana`;
+}
+
+const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/** Linha acima da saudação: "Segunda-feira, 21 de dezembro". */
+export function dateLine(now: Date): string {
+  const text = longDate.format(now);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Nome do treino em duas linhas quando tem separador ("Superior A — Empurrar"): a segunda fica leve. */
+export function splitWorkoutName(name: string): [string, string | null] {
+  const m = /^(.+?)\s+[—–·:-]\s+(.+)$/.exec(name.trim());
+  return m ? [m[1], m[2]] : [name.trim(), null];
+}
+
+/** Diferença de peso entre a primeira e a última medição: "−1,6 kg". */
+export function weightChange(first: number | undefined, last: number | undefined, unit = 'kg'): string | null {
+  if (first === undefined || last === undefined) return null;
+  const diff = Math.round((last - first) * 10) / 10;
+  if (diff === 0) return `0 ${unit}`;
+  return `${diff > 0 ? '+' : '−'}${one.format(Math.abs(diff))} ${unit}`;
+}
+
+/** Posição (0 a 1) de um horário no dia de refeições, que vai das 6h às 24h. Fora dessa faixa, preso às pontas. */
+export function dayPosition(date: Date): number {
+  const hours = date.getHours() + date.getMinutes() / 60;
+  return Math.min(1, Math.max(0, (hours - 6) / 18));
+}
+
+/** Volume do indicador em valor e unidade: 950 → "950" kg; 12.400 → "12,4" t. */
+export function volumeParts(kg: number): { value: string; unit: string } {
+  return kg >= 1000 ? { value: one.format(kg / 1000), unit: 't' } : { value: whole.format(kg), unit: 'kg' };
+}
