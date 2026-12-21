@@ -1,31 +1,66 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
-import { formatDate, formatNumber } from '@/lib/format';
-import { AreaChart, Card, DSScreen, DSStackHeader, DSText, ds, EmptyState, Icon, Press, Section, useDS } from '@/ui/inoveo';
+import { formatLongDay, formatNumber, signedChange } from '@/lib/format';
+import {
+  AreaChart,
+  AreaChartSkeleton,
+  Blade,
+  Card,
+  DSScreen,
+  DSStackHeader,
+  DSText,
+  ds,
+  EmptyState,
+  Icon,
+  Metric,
+  Press,
+  SkeletonGroup,
+  SkeletonText,
+  useContentLoad,
+  useDS,
+} from '@/ui/inoveo';
 
 import { useExercise, useExerciseEvolution } from '../api';
 import { MUSCLE_GROUP } from '../model/catalog';
-import { epley, EVOLUTION_MEANING, formatEvolutionChange, formatEvolutionValue, pointDetail } from '../model/evolution';
+import { EVOLUTION_MEANING, formatEvolutionValue } from '../model/evolution';
+import { oneRmSeries, setLabel } from '../model/session-summary';
 
-const shortDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '');
+const dayMonth = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' });
+const isToday = (iso?: string) => !!iso && new Date(iso).toDateString() === new Date().toDateString();
+/** "Hoje" ou "14 de dezembro". */
+const shortDay = (iso?: string) => (!iso ? '' : isToday(iso) ? 'Hoje' : dayMonth.format(new Date(iso)));
 
 /**
- * UC-TR-16 (ADR 0020), protótipo "Exercício": recorde, 1RM estimado, gráfico por sessão e sessões anteriores. O recorde
- * é o card de destaque (ADR 0004 do app).
+ * UC-TR-16 (ADR 0020), Instrumento (ADR 0005 do app): o 1RM estimado é o numeral da tela (força); nos outros tipos, o
+ * último valor. Embaixo, o gráfico numa placa, o recorde em linha com Lâmina e as sessões anteriores com a melhor série.
  */
 export function ExerciseEvolutionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useDS();
   const exercise = useExercise(id);
   const evolution = useExerciseEvolution(id);
+  const load = useContentLoad(evolution.isPending);
   const e = evolution.data;
   const unit = e?.unit;
   const points = e?.points ?? [];
   const best = e?.personalBest;
   const name = exercise.data?.name ?? 'Exercício';
   const group = exercise.data?.custom ? 'Personalizado' : MUSCLE_GROUP[exercise.data?.muscleGroup ?? ''];
-  const oneRm = unit === 'kg' ? epley(best?.value, best?.reps) : null;
+
+  // Força: o numeral é o 1RM estimado de cada sessão. Outros tipos: o valor principal de cada sessão.
+  const oneRm = unit === 'kg' ? oneRmSeries(points) : [];
+  const useOneRm = oneRm.length > 0;
+  const series = useOneRm ? oneRm : points.map((p) => ({ startedAt: p.startedAt, value: p.value ?? 0 }));
+  const first = series[0];
+  const last = series[series.length - 1];
+  const heroLabel = useOneRm ? '1RM estimado' : unit ? EVOLUTION_MEANING[unit] : 'Evolução';
+  const heroValue = useOneRm ? formatNumber(last?.value) : formatEvolutionValue(last?.value, unit);
+  const change = series.length > 1 ? signedChange(last.value - first.value, unit === 'kg' ? 'kg' : unit === 'km' ? 'km' : undefined) : null;
+  const sessions = series.length;
+  const topSet = (p: { loadKg?: number; value?: number; reps?: number }) =>
+    unit === 'kg' ? setLabel({ loadKg: p.loadKg ?? p.value, reps: p.reps }) : formatEvolutionValue(p.value, unit);
+  const bestText = best ? topSet(best) : '';
 
   return (
     <DSScreen
@@ -35,125 +70,136 @@ export function ExerciseEvolutionScreen() {
       refreshing={evolution.isRefetching}
       onRefresh={() => evolution.refetch()}
       header={<DSStackHeader onBack={() => router.back()} />}>
-      <View style={{ gap: ds.layout.groupGap }}>
-        <View>
-          <DSText accessibilityRole="header" variant="pageTitle">
-            {name}
-          </DSText>
-          <DSText variant="text" tone="secondary" style={{ marginTop: ds.spacing.xs }}>
-            {[group, unit ? EVOLUTION_MEANING[unit] : undefined].filter(Boolean).join(' · ')}
-          </DSText>
-        </View>
-        {exercise.error || evolution.error ? (
-          <DSText variant="meta" tone="error">
-            {exercise.error?.message ?? evolution.error?.message}
-          </DSText>
-        ) : null}
-        {evolution.isPending ? <ActivityIndicator color={c.text.secondary} /> : null}
-
-        {e && !points.length ? (
-          <EmptyState
-            icon="show-chart"
-            iconColor={c.data.training}
-            title="Sem registros ainda"
-            message="A evolução deste exercício aparece aqui depois da primeira sessão em que ele for feito."
-          />
-        ) : null}
-
-        {best ? (
-          <View style={{ flexDirection: 'row', gap: ds.layout.groupGap }}>
-            <Card level="hero" style={{ flex: 1, padding: ds.layout.cardPadding }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Icon name="emoji-events" size={16} color={c.data.achievement} />
-                <DSText variant="overline" tone="brand" accessibilityLabel="Recorde pessoal">
-                  Recorde
-                </DSText>
-              </View>
-              <DSText variant="numberMedium" numeric style={{ marginTop: ds.spacing.sm }}>
-                {formatEvolutionValue(best.value, unit)}
-              </DSText>
-              <DSText variant="meta" style={{ marginTop: 2 }}>
-                {[formatDate(best.startedAt), pointDetail(best, unit)].filter(Boolean).join(' · ')}
-              </DSText>
-            </Card>
-            {oneRm != null ? (
-              <Card level="standard" style={{ flex: 1 }}>
-                <DSText variant="overline">1RM estimado</DSText>
-                <DSText variant="numberMedium" numeric style={{ marginTop: ds.spacing.sm }}>
-                  {`${formatNumber(oneRm)} kg`}
-                </DSText>
-                <DSText variant="meta" style={{ marginTop: 2 }}>
-                  fórmula de Epley
-                </DSText>
-              </Card>
-            ) : null}
-          </View>
-        ) : null}
-
-        {points.length ? (
-          <Card level="standard" style={{ gap: ds.spacing.md }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: ds.spacing.sm }}>
-              <DSText variant="cardTitle" style={{ flexShrink: 1 }}>
-                {unit ? EVOLUTION_MEANING[unit] : 'Evolução'}
-              </DSText>
-              {points.length > 1 ? (
-                <DSText variant="meta" tone="brand" numeric>
-                  {formatEvolutionChange(e?.absoluteChange, unit)}
-                </DSText>
-              ) : null}
-            </View>
-            {points.length > 1 ? (
-              <AreaChart
-                values={points.map((p) => p.value ?? 0)}
-                firstLabel={shortDate(points[0].startedAt)}
-                lastLabel={shortDate(points[points.length - 1].startedAt)}
-                accessibilityLabel={`Evolução de ${name}: de ${formatEvolutionValue(points[0].value, unit)} a ${formatEvolutionValue(points[points.length - 1].value, unit)}`}
-              />
-            ) : (
-              <DSText variant="meta">Com mais um treino, o gráfico aparece.</DSText>
-            )}
-          </Card>
-        ) : null}
+      <View style={{ gap: ds.spacing.xs }}>
+        {group ? <DSText variant="overline">{group}</DSText> : null}
+        <DSText accessibilityRole="header" variant="pageTitle">
+          {name}
+        </DSText>
       </View>
 
+      {exercise.error || evolution.error ? (
+        <DSText variant="meta" tone="error">
+          {exercise.error?.message ?? evolution.error?.message}
+        </DSText>
+      ) : null}
+
+      {load.skeleton ? (
+        <SkeletonGroup style={{ gap: ds.spacing.md }}>
+          <SkeletonText variant="overline" width={120} />
+          <SkeletonText variant="numeral" width={160} />
+          <AreaChartSkeleton />
+        </SkeletonGroup>
+      ) : null}
+
+      {e && !points.length ? (
+        <EmptyState
+          icon="show-chart"
+          iconColor={c.data.training}
+          title="Sem registros ainda"
+          message="A evolução deste exercício aparece aqui depois da primeira sessão em que ele for feito."
+        />
+      ) : null}
+
       {points.length ? (
-        <Section title="Sessões anteriores">
-          <Card level="list">
-            {[...points]
-              .reverse()
-              .slice(0, 30)
-              .map((p, i) => (
+        <View style={{ gap: ds.layout.groupGap }}>
+          <View style={{ gap: ds.spacing.xs }}>
+            <DSText variant="overline">{heroLabel}</DSText>
+            <Metric size="numeral" value={heroValue} unit={useOneRm ? 'kg' : undefined} />
+            {change ? (
+              <DSText variant="label" tone="secondary" numeric>
+                <DSText variant="label" tone={change.startsWith('+') ? 'brand' : 'secondary'} numeric>
+                  {change}
+                </DSText>
+                {` ${sessions === 2 ? 'em 2 sessões' : `nas últimas ${sessions} sessões`}`}
+              </DSText>
+            ) : null}
+          </View>
+
+          <Card level="standard">
+            {series.length > 1 ? (
+              <AreaChart
+                values={series.map((p) => p.value)}
+                firstLabel={shortDay(first.startedAt)}
+                lastLabel={shortDay(last.startedAt)}
+                accessibilityLabel={`${heroLabel} de ${name}: de ${formatEvolutionValue(first.value, unit)} a ${formatEvolutionValue(last.value, unit)}`}
+              />
+            ) : (
+              <DSText variant="text" tone="secondary">
+                Com mais um treino, o gráfico aparece.
+              </DSText>
+            )}
+          </Card>
+        </View>
+      ) : null}
+
+      {best ? (
+        <Press
+          onPress={best.sessionId ? () => router.push(`/session/${best.sessionId}`) : undefined}
+          accessibilityRole="button"
+          accessibilityLabel={`Recorde pessoal: ${bestText}, ${shortDay(best.startedAt)}`}
+          pressedScale={1}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: ds.spacing.md,
+            paddingVertical: ds.layout.rowPaddingV,
+            borderTopWidth: 1,
+            borderBottomWidth: 1,
+            borderColor: c.border.subtle,
+          }}>
+          <View style={{ paddingLeft: 4 }}>
+            <Blade height={30} width={8} tone="done" />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <DSText variant="value">Recorde pessoal</DSText>
+            <DSText variant="meta">{shortDay(best.startedAt)}</DSText>
+          </View>
+          <DSText variant="value" numeric>
+            {bestText}
+          </DSText>
+        </Press>
+      ) : null}
+
+      {points.length ? (
+        <View>
+          <DSText variant="sectionTitle" accessibilityRole="header" style={{ paddingBottom: ds.spacing.xs }}>
+            Sessões anteriores
+          </DSText>
+          {[...points]
+            .reverse()
+            .slice(0, 30)
+            .map((p) => {
+              const top = topSet(p);
+              return (
                 <Press
                   key={p.sessionId}
                   onPress={() => router.push(`/session/${p.sessionId}`)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Treino de ${formatDate(p.startedAt)}: ${formatEvolutionValue(p.value, unit)}${p.personalRecord ? ', recorde' : ''}`}
+                  accessibilityLabel={`Treino de ${formatLongDay(p.startedAt)}: melhor série ${top}${p.personalRecord ? ', recorde' : ''}`}
                   pressedScale={1}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: ds.spacing.md,
-                    minHeight: 52,
                     paddingVertical: ds.layout.rowPaddingV,
-                    paddingHorizontal: ds.layout.rowPaddingH,
-                    borderTopWidth: i > 0 ? 1 : 0,
-                    borderTopColor: c.border.subtle,
+                    borderBottomWidth: 1,
+                    borderBottomColor: c.border.subtle,
                   }}>
-                  <DSText variant="meta" numeric style={{ width: 56 }}>
-                    {shortDate(p.startedAt)}
-                  </DSText>
-                  <DSText variant="text" numeric style={{ flex: 1 }}>
-                    {[formatEvolutionValue(p.value, unit), pointDetail(p, unit)].filter(Boolean).join(' · ')}
-                  </DSText>
-                  {p.personalRecord ? (
-                    <DSText variant="meta" tone="brand">
-                      Recorde
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <DSText variant="value">{formatLongDay(p.startedAt)}</DSText>
+                    <DSText variant="meta">
+                      {'Melhor série '}
+                      <DSText variant="metaStrong" tone="primary" numeric>
+                        {top}
+                      </DSText>
+                      {p.personalRecord ? ' · recorde' : ''}
                     </DSText>
-                  ) : null}
+                  </View>
+                  <Icon name="chevron-right" size={20} color={c.text.secondary} />
                 </Press>
-              ))}
-          </Card>
-        </Section>
+              );
+            })}
+        </View>
       ) : null}
     </DSScreen>
   );

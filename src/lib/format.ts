@@ -129,3 +129,20 @@ export function splitWorkoutName(name: string): [string, string | null] {
   const m = /^(.+?)\s+[—–·:-]\s+(.+)$/.exec(name.trim());
   return m ? [m[1], m[2]] : [name.trim(), null];
 }
+
+const longDay = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/** Dia por extenso, com inicial maiúscula: "Segunda-feira, 14 de dezembro". */
+export function formatLongDay(iso: string | Date | undefined): string {
+  if (!iso) return '';
+  const text = longDay.format(typeof iso === 'string' ? new Date(iso) : iso);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Variação com sinal e unidade, arredondada a 0,1: "+4,5 kg", "−2 cm", "igual". */
+export function signedChange(change: number | undefined, unit?: string): string | null {
+  if (change == null || !Number.isFinite(change)) return null;
+  const rounded = Math.round(change * 10) / 10;
+  if (rounded === 0) return 'igual';
+  return `${rounded > 0 ? '+' : '−'}${formatNumber(Math.abs(rounded))}${unit ? ` ${unit}` : ''}`;
+}

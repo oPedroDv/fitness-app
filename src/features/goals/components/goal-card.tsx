@@ -2,15 +2,15 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import type { Goal } from '@/api/types';
-import { formatDate, formatValue } from '@/lib/format';
-import { cardSurface, DSText, ds, Icon, LinearProgress, Press, useDS } from '@/ui/inoveo';
+import { formatDate, formatNumber, formatValue } from '@/lib/format';
+import { BladeProgress, cardSurface, DSText, ds, Icon, Press, useDS } from '@/ui/inoveo';
 
 import { useGoalProgress } from '../api';
-import { GOAL_STATUS, GOAL_TYPE, goalPercent } from '../model/goal';
+import { GOAL_STATUS, GOAL_TYPE, goalNote, goalPercent } from '../model/goal';
 
 /**
- * Objetivo no protótipo (Progresso). Ativo: título, % em marca, barra e "atual · alvo" com o prazo; os valores vêm das
- * medições (UC-PG-04, ADR 0014). Encerrado: ícone do status, título e data. Card sem borda (ADR 0004 do app).
+ * Objetivo (Progresso, Instrumento). Ativo: título e prazo, o valor atual em numeral leve "de" o alvo, a barra em
+ * Lâmina e quanto falta; os valores vêm das medições (UC-PG-04, ADR 0014). Encerrado: ícone do status, título e data. Card sem borda (ADR 0004 do app).
  */
 export function GoalCard({ goal, static: still }: { goal: Goal; static?: boolean }) {
   const { c } = useDS();
@@ -43,12 +43,11 @@ export function GoalCard({ goal, static: still }: { goal: Goal; static?: boolean
     );
   }
 
-  const sub = goal.target
-    ? p?.hasData
-      ? `${formatValue(p.current?.value, unit)} agora · alvo ${formatValue(goal.target.targetValue, unit)}`
-      : progress.isPending
-        ? ''
-        : `Alvo ${formatValue(goal.target.targetValue, unit)} · sem medições desde a criação`
+  const note = goalNote(p);
+  const fallback = goal.target
+    ? progress.isPending
+      ? ''
+      : `Alvo ${formatValue(goal.target.targetValue, unit)} · sem medições desde a criação`
     : GOAL_TYPE[goal.type!];
 
   return (
@@ -57,29 +56,48 @@ export function GoalCard({ goal, static: still }: { goal: Goal; static?: boolean
       disabled={!open}
       pressedScale={1}
       accessibilityRole={open ? 'button' : undefined}
-      accessibilityLabel={`Objetivo ${goal.title}${percent !== undefined ? `, ${Math.round(percent)}%` : ''}`}
-      style={[box, { gap: 10 }]}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+      accessibilityLabel={[
+        `Objetivo ${goal.title}`,
+        goal.deadline ? `até ${formatDayMonth(goal.deadline)}` : undefined,
+        p?.hasData ? `${formatValue(p.current?.value, unit)} de ${formatValue(goal.target?.targetValue, unit)}` : undefined,
+        note ?? undefined,
+      ]
+        .filter(Boolean)
+        .join(', ')}
+      style={[box, { gap: 12 }]}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
         <DSText variant="cardTitle" style={{ flex: 1 }}>
           {goal.title}
         </DSText>
-        {percent !== undefined ? (
-          <DSText variant="cardTitle" tone="brand" numeric>
-            {`${Math.round(percent)}%`}
-          </DSText>
-        ) : null}
-      </View>
-      {percent !== undefined ? <LinearProgress percent={percent} /> : null}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-        <DSText variant="meta" numeric style={{ flexShrink: 1 }}>
-          {sub}
-        </DSText>
         {goal.deadline ? (
-          <DSText variant="meta" numeric numberOfLines={1} style={{ flexShrink: 0 }}>
-            {`até ${formatDate(goal.deadline)}`}
+          <DSText variant="meta" numberOfLines={1} style={{ flexShrink: 0 }}>
+            {`até ${formatDayMonth(goal.deadline)}`}
           </DSText>
         ) : null}
       </View>
+      {p?.hasData && goal.target ? (
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+          <DSText variant="numberLarge" numeric>
+            {formatNumber(p.current?.value)}
+          </DSText>
+          {unit ? (
+            <DSText variant="label" tone="secondary">
+              {unit}
+            </DSText>
+          ) : null}
+          <DSText variant="label" tone="secondary" numeric style={{ marginLeft: 8 }}>
+            {`de ${formatValue(goal.target.targetValue, unit)}`}
+          </DSText>
+        </View>
+      ) : null}
+      {percent !== undefined ? <BladeProgress value={percent} max={100} height={10} accessibilityLabel={`${Math.round(percent)}% do caminho até o alvo`} /> : null}
+      {note || fallback ? <DSText variant="meta" numeric>{note ?? fallback}</DSText> : null}
     </Press>
   );
+}
+
+const dayMonth = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' });
+/** Prazo como no protótipo: "1 de março". */
+function formatDayMonth(iso: string): string {
+  return dayMonth.format(iso.length === 10 ? new Date(`${iso}T12:00:00`) : new Date(iso));
 }

@@ -32,6 +32,17 @@ export function useLatestMeasurements(metricCodes: string[]) {
   });
 }
 
+/** As duas medições mais recentes de cada métrica (valor atual e a variação desde a anterior). */
+export function useRecentMeasurements(metricCodes: string[]) {
+  return useQueries({
+    queries: metricCodes.map((metricCode) => ({
+      queryKey: ['measurements', metricCode, 'recent'],
+      queryFn: async () =>
+        (await unwrap(api.GET('/api/v1/measurements', { params: { query: { metricCode, size: 2 } } }))).items ?? [],
+    })),
+  });
+}
+
 function useInvalidateMeasurements() {
   const client = useQueryClient();
   return () =>
