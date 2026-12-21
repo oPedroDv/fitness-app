@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { TextInput, View } from 'react-native';
 
 import { cardSurface, DSText, ds, Icon, Press, useDS } from '@/ui/inoveo';
+import { fixed } from '@/ui/inoveo/tokens';
 
 import type { DraftExercise, DraftSet } from '../model/session-draft';
 import { describePlanned, describeSetShort, performedFields, SHORT_COLUMN } from '../model/recording';
@@ -78,16 +79,16 @@ export function ExerciseCard({
       </View>
 
       <View style={{ flexDirection: 'row', gap: COL.gap, paddingHorizontal: ds.spacing.xs, paddingBottom: 6 }} importantForAccessibility="no-hide-descendants">
-        <DSText variant="overline" style={{ width: COL.n, textAlign: 'center' }}>
+        <DSText variant="meta" style={{ width: COL.n, textAlign: 'center' }}>
           Série
         </DSText>
-        <DSText variant="overline" style={{ flex: 1 }}>
+        <DSText variant="meta" style={{ flex: 1 }}>
           {readOnly ? '' : 'Última vez'}
         </DSText>
-        <DSText variant="overline" style={{ width: COL.a, textAlign: 'center' }}>
+        <DSText variant="meta" style={{ width: COL.a, textAlign: 'center' }}>
           {fields[0] ? SHORT_COLUMN[fields[0].key] : ''}
         </DSText>
-        <DSText variant="overline" style={{ width: COL.b, textAlign: 'center' }}>
+        <DSText variant="meta" style={{ width: COL.b, textAlign: 'center' }}>
           {fields[1] ? SHORT_COLUMN[fields[1].key] : ''}
         </DSText>
         {readOnly ? null : <View style={{ width: COL.check }} />}
@@ -167,11 +168,11 @@ export function ExerciseCard({
                     width: COL.check,
                     height: 44,
                     borderRadius: 12,
-                    backgroundColor: set.done ? c.brand.primary : c.layer.raised,
+                    backgroundColor: set.done ? fixed.pulse.fill : c.layer.raised,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}>
-                  <Icon name="check" size={22} color={set.done ? c.background.primary : c.text.secondary} />
+                  <Icon name="check" size={22} color={set.done ? fixed.pulse.onFill : c.text.secondary} />
                 </Press>
               )}
             </View>

@@ -152,6 +152,7 @@ export const type = {
   /** Unidade ao lado de um número grande. */
   unit: t(15, 500, { lineHeight: 20 }),
   label: t(14, 500, { lineHeight: 18 }),
+  labelStrong: t(14, 600, { lineHeight: 18 }),
   meta: t(13, 500, { lineHeight: 18 }),
   metaStrong: t(13, 600, { lineHeight: 18 }),
   /** Rótulos de eixo e de dia. */
