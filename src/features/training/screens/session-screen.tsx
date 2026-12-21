@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
 import type { SetInput } from '@/api/types';
-import { formatDateTime, formatNumber } from '@/lib/format';
+import { formatDateTime, formatLongDay, formatNumber, splitWorkoutName } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { useNow } from '@/lib/use-now';
 import { useToast } from '@/ui';
@@ -28,9 +28,11 @@ import { radius } from '@/ui/inoveo/tokens';
 import { useDeleteSession, useFinishSession, useLastPerformances, useSaveSessionExercises, useSession } from '../api';
 import { CatalogSheet } from '../components/catalog-sheet';
 import { ExerciseCard } from '../components/exercise-card';
+import { DayNutrition, ExerciseSets, SummaryRow } from '../components/session-summary-parts';
 import { FocusExercise, RestCapsule, SessionProgress, SessionTopBar, UpNext } from '../components/focus-parts';
 import { focusIndex, nextPendingIndex } from '../model/focus';
 import { performedFields, volumeOf } from '../model/recording';
+import { summaryCells } from '../model/session-summary';
 import {
   applyLast,
   canComplete,
@@ -430,14 +432,13 @@ function Completed({ id }: { id: string }) {
   const shown = correcting ? draft : view;
   const t = totals(shown);
   const minutes = Math.round((data.durationSeconds ?? 0) / 60);
-  const subtitle = [formatDateTime(data.startedAt), data.planName, data.correctedAt ? `corrigida em ${formatDateTime(data.correctedAt)}` : undefined]
-    .filter(Boolean)
-    .join(' · ');
+  const [nameMain, nameLight] = splitWorkoutName(data.workoutName ?? 'Treino livre');
+  const cells = summaryCells(data.durationSeconds, { sets: t.done, volumeKg: t.volume });
 
   return (
     <DSScreen
       padding={ds.layout.screenMargin}
-      gap={ds.layout.groupGap}
+      gap={correcting ? ds.layout.groupGap : ds.layout.sectionGap}
       bottomInset={40}
       header={
         correcting ? (
@@ -452,8 +453,6 @@ function Completed({ id }: { id: string }) {
         ) : (
           <DSStackHeader
             onBack={() => router.back()}
-            title={data.workoutName ?? 'Treino livre'}
-            subtitle={subtitle}
             right={
               <Press
                 onPress={onDelete}
@@ -466,7 +465,29 @@ function Completed({ id }: { id: string }) {
           />
         )
       }>
-      <StatsCard time={`${minutes} min`} sets={String(t.done)} volume={`${formatNumber(t.volume)} kg`} />
+      {correcting ? (
+        <StatsCard time={`${minutes} min`} sets={String(t.done)} volume={`${formatNumber(t.volume)} kg`} />
+      ) : (
+        <>
+          <View>
+            <DSText variant="overline">{formatLongDay(data.startedAt)}</DSText>
+            <View accessibilityRole="header" accessible style={{ marginTop: ds.spacing.sm }}>
+              <DSText variant="display">{nameMain}</DSText>
+              {nameLight ? (
+                <DSText variant="displayLight" tone="secondary">
+                  {nameLight}
+                </DSText>
+              ) : null}
+            </View>
+            {data.planName || data.correctedAt ? (
+              <DSText variant="meta" style={{ marginTop: ds.spacing.sm }}>
+                {[data.planName, data.correctedAt ? `Corrigida em ${formatDateTime(data.correctedAt)}` : undefined].filter(Boolean).join(' · ')}
+              </DSText>
+            ) : null}
+          </View>
+          <SummaryRow cells={cells} />
+        </>
+      )}
 
       {shown.length === 0 ? (
         <EmptyState icon="fitness-center" iconColor={c.data.training} message="Nenhum exercício registrado nesta sessão." />
@@ -483,9 +504,9 @@ function Completed({ id }: { id: string }) {
               errorOf={errorOf(i, exercise)}
             />
           ))
-        : view.map((exercise, i) => (
-            <ExerciseCard key={exercise.key} exercise={exercise} readOnly personalRecord={data.exercises?.[i]?.personalRecord} />
-          ))}
+        : null}
+      {!correcting && data.exercises?.length ? <ExerciseSets exercises={data.exercises} /> : null}
+      {!correcting ? <DayNutrition startedAt={data.startedAt} /> : null}
 
       {correcting ? (
         <>
