@@ -123,12 +123,12 @@ export function volumeOf(sets: SetInput[]): number {
   return sets.reduce((sum, s) => sum + (s.loadKg != null && s.reps != null ? s.loadKg * s.reps : 0), 0);
 }
 
-/** Cabeçalho curto da coluna de cada campo da série (protótipo: KG, REPS). */
+/** Cabeçalho curto da coluna de cada campo da série, em frase (ADR 0005 do app: sem caixa alta). */
 export const SHORT_COLUMN: Record<FieldKey, string> = {
-  sets: 'SÉRIES',
-  reps: 'REPS',
-  loadKg: 'KG',
-  restSeconds: 'DESC.',
-  durationSeconds: 'MIN',
-  distanceKm: 'KM',
+  sets: 'Séries',
+  reps: 'Reps',
+  loadKg: 'kg',
+  restSeconds: 'Desc.',
+  durationSeconds: 'min',
+  distanceKm: 'km',
 };

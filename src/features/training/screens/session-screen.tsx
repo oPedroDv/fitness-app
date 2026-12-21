@@ -10,7 +10,6 @@ import { useNow } from '@/lib/use-now';
 import { useToast } from '@/ui';
 import {
   BottomSheet,
-  Card,
   DSScreen,
   DSStackHeader,
   DSText,
@@ -24,11 +23,13 @@ import {
   useConfirm,
   useDS,
 } from '@/ui/inoveo';
-import { fixed, radius } from '@/ui/inoveo/tokens';
+import { radius } from '@/ui/inoveo/tokens';
 
 import { useDeleteSession, useFinishSession, useLastPerformances, useSaveSessionExercises, useSession } from '../api';
 import { CatalogSheet } from '../components/catalog-sheet';
 import { ExerciseCard } from '../components/exercise-card';
+import { FocusExercise, RestCapsule, SessionProgress, SessionTopBar, UpNext } from '../components/focus-parts';
+import { focusIndex, nextPendingIndex } from '../model/focus';
 import { performedFields, volumeOf } from '../model/recording';
 import {
   applyLast,
@@ -79,28 +80,26 @@ function totals(draft: DraftExercise[]) {
   return { done: all.filter((s) => s.done).length, total: all.length, volume: volumeOf(done) };
 }
 
-/** Resumo do topo da sessão (protótipo): Tempo · Séries · Volume, no card de destaque (ADR 0004 do app). */
+/** Resumo da sessão concluída (ADR 0005 do app): Tempo · Séries · Volume em numerais leves, sem placa, separados por fio. */
 function StatsCard({ time, sets, volume }: { time: string; sets: string; volume: string }) {
   const { c } = useDS();
-  const cell = (value: string, label: string, middle?: boolean) => (
+  const cell = (value: string, label: string, first?: boolean) => (
     <View
       accessible
       accessibilityLabel={`${label}: ${value}`}
-      style={[{ flex: 1, alignItems: 'center' }, middle ? { borderLeftWidth: 1, borderRightWidth: 1, borderColor: c.border.subtle } : null]}>
+      style={{ flex: 1, paddingHorizontal: 12, gap: 4, borderLeftWidth: first ? 0 : 1, borderLeftColor: c.border.subtle }}>
       <DSText variant="numberMedium" numeric>
         {value}
       </DSText>
-      <DSText variant="meta" style={{ marginTop: 2 }}>
-        {label}
-      </DSText>
+      <DSText variant="meta">{label}</DSText>
     </View>
   );
   return (
-    <Card level="hero" style={{ flexDirection: 'row', paddingVertical: ds.spacing.lg, paddingHorizontal: ds.spacing.xs }}>
-      {cell(time, 'Tempo')}
-      {cell(sets, 'Séries', true)}
+    <View style={{ flexDirection: 'row', marginHorizontal: -12, paddingVertical: ds.spacing.sm }}>
+      {cell(time, 'Tempo', true)}
+      {cell(sets, 'Séries')}
       {cell(volume, 'Volume')}
-    </Card>
+    </View>
   );
 }
 
@@ -157,6 +156,8 @@ function Recording({ id }: { id: string }) {
   const now = useNow(1000);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [lastSent, setLastSent] = useState('');
+  const [focusKey, setFocusKey] = useState<number>();
+  const [selectedSet, setSelectedSet] = useState<number>();
 
   // Carrega o rascunho uma vez: depois o aparelho é a fonte (as séries não marcadas não existem no servidor).
   if (data.id !== syncedId) {
@@ -245,112 +246,102 @@ function Recording({ id }: { id: string }) {
   const restLeft = rest === null ? 0 : Math.max(0, Math.ceil((rest.until - now) / 1000));
   const error = hint ?? banner ?? finish.error?.message ?? discard.error?.message;
 
-  const restBar = rest ? (
-    <View
-      accessibilityRole="timer"
-      accessibilityLabel={`Descanso: ${clock(restLeft)}`}
-      style={{
-        position: 'absolute',
-        left: 12,
-        right: 12,
-        bottom: 30,
-        borderRadius: 22,
-        backgroundColor: c.surface.sheet,
-        overflow: 'hidden',
-        shadowColor: fixed.shadow,
-        shadowOpacity: 0.35,
-        shadowRadius: 20,
-        shadowOffset: { width: 0, height: 12 },
-        elevation: 12,
-      }}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: `${Math.min(100, ((restLeft * 1000) / rest.total) * 100)}%`,
-          backgroundColor: ds.alpha(c.data.time, 0.14),
-        }}
-      />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingRight: 10, paddingLeft: 18 }}>
-        <Icon name="timer" size={24} color={c.data.time} />
-        <View style={{ flex: 1 }}>
-          <DSText variant="overline">Descanso</DSText>
-          <DSText variant="numberMedium" numeric>
-            {clock(restLeft)}
-          </DSText>
-        </View>
-        <Press
-          onPress={() => setRest((r) => (r ? { until: r.until + 15_000, total: r.total + 15_000 } : r))}
-          accessibilityRole="button"
-          accessibilityLabel="Mais 15 segundos de descanso"
-          style={{ height: 44, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.layer.raised, justifyContent: 'center' }}>
-          <DSText variant="meta" tone="primary">
-            +15s
-          </DSText>
-        </Press>
-        <Press
-          onPress={() => setRest(null)}
-          accessibilityRole="button"
-          accessibilityLabel="Pular descanso"
-          style={{ height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: fixed.pulse.fill, justifyContent: 'center' }}>
-          <DSText variant="meta" tone="onBrand">
-            Pular
-          </DSText>
-        </Press>
-      </View>
-    </View>
-  ) : null;
+  const focus = focusIndex(draft, focusKey);
+  const focused = focus >= 0 ? draft[focus] : undefined;
+  const next = focus >= 0 ? nextPendingIndex(draft, focus) : -1;
+  // Erros do servidor e de digitação apontam para as séries marcadas (as únicas enviadas).
+  const focusedError = focused
+    ? focused.sets
+        .filter((s) => s.done)
+        .map((_, j) => errorOf(focus, focused)(j))
+        .find(Boolean)
+    : undefined;
+  const removeExercise = async (exercise: DraftExercise) => {
+    const done = exercise.sets.filter((s) => s.done).length;
+    const ok = await confirm(
+      'Remover exercício?',
+      done ? `${exercise.exerciseName} e suas ${done} séries registradas saem desta sessão.` : `${exercise.exerciseName} sai desta sessão.`,
+      'Remover',
+      { danger: true },
+    );
+    if (ok) {
+      setFocusKey(undefined);
+      commit(draft.filter((e) => e.key !== exercise.key));
+    }
+  };
 
   return (
     <DSScreen
       padding={ds.layout.screenMargin}
-      gap={ds.layout.groupGap}
-      bottomInset={rest ? 140 : 40}
-      overlay={restBar}
+      gap={ds.spacing.xl}
+      bottomInset={40}
       header={
-        <DSStackHeader
-          icon="keyboard-arrow-down"
-          backLabel="Minimizar sessão"
-          onBack={() => router.back()}
-          title={data.workoutName ?? 'Treino livre'}
-          subtitle="Em andamento"
-          right={<PrimaryButton size="md" title="Finalizar" onPress={() => setFinishing(true)} style={{ paddingHorizontal: 18 }} />}
-        />
+        <View style={{ gap: ds.spacing.md, paddingBottom: ds.spacing.sm }}>
+          <SessionTopBar elapsed={elapsed} onMinimize={() => router.back()} onFinish={() => setFinishing(true)} />
+          {rest ? (
+            <RestCapsule
+              left={clock(restLeft)}
+              onSkip={() => setRest(null)}
+              onAdd={() => setRest((r) => (r ? { until: r.until + 15_000, total: r.total + 15_000 } : r))}
+            />
+          ) : null}
+        </View>
       }>
-      <StatsCard time={elapsed} sets={`${t.done}/${t.total}`} volume={`${formatNumber(t.volume)} kg`} />
+      <SessionProgress name={data.workoutName ?? 'Treino livre'} draft={draft} focus={focus} />
 
-      {draft.length === 0 ? (
-        <EmptyState icon="fitness-center" iconColor={c.data.training} title="Sessão sem exercícios" message="Adicione o primeiro para começar a registrar as séries." />
-      ) : null}
-      {draft.map((exercise, i) => (
-        <ExerciseCard
-          key={exercise.key}
-          exercise={exercise}
-          onChange={(set) => updateSet(exercise, set)}
-          onToggle={(set) => toggle(exercise, set)}
-          onAddSet={() => updateExercise(exercise.key, (e) => ({ ...e, sets: [...e.sets, nextSet(e)] }))}
-          onRemove={async () => {
-            const done = exercise.sets.filter((s) => s.done).length;
-            const ok = await confirm(
-              'Remover exercício?',
-              done ? `${exercise.exerciseName} e suas ${done} séries registradas saem desta sessão.` : `${exercise.exerciseName} sai desta sessão.`,
-              'Remover',
-              { danger: true },
-            );
-            if (ok) commit(draft.filter((e) => e.key !== exercise.key));
+      {focused ? (
+        <FocusExercise
+          exercise={focused}
+          selectedSet={selectedSet}
+          nextName={next >= 0 ? draft[next].exerciseName : undefined}
+          error={focusedError ?? error}
+          onSelectSet={setSelectedSet}
+          onChange={(set) => updateSet(focused, set)}
+          onToggle={(set) => {
+            setSelectedSet(undefined);
+            toggle(focused, set);
           }}
-          errorOf={errorOf(i, exercise)}
+          onAddSet={() => updateExercise(focused.key, (e) => ({ ...e, sets: [...e.sets, nextSet(e)] }))}
+          onRemove={() => removeExercise(focused)}
+          onNext={() => {
+            setSelectedSet(undefined);
+            setFocusKey(draft[next].key);
+          }}
+          onFinish={() => setFinishing(true)}
         />
-      ))}
-      {error ? (
+      ) : (
+        <EmptyState icon="fitness-center" iconColor={c.data.training} title="Sessão sem exercícios" message="Adicione o primeiro para começar a registrar as séries." />
+      )}
+      {!focused && error ? (
         <DSText variant="meta" tone="error">
           {error}
         </DSText>
       ) : null}
 
-      <AddExerciseButton onPress={() => setPicking(true)} />
+      <View>
+        {draft.length > 1 ? (
+          <DSText variant="sectionTitle" accessibilityRole="header" style={{ paddingBottom: ds.spacing.xs }}>
+            Na sequência
+          </DSText>
+        ) : null}
+        <UpNext
+          draft={draft}
+          focus={focus}
+          next={next}
+          onFocus={(key) => {
+            setSelectedSet(undefined);
+            setFocusKey(key);
+          }}
+        />
+        <Press
+          onPress={() => setPicking(true)}
+          accessibilityRole="button"
+          style={{ marginTop: 14, alignSelf: 'flex-start', height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: c.layer.raised, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name="add" size={18} color={c.text.primary} />
+          <DSText variant="value">Adicionar exercício</DSText>
+        </Press>
+      </View>
+
       <TextField
         label="Observações (opcional)"
         value={notes}
@@ -368,6 +359,8 @@ function Recording({ id }: { id: string }) {
           setPicking(false);
           const exercise: DraftExercise = { key: draftKey(), exerciseId: picked.id, exerciseName: picked.name, recordingType: picked.recordingType, sets: [] };
           commit([...draft, { ...exercise, sets: plannedSets(exercise) }]);
+          setSelectedSet(undefined);
+          setFocusKey(exercise.key);
         }}
       />
 
