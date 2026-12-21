@@ -29,8 +29,9 @@ export function SignInScreen() {
 
   return (
     <AuthLayout
-      title="Bem-vindo de volta"
-      subtitle="Entre para continuar seus treinos e registros."
+      title="Bem-vindo"
+      titleLight="de volta."
+      subtitle="Seu treino continua de onde parou."
       footer={
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 12 }}>
           <DSText variant="text" tone="secondary">

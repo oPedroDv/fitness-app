@@ -18,7 +18,8 @@ export function Avatar({
   uri?: string;
   size?: number;
   accessibilityLabel?: string;
-  tone?: 'brand' | 'neutral';
+  /** `ink`: disco em tinta com iniciais na cor do fundo (Conta, Instrumento). */
+  tone?: 'brand' | 'neutral' | 'ink';
 }) {
   const { c } = useDS();
   return (
@@ -31,9 +32,9 @@ export function Avatar({
         height: size,
         borderRadius: size / 2,
         overflow: 'hidden',
-        borderWidth: 1,
+        borderWidth: tone === 'ink' ? 0 : 1,
         borderColor: c.border.strong,
-        backgroundColor: c.layer.raised,
+        backgroundColor: tone === 'ink' ? c.text.primary : c.layer.raised,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
@@ -41,7 +42,7 @@ export function Avatar({
         <Image source={{ uri }} style={{ width: size, height: size }} />
       ) : (
         // Iniciais 14·700 no tamanho 44 (protótipo); proporcionais nos outros tamanhos.
-        <Text style={{ fontFamily: fontFamily[700], fontSize: Math.round((size * 14) / 44), color: tone === 'brand' ? c.brand.primary : c.text.secondary }}>
+        <Text style={{ fontFamily: fontFamily[700], fontSize: Math.round((size * 14) / 44), color: tone === 'brand' ? c.brand.primary : tone === 'ink' ? c.background.primary : c.text.secondary }}>
           {initials.slice(0, 2).toUpperCase()}
         </Text>
       )}
