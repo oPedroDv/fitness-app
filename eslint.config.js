@@ -34,7 +34,7 @@ const hierarchyOnly = {
     {
       selector: 'Property[key.name=/^(fontSize|fontFamily|fontWeight)$/]',
       message:
-        'Use um papel do DSText (ADR 0004): pageTitle, greeting, sectionTitle, cardTitle, numberLarge, numberMedium, text, meta ou overline.',
+        'Use um papel do DSText (`variant`, lista em src/ui/inoveo/tokens.ts, ADRs 0004 e 0005); não escreva fonte, tamanho ou peso na tela.',
     },
   ],
 };

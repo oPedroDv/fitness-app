@@ -1,25 +1,37 @@
 import { ActivityIndicator } from 'react-native';
 
-import { DSText, Icon, Press, useDS } from '@/ui/inoveo';
-import { radius } from '@/ui/inoveo/tokens';
+import { DSText, Press, useDS } from '@/ui/inoveo';
+import { fixed, radius } from '@/ui/inoveo/tokens';
 
 /**
- * Botão "Iniciar" dos cards de treino (planos e treino sugerido). Neutro, em `layer.raised` (ADR 0004 do app): o verde
- * fica com a ação principal da tela.
+ * Botão "Iniciar" dos treinos (planos e treino sugerido). Neutro em `layer.raised`; `next` marca o próximo treino do
+ * plano em verde Pulso, porque é "você, agora" (ADR 0005 do app).
  */
-export function StartPill({ label, loading, onPress }: { label: string; loading: boolean; onPress: () => void }) {
+export function StartPill({ label, loading, next, onPress }: { label: string; loading: boolean; next?: boolean; onPress: () => void }) {
   const { c } = useDS();
+  const ink = next ? fixed.pulse.onFill : c.text.primary;
   return (
     <Press
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ busy: loading }}
-      style={{ height: 38, paddingLeft: 10, paddingRight: 14, borderRadius: radius.pill, backgroundColor: c.layer.raised, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-      {loading ? <ActivityIndicator size="small" color={c.text.primary} /> : <Icon name="play-arrow" size={18} color={c.text.primary} />}
-      <DSText variant="meta" tone="primary">
-        Iniciar
-      </DSText>
+      style={{
+        height: 36,
+        minWidth: 76,
+        paddingHorizontal: 14,
+        borderRadius: radius.pill,
+        backgroundColor: next ? fixed.pulse.fill : c.layer.raised,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      {loading ? (
+        <ActivityIndicator size="small" color={ink} />
+      ) : (
+        <DSText variant="label" style={{ color: ink }}>
+          Iniciar
+        </DSText>
+      )}
     </Press>
   );
 }
