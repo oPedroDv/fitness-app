@@ -1,99 +1,88 @@
-import { useId, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DSText, Icon, Press, type IconName, useDS } from './inoveo';
-import { FillSvg } from './inoveo/fill-svg';
 import { fixed, fontFamily } from './inoveo/tokens';
 
 export type TabItem = { key: string; label: string; icon: IconName; active: boolean; onPress: () => void };
 
-/** Botão do meio da barra (não é aba): círculo com o degradê do botão primário e o ícone `add`. */
+/** Botão de ação dentro da dock (não é aba): círculo verde Pulso com `add` (decisão de 2026-12-15, mantida). */
 export type TabAction = { label: string; onPress: () => void };
 
-function CenterAction({ action }: { action: TabAction }) {
-  const { c } = useDS();
-  const id = useId().replace(/:/g, '');
+function DockAction({ action }: { action: TabAction }) {
   return (
-    <View style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center' }}>
-      <Press
-        onPress={action.onPress}
-        accessibilityRole="button"
-        accessibilityLabel={action.label}
-        pressedScale={0.92}
-        style={{ width: 48, height: 48, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-        <FillSvg>
-          {(w, h) => (
-            <>
-              <Defs>
-                <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
-                  <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
-                </LinearGradient>
-              </Defs>
-              <Rect width={w} height={h} rx={24} ry={24} fill={`url(#${id})`} />
-            </>
-          )}
-        </FillSvg>
-        <Icon name="add" size={30} color={c.text.onBrand} />
-      </Press>
-    </View>
+    <Press
+      onPress={action.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={action.label}
+      pressedScale={0.92}
+      style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: fixed.pulse.fill, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="add" size={26} color={fixed.pulse.onFill} />
+    </Press>
   );
 }
 
 /**
- * Barra inferior INOVEO, estilo "Rotas" do protótipo: fundo `background.nav`, borda de cima `border.subtle`; cada aba
- * com ícone 26 e rótulo 11·700. Ativa: `brand.primary` e traço 28 × 3 no topo; inativa: `text.secondary`. `action`
- * entra no meio das abas (botão +, decisão de 2026-12-15). `above` fica logo acima da barra (mini barra da sessão).
+ * Dock Instrumento (ADR 0005): pílula flutuante, destacada das bordas, com o material de vidro do tema
+ * (`background.nav`) e a sombra da placa. A aba ativa vira uma pílula escura com ícone e rótulo; as outras mostram só o
+ * ícone (o rótulo continua para leitores de tela). A troca de aba anima o tamanho das pílulas, exceto com "reduzir
+ * movimento". `action` entra no meio; `above` fica acima da dock (mini barra da sessão).
  */
 export function TabBar({ items, above, action }: { items: TabItem[]; above?: ReactNode; action?: TabAction }) {
   const { c } = useDS();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
+  const layoutAnim = reduceMotion ? undefined : LinearTransition.springify().damping(18).stiffness(220);
   const middle = Math.ceil(items.length / 2);
   return (
-    <View>
+    <View style={{ backgroundColor: c.background.primary }}>
       {above}
-      <View
-        accessibilityRole="tablist"
-        style={{
-          flexDirection: 'row',
-          borderTopWidth: 1,
-          borderTopColor: c.border.subtle,
-          backgroundColor: c.background.nav,
-          paddingTop: 6,
-          paddingHorizontal: 4,
-          paddingBottom: Math.max(insets.bottom, 8),
-        }}>
-        {items.map((tab, index) => {
-          const color = tab.active ? c.brand.primary : c.text.secondary;
-          const button = (
-            <Pressable
-              key={tab.key}
-              onPress={tab.onPress}
-              accessibilityRole="tab"
-              accessibilityLabel={tab.label}
-              accessibilityState={{ selected: tab.active }}
-              style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
-              <View
-                style={{
-                  position: 'absolute',
-                  top: -7,
-                  width: 28,
-                  height: 3,
-                  borderBottomLeftRadius: 3,
-                  borderBottomRightRadius: 3,
-                  backgroundColor: tab.active ? c.brand.primary : 'transparent',
-                }}
-              />
-              <Icon name={tab.icon} size={26} color={color} />
-              <DSText style={{ fontFamily: fontFamily[700], fontSize: 11, color }} numberOfLines={1}>
-                {tab.label}
-              </DSText>
-            </Pressable>
-          );
-          return action && index === middle ? [<CenterAction key="center-action" action={action} />, button] : button;
-        })}
+      <View style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 12) }}>
+        <View
+          accessibilityRole="tablist"
+          style={{
+            height: 64,
+            borderRadius: 32,
+            backgroundColor: c.background.nav,
+            boxShadow: c.layer.shadow || undefined,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: 8,
+          }}>
+          {items.map((tab, index) => {
+            const button = (
+              <Animated.View key={tab.key} layout={layoutAnim}>
+                <Pressable
+                  onPress={tab.onPress}
+                  accessibilityRole="tab"
+                  accessibilityLabel={tab.label}
+                  accessibilityState={{ selected: tab.active }}
+                  style={{
+                    height: 48,
+                    minWidth: 48,
+                    borderRadius: 24,
+                    paddingHorizontal: tab.active ? 16 : 0,
+                    backgroundColor: tab.active ? c.text.primary : 'transparent',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                  }}>
+                  <Icon name={tab.icon} size={22} color={tab.active ? c.background.primary : c.text.secondary} />
+                  {tab.active ? (
+                    <DSText style={{ fontFamily: fontFamily[600], fontSize: 14, color: c.background.primary }} numberOfLines={1}>
+                      {tab.label}
+                    </DSText>
+                  ) : null}
+                </Pressable>
+              </Animated.View>
+            );
+            return action && index === middle ? [<DockAction key="dock-action" action={action} />, button] : button;
+          })}
+        </View>
       </View>
     </View>
   );

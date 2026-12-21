@@ -7,6 +7,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/figtree';
 import {
+  Geist_300Light,
   Geist_400Regular,
   Geist_500Medium,
   Geist_600SemiBold,
@@ -35,6 +36,7 @@ export default function RootLayout() {
     Figtree_600SemiBold,
     Figtree_700Bold,
     Figtree_800ExtraBold,
+    Geist_300Light,
     Geist_400Regular,
     Geist_500Medium,
     Geist_600SemiBold,

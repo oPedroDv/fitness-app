@@ -1,8 +1,7 @@
-import { useId, type PropsWithChildren } from 'react';
+import { type PropsWithChildren } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Press } from './press';
-import { RadialTint } from './radial-tint';
 import { useDS } from './theme';
 import { type DSColors, layout, radius } from './tokens';
 
@@ -18,7 +17,7 @@ export function cardSurface(c: DSColors): ViewStyle {
 }
 
 /**
- * Card (ADR 0004): superfície sem borda (`cardSurface`). `hero` = destaque, um por tela, com o brilho verde e espaço 20;
+ * Card (ADR 0004): superfície sem borda (`cardSurface`). `hero` = destaque, um por tela, com espaço 20 (sem brilho, Instrumento);
  * `standard` (padrão) = espaço 16; `list` = sem espaço, para `ListRow`s. Com `onPress` vira botão e encolhe ao tocar;
  * `selected` desenha a borda `brand.primary`.
  */
@@ -40,22 +39,14 @@ export function Card({
   style?: StyleProp<ViewStyle>;
 }>) {
   const { c } = useDS();
-  const tintId = `cardTint${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const box: ViewStyle = {
     ...cardSurface(c),
     ...(selected ? { borderWidth: 1, borderColor: c.brand.primary } : null),
     padding: { hero: layout.heroPadding, standard: layout.cardPadding, list: 0 }[level],
     overflow: level === 'standard' ? undefined : 'hidden',
   };
-  const content =
-    level === 'hero' ? (
-      <>
-        <RadialTint id={tintId} />
-        {children}
-      </>
-    ) : (
-      children
-    );
+  // Instrumento: o destaque vem da composição, não de brilho (o RadialTint saiu do hero).
+  const content = children;
   if (onPress) {
     return (
       <Press
