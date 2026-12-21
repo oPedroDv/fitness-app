@@ -123,3 +123,9 @@ export function splitLocal(iso: string): { date: string; time: string } {
     time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
   };
 }
+
+/** Nome do treino em duas linhas quando tem separador ("Superior A — Empurrar"): a segunda fica leve. */
+export function splitWorkoutName(name: string): [string, string | null] {
+  const m = /^(.+?)\s+[—–·:-]\s+(.+)$/.exec(name.trim());
+  return m ? [m[1], m[2]] : [name.trim(), null];
+}

@@ -131,6 +131,8 @@ export const type = {
   greeting: t(30, 600, { letterSpacing: 30 * -0.025, lineHeight: 36 }),
   sectionTitle: t(20, 600, { letterSpacing: 20 * -0.01, lineHeight: 26 }),
   cardTitle: t(17, 600, { lineHeight: 22 }),
+  /** Segunda parte do nome do treino na linha do plano ("Superior A Empurrar"). */
+  cardTitleLight: t(17, 300, { lineHeight: 22 }),
   /** Numeral protagonista (ex.: "78,4"). */
   numeral: t(64, 300, { letterSpacing: 64 * -0.05, lineHeight: 64 }),
   numberLarge: t(44, 300, { letterSpacing: 44 * -0.045, lineHeight: 46 }),
