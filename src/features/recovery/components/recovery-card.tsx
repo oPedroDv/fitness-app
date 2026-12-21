@@ -106,7 +106,7 @@ export function RecoveryCard({ date }: { date: string }) {
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
                   accessibilityLabel={`${n}, ${text}`}
-                  style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? c.data.hydration : c.layer.raised }}>
+                  style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? c.brand.primary : c.layer.raised }}>
                   <DSText variant="cardTitle" numeric style={{ color: filled ? c.background.primary : c.text.secondary }}>
                     {n}
                   </DSText>

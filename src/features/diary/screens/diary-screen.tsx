@@ -1,28 +1,24 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { DayTotalCard, MealsSection } from '@/features/nutrition';
 import { RecoveryCard } from '@/features/recovery';
-import { formatDate, localDate } from '@/lib/format';
+import { localDate } from '@/lib/format';
 import { DSScreen, DSText, ds, Icon, Press, useDS } from '@/ui/inoveo';
-import { radius } from '@/ui/inoveo/tokens';
 
-function dayTitle(offset: number, date: string): string {
-  if (offset === 0) return 'Hoje';
-  if (offset === -1) return 'Ontem';
-  const weekday = new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long' });
-  return weekday.charAt(0).toUpperCase() + weekday.slice(1);
-}
+import { BodyPlates, DaySummary, DayWorkout, MealList } from '../components/diary-parts';
+import { dayHeading } from '../model/day';
 
 /**
- * Aba Diário (protótipo): alimentação e recuperação de um dia; sem dias futuros (RN-NU-02, RN-RC-01). O total do dia é
- * o card de destaque; refeições e recuperação são seções (ADR 0004 do app).
+ * Diário (Instrumento, ADR 0005 do app): um dia por vez, sem dias futuros (RN-NU-02, RN-RC-01). O resumo do dia em
+ * numerais leves sem placa, refeições em linhas, sono e peso em duas placas, o treino do dia e o registro de
+ * recuperação.
  */
 export function DiaryScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const { c } = useDS();
   const [offset, setOffset] = useState(0);
   const date = localDate(offset);
   const isToday = offset === 0;
+  const heading = dayHeading(offset, date);
   const arrow = (label: string, icon: 'chevron-left' | 'chevron-right', onPress: () => void, disabled = false) => (
     <Press
       onPress={onPress}
@@ -42,28 +38,24 @@ export function DiaryScreen({ switcher }: { switcher?: ReactNode } = {}) {
           Diário
         </DSText>
         {switcher}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: c.layer.card,
-            boxShadow: c.layer.shadow || undefined,
-            borderRadius: radius.pill,
-            padding: ds.spacing.xs,
-          }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: ds.spacing.sm }}>
           {arrow('Dia anterior', 'chevron-left', () => setOffset((o) => o - 1))}
-          <View style={{ alignItems: 'center' }} accessible accessibilityRole="header" accessibilityLabel={`${dayTitle(offset, date)}, ${formatDate(date)}`}>
-            <DSText variant="cardTitle">{dayTitle(offset, date)}</DSText>
-            <DSText variant="meta" numeric>
-              {formatDate(date)}
+          <View style={{ alignItems: 'center', gap: 2 }} accessible accessibilityRole="header" accessibilityLabel={`${heading.title}, ${heading.subtitle}`}>
+            <DSText variant="greeting">{heading.title}</DSText>
+            <DSText variant="label" tone="secondary">
+              {heading.subtitle}
             </DSText>
           </View>
           {arrow('Próximo dia', 'chevron-right', () => setOffset((o) => o + 1), isToday)}
         </View>
-        <DayTotalCard date={date} />
       </View>
-      <MealsSection date={date} />
+      <DaySummary date={date} />
+      <MealList date={date} />
+      <View>
+        <BodyPlates date={date} />
+        <View style={{ height: ds.spacing.lg }} />
+        <DayWorkout date={date} isToday={isToday} />
+      </View>
       <RecoveryCard key={date} date={date} />
     </DSScreen>
   );

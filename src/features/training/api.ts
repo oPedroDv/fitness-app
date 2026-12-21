@@ -151,6 +151,18 @@ export function useSessionHistory() {
   });
 }
 
+/** Sessões que começaram num dia (data local AAAA-MM-DD), para o Diário. Invalidado com `['sessions']`. */
+export function useSessionsOn(date: string) {
+  return useQuery({
+    queryKey: ['sessions', 'day', date],
+    queryFn: () => {
+      const from = new Date(`${date}T00:00:00`);
+      const to = new Date(from.getTime() + 86_400_000 - 1);
+      return unwrap(api.GET('/api/v1/sessions', { params: { query: { from: from.toISOString(), to: to.toISOString(), size: 10 } } }));
+    },
+  });
+}
+
 function useInvalidateSessions() {
   const client = useQueryClient();
   return () =>
