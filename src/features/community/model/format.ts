@@ -1,10 +1,6 @@
 /** Formatação da Comunidade (protótipo: "agora", "40 min", "há 2 h", "ontem"). */
 
-export function initialsOf(name: string | undefined) {
-  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return '?';
-  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
-}
+export { initialsOf } from '@/lib/format';
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 

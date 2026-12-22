@@ -27,7 +27,8 @@ export function AuthLayout({
   const { c } = useDS();
   const ghost = c.text.primary + '0D';
   return (
-    <DSScreen padding={24} gap={22} bottomInset={40}>
+    // Largura toda também no computador: a abertura (`BrandIntro`) termina na marca, à esquerda.
+    <DSScreen padding={24} gap={22} bottomInset={40} maxWidth={null}>
       {onBack ? null : (
         <View pointerEvents="none" aria-hidden style={{ position: 'absolute', right: -60, top: 86, flexDirection: 'row', gap: 6 }}>
           {[blade.skew, blade.skewMirror, blade.skew].map((skew, i) => (

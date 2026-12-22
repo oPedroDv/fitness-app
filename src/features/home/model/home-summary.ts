@@ -1,3 +1,7 @@
+import type { PlannedParameters } from '@/api/types';
+import { describePlanned } from '@/features/training';
+import { formatNumber, splitWorkoutName } from '@/lib/format';
+
 /** Cálculos do Início a partir do resumo semanal (UC-TR-24) e das medições. Funções puras, testadas. */
 
 export type WeekTotals = { weekStart?: string; sessions?: number; setsDone?: number; volumeKg?: number; durationSeconds?: number };
@@ -98,7 +102,7 @@ export function dateLine(now: Date): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export { splitWorkoutName } from '@/lib/format';
+export { splitWorkoutName };
 
 /** Diferença de peso entre a primeira e a última medição: "−1,6 kg". */
 export function weightChange(first: number | undefined, last: number | undefined, unit = 'kg'): string | null {
@@ -117,4 +121,46 @@ export function dayPosition(date: Date): number {
 /** Volume do indicador em valor e unidade: 950 → "950" kg; 12.400 → "12,4" t. */
 export function volumeParts(kg: number): { value: string; unit: string } {
   return kg >= 1000 ? { value: one.format(kg / 1000), unit: 't' } : { value: whole.format(kg), unit: 'kg' };
+}
+
+/* ---------- Tela larga (web, design "Versão web") ---------- */
+
+export const WEEK_DAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] as const;
+
+/** Treino feito em cada dia da semana atual (o mais recente do dia, só a primeira parte do nome); nulo sem treino. */
+export function weekWorkouts(sessions: { startedAt?: string; workoutName?: string }[], now: Date): (string | null)[] {
+  const start = weekStartOf(now).getTime();
+  const names: (string | null)[] = [null, null, null, null, null, null, null];
+  const latest = [...sessions].sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
+  for (const s of latest) {
+    if (!s.startedAt) continue;
+    const t = new Date(s.startedAt);
+    const i = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime() - start) / DAY);
+    if (i >= 0 && i < 7) names[i] ??= splitWorkoutName(s.workoutName ?? 'Treino livre')[0];
+  }
+  return names;
+}
+
+/** Tempo médio por treino na semana, em segundos; nulo sem treino. */
+export function averageSeconds(week: WeekTotals | undefined): number | null {
+  return week?.sessions ? (week.durationSeconds ?? 0) / week.sessions : null;
+}
+
+type PlannedWorkouts = {
+  workouts?: { id?: string; exercises?: { exerciseName?: string; planned?: PlannedParameters }[] }[];
+};
+
+/**
+ * Exercícios do próximo treino para a lista ao lado do nome e a posição dele no plano (1 = primeiro). `load` só para
+ * quem tem carga; o resto do planejado vai em `effort`. Nulo se o treino não está no plano.
+ */
+export function upcomingWorkout(plan: PlannedWorkouts | undefined, workoutId: string | undefined) {
+  const index = plan?.workouts?.findIndex((w) => w.id === workoutId) ?? -1;
+  if (!workoutId || index < 0) return null;
+  const exercises = (plan!.workouts![index].exercises ?? []).map((e) => ({
+    name: e.exerciseName ?? 'Exercício',
+    effort: describePlanned({ ...e.planned, loadKg: undefined }),
+    load: e.planned?.loadKg != null ? `${formatNumber(e.planned.loadKg)} kg` : null,
+  }));
+  return { position: index + 1, exercises };
 }

@@ -1,4 +1,5 @@
 import {
+  averageSeconds,
   dateLine,
   dayPosition,
   durationParts,
@@ -6,11 +7,13 @@ import {
   formatVolume,
   percentDelta,
   splitWorkoutName,
+  upcomingWorkout,
   weekDays,
   weekLine,
   weekPercent,
   weekProgress,
   weekStartOf,
+  weekWorkouts,
   volumeParts,
   weightChange,
 } from './home-summary';
@@ -102,4 +105,53 @@ describe('Início Instrumento', () => {
 it('mostra volume grande em toneladas', () => {
   expect(volumeParts(950)).toEqual({ value: '950', unit: 'kg' });
   expect(volumeParts(12400)).toEqual({ value: '12,4', unit: 't' });
+});
+
+describe('Início em tela larga', () => {
+  const thursday = new Date(2026, 11, 24, 18);
+
+  it('dá o treino feito em cada dia da semana atual', () => {
+    const at = (day: number, hour = 10) => new Date(2026, 11, day, hour).toISOString();
+    expect(
+      weekWorkouts(
+        [
+          { startedAt: at(21, 8), workoutName: 'Corrida' },
+          { startedAt: at(21, 19), workoutName: 'Superior A — Empurrar' },
+          { startedAt: at(23) },
+          { startedAt: at(20), workoutName: 'Semana passada' },
+        ],
+        thursday,
+      ),
+    ).toEqual(['Superior A', null, 'Treino livre', null, null, null, null]);
+  });
+
+  it('calcula o tempo médio só com treino na semana', () => {
+    expect(averageSeconds({ sessions: 3, durationSeconds: 9000 })).toBe(3000);
+    expect(averageSeconds({ sessions: 0 })).toBeNull();
+    expect(averageSeconds(undefined)).toBeNull();
+  });
+
+  it('lista os exercícios do próximo treino, com a carga separada', () => {
+    const plan = {
+      workouts: [
+        { id: 'a', exercises: [] },
+        {
+          id: 'b',
+          exercises: [
+            { exerciseName: 'Supino reto', planned: { sets: 4, reps: 8, loadKg: 62.5 } },
+            { exerciseName: 'Corrida', planned: { distanceKm: 5, durationSeconds: 1800 } },
+          ],
+        },
+      ],
+    };
+    expect(upcomingWorkout(plan, 'b')).toEqual({
+      position: 2,
+      exercises: [
+        { name: 'Supino reto', effort: '4 × 8', load: '62,5 kg' },
+        { name: 'Corrida', effort: '5 km · 30 min', load: null },
+      ],
+    });
+    expect(upcomingWorkout(plan, 'x')).toBeNull();
+    expect(upcomingWorkout(undefined, 'b')).toBeNull();
+  });
 });

@@ -146,3 +146,10 @@ export function signedChange(change: number | undefined, unit?: string): string 
   if (rounded === 0) return 'igual';
   return `${rounded > 0 ? '+' : '−'}${formatNumber(Math.abs(rounded))}${unit ? ` ${unit}` : ''}`;
 }
+
+/** Iniciais do avatar: primeira letra do primeiro e do último nome; "?" sem nome. */
+export function initialsOf(name: string | undefined) {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useState } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
 import { formatNumber } from '@/lib/format';
@@ -18,8 +19,12 @@ import {
 } from '@/ui/inoveo';
 
 import { dayPosition, splitWorkoutName, WEEK_LABELS } from '../model/home-summary';
+import type { TodayPlan } from '../use-home-data';
 
 const { fixed, blade } = ds;
+
+/** Placa da linha de baixo em tela larga: mesma altura da vizinha. */
+const wideCard: ViewStyle = { flex: 1, padding: ds.wide.cardPadding, borderRadius: ds.radius.hero };
 
 /* ---------- Cabeçalho ---------- */
 
@@ -43,8 +48,6 @@ export function HomeHeader({ date, greeting, initials }: { date: string; greetin
 }
 
 /* ---------- Treino de hoje ---------- */
-
-export type TodayPlan = { name: string; detail: string | null; meta: string };
 
 /**
  * Treino de hoje, o destaque da tela: nome grande (a segunda parte em peso leve) e o botão verde de 72 com o resumo
@@ -87,14 +90,27 @@ export function TodayHero({
           {plan.detail}
         </DSText>
       ) : null}
-      <Press
-        onPress={onStart}
-        disabled={starting}
-        accessibilityRole="button"
-        accessibilityLabel={`Começar treino. ${plan.meta}`}
-        accessibilityState={{ busy: starting }}
-        style={{
-          marginTop: ds.spacing.xl,
+      <StartButton meta={plan.meta} starting={starting} onStart={onStart} style={{ marginTop: ds.spacing.xl }} />
+      {error ? (
+        <DSText variant="meta" tone="error" style={{ marginTop: ds.spacing.sm }}>
+          {error}
+        </DSText>
+      ) : null}
+    </View>
+  );
+}
+
+/** Botão verde de 72 que começa o treino de hoje, com o resumo dentro. */
+export function StartButton({ meta, starting, onStart, style }: { meta: string; starting: boolean; onStart: () => void; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Press
+      onPress={onStart}
+      disabled={starting}
+      accessibilityRole="button"
+      accessibilityLabel={`Começar treino. ${meta}`}
+      accessibilityState={{ busy: starting }}
+      style={[
+        {
           height: 72,
           borderRadius: 36,
           backgroundColor: fixed.pulse.fill,
@@ -103,23 +119,19 @@ export function TodayHero({
           justifyContent: 'space-between',
           paddingLeft: 26,
           paddingRight: 12,
-        }}>
-        <View style={{ gap: 2, flex: 1 }}>
-          <DSText variant="cardTitle" style={{ color: fixed.pulse.onFill }}>{starting ? 'Preparando…' : 'Começar treino'}</DSText>
-          <DSText variant="meta" style={{ color: 'rgba(10,11,10,0.72)' }} numberOfLines={1}>
-            {plan.meta}
-          </DSText>
-        </View>
-        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: fixed.pulse.onFill, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="arrow-forward" size={20} color={fixed.pulse.fill} />
-        </View>
-      </Press>
-      {error ? (
-        <DSText variant="meta" tone="error" style={{ marginTop: ds.spacing.sm }}>
-          {error}
+        },
+        style,
+      ]}>
+      <View style={{ gap: 2, flex: 1 }}>
+        <DSText variant="cardTitle" style={{ color: fixed.pulse.onFill }}>{starting ? 'Preparando…' : 'Começar treino'}</DSText>
+        <DSText variant="meta" style={{ color: 'rgba(10,11,10,0.72)' }} numberOfLines={1}>
+          {meta}
         </DSText>
-      ) : null}
-    </View>
+      </View>
+      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: fixed.pulse.onFill, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="arrow-forward" size={20} color={fixed.pulse.fill} />
+      </View>
+    </Press>
   );
 }
 
@@ -219,20 +231,21 @@ export function IndicatorRow({ items, loading }: { items: Indicator[]; loading?:
 
 /* ---------- Evolução física ---------- */
 
-/** Linha do peso: tinta, com o ponto de hoje em verde Pulso. */
-function WeightLine({ values }: { values: number[] }) {
+/** Linha do peso: tinta, com o ponto de hoje em verde Pulso. Desenhada na largura medida, para o ponto ficar redondo. */
+function WeightLine({ values, height: H }: { values: number[]; height: number }) {
   const { c } = useDS();
-  const W = 320;
-  const H = 80;
+  const [W, setW] = useState(320);
   const min = Math.min(...values);
   const range = Math.max(...values) - min || 1;
   const pts = values.map((v, i) => [6 + (i * (W - 12)) / Math.max(1, values.length - 1), 8 + (1 - (v - min) / range) * (H - 16)]);
   const last = pts[pts.length - 1];
   return (
-    <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-      <Polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={c.text.primary} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-      <Circle cx={last[0]} cy={last[1]} r={6} fill={fixed.pulse.fill} stroke={c.layer.card} strokeWidth={3} />
-    </Svg>
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width || 320)}>
+      <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+        <Polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={c.text.primary} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+        <Circle cx={last[0]} cy={last[1]} r={6} fill={fixed.pulse.fill} stroke={c.layer.card} strokeWidth={3} />
+      </Svg>
+    </View>
   );
 }
 
@@ -243,6 +256,7 @@ export function BodyCard({
   since,
   until,
   loading,
+  wide,
 }: {
   values: number[];
   unit: string;
@@ -250,12 +264,14 @@ export function BodyCard({
   since?: string;
   until?: string;
   loading?: boolean;
+  /** Tela larga: numeral protagonista, mais respiro e gráfico mais alto. */
+  wide?: boolean;
 }) {
   const last = values[values.length - 1];
   const open = () => router.push('/training?view=progress');
-  if (loading) return <Skeleton width="100%" height={190} radius={ds.radius.card} />;
+  if (loading) return <Skeleton width="100%" height={wide ? 330 : 190} radius={ds.radius.card} />;
   return (
-    <Card onPress={open} accessibilityLabel={last !== undefined ? `Evolução física: ${formatNumber(last)} ${unit}${change ? `, ${change}` : ''}. Abrir Progresso` : 'Registrar peso'}>
+    <Card onPress={open} style={wide ? wideCard : undefined} accessibilityLabel={last !== undefined ? `Evolução física: ${formatNumber(last)} ${unit}${change ? `, ${change}` : ''}. Abrir Progresso` : 'Registrar peso'}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <DSText variant="cardTitle">Evolução física</DSText>
         <ChevronIcon />
@@ -267,7 +283,7 @@ export function BodyCard({
       ) : (
         <>
           <View style={{ marginTop: ds.spacing.md, flexDirection: 'row', alignItems: 'baseline', gap: ds.spacing.sm, flexWrap: 'wrap' }}>
-            <Metric size="large" value={formatNumber(last)} unit={unit} />
+            <Metric size={wide ? 'numeral' : 'large'} value={formatNumber(last)} unit={unit} />
             {change && since ? (
               <DSText variant="meta" tone="secondary">
                 <DSText variant="meta">{change}</DSText>
@@ -277,7 +293,7 @@ export function BodyCard({
           </View>
           {values.length > 1 ? (
             <View style={{ marginTop: ds.spacing.md }}>
-              <WeightLine values={values} />
+              <WeightLine values={values} height={wide ? 150 : 80} />
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
                 <DSText variant="meta" tone="secondary">
                   {since}
@@ -309,6 +325,7 @@ export function NutritionPlate({
   fat,
   now,
   loading,
+  wide,
 }: {
   meals: { eatenAt?: string }[];
   kcal?: number;
@@ -317,9 +334,10 @@ export function NutritionPlate({
   fat?: number;
   now: Date;
   loading?: boolean;
+  wide?: boolean;
 }) {
   const { c } = useDS();
-  if (loading) return <Skeleton width="100%" height={210} radius={ds.radius.card} />;
+  if (loading) return <Skeleton width="100%" height={wide ? 330 : 210} radius={ds.radius.card} />;
   const count = meals.length;
   const macros = [
     { label: 'Proteína', g: protein ?? 0, kcal: (protein ?? 0) * 4, color: c.text.primary },
@@ -328,7 +346,7 @@ export function NutritionPlate({
   ];
   const macroTotal = macros.reduce((s, m) => s + m.kcal, 0);
   return (
-    <Card onPress={() => router.push('/dashboard')} accessibilityLabel={count ? `Nutrição: ${formatNumber(kcal ?? 0)} kcal em ${count} refeições hoje. Abrir Painel` : 'Nutrição: nenhuma refeição hoje. Abrir Painel'}>
+    <Card onPress={() => router.push('/dashboard')} style={wide ? wideCard : undefined} accessibilityLabel={count ? `Nutrição: ${formatNumber(kcal ?? 0)} kcal em ${count} refeições hoje. Abrir Painel` : 'Nutrição: nenhuma refeição hoje. Abrir Painel'}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <DSText variant="cardTitle">Nutrição</DSText>
         <DSText variant="meta" tone="secondary">
@@ -338,7 +356,7 @@ export function NutritionPlate({
       {count ? (
         <>
           <View style={{ marginTop: ds.spacing.md }}>
-            <Metric size="large" value={formatNumber(Math.round(kcal ?? 0))} unit="kcal" />
+            <Metric size={wide ? 'numeral' : 'large'} value={formatNumber(Math.round(kcal ?? 0))} unit="kcal" />
           </View>
           {macroTotal > 0 ? (
             <View style={{ marginTop: ds.spacing.lg, flexDirection: 'row', height: 8, gap: 3 }}>

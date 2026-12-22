@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassSurface, useGlassEnabled } from './glass-surface';
 import { useDS } from './theme';
+import { wide as wideLayout } from './tokens';
+import { useWideLayout } from './use-wide-layout';
 
 /**
  * Tela rolável no visual INOVEO: fundo `background.primary`, área segura no topo, margem lateral `padding` (18 no
@@ -11,6 +13,7 @@ import { useDS } from './theme';
  * `overlay` flutua sobre ela (ex.: descanso da sessão); `onEndReached` carrega a página seguinte de uma lista.
  * No iPhone com vidro (`useGlassEnabled`), o cabeçalho vira vidro sobre a rolagem e o conteúdo passa por baixo dele;
  * fora disso, a tela é a de sempre.
+ * Em tela larga (web), o conteúdo e o cabeçalho ficam centralizados em até `maxWidth` (padrão: a coluna de leitura).
  */
 export function DSScreen({
   children,
@@ -22,6 +25,7 @@ export function DSScreen({
   overlay,
   bottomInset = 28,
   onEndReached,
+  maxWidth = wideLayout.reading,
 }: PropsWithChildren<{
   padding?: number;
   gap?: number;
@@ -32,16 +36,20 @@ export function DSScreen({
   bottomInset?: number;
   /** Chamado ao chegar perto do fim da rolagem (feed por cursor). */
   onEndReached?: () => void;
+  /** Largura máxima em tela larga; `null` ocupa a janela toda. No celular não muda nada. */
+  maxWidth?: number | null;
 }>) {
   const { c } = useDS();
   const insets = useSafeAreaInsets();
   const glass = useGlassEnabled();
   const [glassHeader, setGlassHeader] = useState(0);
   const glassTop = glass && !!header;
+  const isWide = useWideLayout();
+  const column = isWide && maxWidth ? ({ width: '100%', maxWidth, alignSelf: 'center' } as const) : null;
   return (
     <View style={{ flex: 1, backgroundColor: c.background.primary }}>
       {glassTop ? null : <View style={{ height: insets.top }} />}
-      {header && !glassTop ? <View style={{ paddingHorizontal: padding, paddingTop: 4 }}>{header}</View> : null}
+      {header && !glassTop ? <View style={[{ paddingHorizontal: padding, paddingTop: 4 }, column]}>{header}</View> : null}
       <ScrollView
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={onEndReached ? 200 : undefined}
@@ -57,12 +65,15 @@ export function DSScreen({
           onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.brand.primary} /> : undefined
         }
         scrollIndicatorInsets={glassTop ? { top: glassHeader } : undefined}
-        contentContainerStyle={{
-          paddingHorizontal: padding,
-          paddingTop: (glassTop ? glassHeader : 0) + (header ? 10 : 6),
-          paddingBottom: bottomInset + insets.bottom,
-          gap,
-        }}>
+        contentContainerStyle={[
+          {
+            paddingHorizontal: padding,
+            paddingTop: (glassTop ? glassHeader : 0) + (header ? 10 : 6),
+            paddingBottom: bottomInset + insets.bottom,
+            gap,
+          },
+          column,
+        ]}>
         {children}
       </ScrollView>
       {glassTop ? (
