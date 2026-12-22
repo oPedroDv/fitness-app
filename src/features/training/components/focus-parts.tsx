@@ -1,12 +1,16 @@
 import { router } from 'expo-router';
 import { TextInput, View } from 'react-native';
-import Animated, { FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-import { Capsule, colorTransition, DSText, ds, Icon, LiveDot, motion, Pop, Press, useDS, useHoldRepeat, useShake } from '@/ui/inoveo';
+import { Capsule, DSText, ds, Icon, Press, useDS } from '@/ui/inoveo';
 
 import { currentSetIndex, FOCUS_FIELD, isExerciseDone, stepValue } from '../model/focus';
 import { describePlanned, describeSetShort, performedFields } from '../model/recording';
 import type { DraftExercise, DraftSet } from '../model/session-draft';
+
+import { LiveDot, Pop, useHoldRepeat, useShake } from '@/ui/inoveo/feedback';
+import * as motion from '@/ui/inoveo/motion';
+import { colorTransition } from '@/ui/inoveo/press';
+import Animated, { FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 const { fixed, blade, type } = ds;
 
@@ -49,7 +53,7 @@ export function SessionTopBar({ elapsed, onMinimize, onFinish }: { elapsed: stri
 
 /* ---------- Descanso ---------- */
 
-/** Descanso em curso na Cápsula: contagem grande em verde, "Pular" e "+15 s". Entra descendo e sai em fade. */
+/** Descanso em curso na Cápsula: contagem grande em verde, "Pular" e "+15 s". */
 export function RestCapsule({ left, onSkip, onAdd }: { left: string; onSkip: () => void; onAdd: () => void }) {
   return (
     <Animated.View entering={FadeInDown.duration(motion.duration.standard)} exiting={FadeOut.duration(motion.duration.reduced)}>
