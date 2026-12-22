@@ -22,6 +22,7 @@ export * as ds from './tokens';
 export { BrandMark } from './brand-mark';
 export { BrandIntro } from './brand-intro';
 export { DSScreen } from './screen';
+export { LineChart } from './line-chart';
 export { useWideLayout } from './use-wide-layout';
 export { DataTable, WideGrid, WideHeader, type DataColumn, type DataRow } from './wide';
 export { Sparkline, sparkPath } from './sparkline';
