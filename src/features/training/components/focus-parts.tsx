@@ -104,16 +104,14 @@ export function SessionProgress({ name, draft, focus }: { name: string; draft: D
         {draft.map((e, i) => (
           <Animated.View
             key={e.key}
-            style={[
-              {
-                flex: 1,
-                height: 6,
-                borderRadius: 2,
-                transform: [{ skewX: blade.skew }],
-                backgroundColor: i === focus ? fixed.pulse.fill : isExerciseDone(e) ? c.text.primary : c.layer.raised,
-              },
-              colorTransition,
-            ]}
+            style={{
+              flex: 1,
+              height: 6,
+              borderRadius: 2,
+              transform: [{ skewX: blade.skew }],
+              backgroundColor: i === focus ? fixed.pulse.fill : isExerciseDone(e) ? c.text.primary : c.layer.raised,
+              ...colorTransition,
+            }}
           />
         ))}
       </View>
@@ -142,7 +140,6 @@ function Stepper({
   /** Devolve `false` se o valor não mudou (já no mínimo). */
   onStep: (direction: 1 | -1) => boolean;
 }) {
-  const { c, scheme } = useDS();
   const reduce = motion.useReduceMotion();
   const y = useSharedValue(0);
   const nudge = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
@@ -153,6 +150,7 @@ function Stepper({
   };
   const minus = useHoldRepeat(() => step(-1));
   const plus = useHoldRepeat(() => step(1));
+  const { c, scheme } = useDS();
   const round = { width: 44, height: 44, borderRadius: 22, backgroundColor: c.layer.card, boxShadow: c.layer.shadow || undefined, alignItems: 'center', justifyContent: 'center' } as const;
   return (
     <View
@@ -230,6 +228,7 @@ export function FocusExercise({
   onNext: () => void;
   onFinish: () => void;
 }) {
+  const shake = useShake(error);
   const { c } = useDS();
   const fields = focusColumns(exercise);
   const lastFirst = exercise.last?.sets?.[0];
@@ -238,7 +237,6 @@ export function FocusExercise({
   const current = chosen >= 0 ? chosen : currentSetIndex(exercise);
   const set = current >= 0 ? exercise.sets[current] : undefined;
   const grid = { width: 52 } as const;
-  const shake = useShake(error);
 
   return (
     <View style={{ borderRadius: ds.radius.hero, backgroundColor: c.layer.card, boxShadow: c.layer.shadow || undefined, padding: 20, gap: 18 }}>
