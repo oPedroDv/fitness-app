@@ -32,6 +32,7 @@ export function SignInScreen() {
       title="Bem-vindo"
       titleLight="de volta."
       subtitle="Seu treino continua de onde parou."
+      formTitle="Entrar na sua conta"
       footer={
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 12 }}>
           <DSText variant="text" tone="secondary">

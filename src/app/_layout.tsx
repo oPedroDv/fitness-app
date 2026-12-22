@@ -22,9 +22,9 @@ import { View } from 'react-native';
 
 import { createQueryClient } from '@/api/query-client';
 import { SessionProvider, useSession } from '@/auth/session';
-import { AUTH_BRAND_POSITION } from '@/features/auth';
+import { AUTH_BRAND_POSITION, AUTH_BRAND_POSITION_WIDE } from '@/features/auth';
 import { ThemeProvider, ToastProvider, useTheme } from '@/ui';
-import { BrandIntro, ConfirmProvider, useDS } from '@/ui/inoveo';
+import { BrandIntro, ConfirmProvider, useDS, useWideLayout } from '@/ui/inoveo';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -87,10 +87,12 @@ const AUTH_WITHOUT_BRAND = ['/register', '/forgot-password', '/reset-password'];
 function RootNavigator() {
   const { token, isLoading } = useSession();
   const pathname = usePathname();
+  const wide = useWideLayout();
   const [showIntro, setShowIntro] = useState(true);
   if (isLoading) return null;
   SplashScreen.hide();
-  const toSignIn = !token && !AUTH_WITHOUT_BRAND.includes(pathname);
+  // Em tela larga a marca aparece em todas as telas de acesso, no mesmo lugar.
+  const toSignIn = !token && (wide || !AUTH_WITHOUT_BRAND.includes(pathname));
   return (
     <View style={{ flex: 1 }}>
       <Stack screenOptions={{ headerShown: false }}>
@@ -101,7 +103,7 @@ function RootNavigator() {
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
       </Stack>
-      {showIntro ? <BrandIntro target={toSignIn ? AUTH_BRAND_POSITION : null} onDone={() => setShowIntro(false)} /> : null}
+      {showIntro ? <BrandIntro target={toSignIn ? (wide ? AUTH_BRAND_POSITION_WIDE : AUTH_BRAND_POSITION) : null} onDone={() => setShowIntro(false)} /> : null}
     </View>
   );
 }

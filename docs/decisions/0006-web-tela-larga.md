@@ -16,4 +16,5 @@ A web é o export do app: em computador, as telas do celular esticavam até a la
 
 ## Consequências
 - Os dados de uma tela com dois layouts ficam num hook próprio (ex.: `useHomeData`), para os dois não divergirem.
-- Entrar continua na largura toda: a animação de abertura termina na marca, à esquerda. Muda no PR de Entrar.
+- Nas telas de acesso a janela se divide: marca e título à esquerda, formulário à direita. A abertura termina na marca
+  (`AUTH_BRAND_POSITION_WIDE`); mude os dois juntos.
