@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { TextInput, useWindowDimensions, View } from 'react-native';
+import { Platform, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { splitWorkoutName } from '@/lib/format';
 import { Capsule, DSText, ds, Icon, Press, SecondaryButton, useDS, useWideLayout } from '@/ui/inoveo';
@@ -255,7 +255,7 @@ function Stepper({
           placeholder="0"
           placeholderTextColor={c.text.tertiary}
           style={{ ...(wide ? type.numberWide : type.numberLarge), color: c.text.primary, textAlign: 'center', minWidth: 48, // O campo da web tem largura fixa: acompanha os dígitos para a unidade ficar ao lado do número.
-            ...(wide ? { width: Math.max(2, value.length) * 33 } : null), padding: 0, fontVariant: ['tabular-nums'] }}
+            ...(Platform.OS === 'web' ? { width: Math.max(2, value.length) * (wide ? 33 : 24) } : null), padding: 0, fontVariant: ['tabular-nums'] }}
         />
         {unit ? (
           <DSText variant="label" tone="secondary">
@@ -345,12 +345,13 @@ export function FocusExercise({
             ) : null}
           </DSText>
         </Press>
+        {/* Mock "Sessão": o botão redondo do canto abre a evolução do exercício. */}
         <Press
-          onPress={onRemove}
+          onPress={() => router.push(`/exercise/${exercise.exerciseId}`)}
           accessibilityRole="button"
-          accessibilityLabel={`Remover ${exercise.exerciseName}`}
+          accessibilityLabel={`Ver evolução de ${exercise.exerciseName}`}
           style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.layer.raised, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="close" size={18} color={c.text.secondary} />
+          <Icon name="show-chart" size={18} color={c.text.primary} />
         </Press>
       </View>
 
@@ -418,9 +419,18 @@ export function FocusExercise({
           accessibilityRole="button"
           accessibilityLabel={`Adicionar série em ${exercise.exerciseName}`}
           pressedScale={1}
-          style={{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: wide ? 20 : 10 }}>
+          style={{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: wide ? 20 : 10, alignSelf: 'flex-start' }}>
           <Icon name="add" size={18} color={c.text.secondary} />
           <DSText variant="meta">Adicionar série</DSText>
+        </Press>
+        {/* Fora do mock (que não remove exercício): ação discreta na mesma linha de "Adicionar série". */}
+        <Press
+          onPress={onRemove}
+          accessibilityRole="button"
+          accessibilityLabel={`Remover ${exercise.exerciseName}`}
+          pressedScale={1}
+          style={{ position: 'absolute', right: wide ? 20 : 10, bottom: 0, height: 44, justifyContent: 'center' }}>
+          <DSText variant="meta">Remover exercício</DSText>
         </Press>
       </View>
 

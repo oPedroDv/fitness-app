@@ -39,3 +39,13 @@ describe('tela larga do Treino', () => {
     expect(lastDone(sessions, { name: 'D', planName: 'P' }, now)).toBeNull();
   });
 });
+
+describe('duração no histórico', () => {
+  it('arredonda para minutos, como no protótipo', () => {
+    const { sessionLength } = jest.requireActual('./history') as typeof import('./history');
+    expect(sessionLength(2960)).toBe('49 min');
+    expect(sessionLength(20)).toBe('1 min');
+    expect(sessionLength(3900)).toBe('1 h 05 min');
+    expect(sessionLength(undefined)).toBe('—');
+  });
+});

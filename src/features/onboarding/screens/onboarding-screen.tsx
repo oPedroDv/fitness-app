@@ -9,12 +9,12 @@ import { useAccount, useProfile } from '@/features/account';
 import { useRecordMeasurement } from '@/features/progress';
 import { localDate, parseDecimal } from '@/lib/format';
 import { clearUserDraft, readUserDraft, writeUserDraft } from '@/lib/user-draft';
-import { DSText, Icon, LinearProgress, PrimaryButton, SecondaryButton, TextButton, useConfirm, useDS } from '@/ui/inoveo';
+import { DSText, Icon, PrimaryButton, SecondaryButton, TextButton, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useOnboarding, useSaveOnboarding } from '../api';
 import { AnswersReview } from '../components/answers-review';
 import { BlockFlow } from '../components/block-flow';
-import { Frame, Title } from '../components/frame';
+import { Frame, QuestionHead, StepBlades, Title, TopAction } from '../components/frame';
 import { StepBody } from '../components/step-body';
 import { SuggestionResult } from '../components/suggestion-result';
 import { fromProfile, stepOfField, toRequest } from '../model/mapping';
@@ -208,7 +208,7 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
 
   // "Sair da conta" continua disponível (OB-01); sair apaga o rascunho do aparelho.
   const signOutAction = (
-    <TextButton
+    <TopAction
       title="Sair"
       onPress={async () => {
         if (await confirm('Sair da conta?', 'As respostas que ainda não foram enviadas serão apagadas deste aparelho.', 'Sair')) {
@@ -287,19 +287,7 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
     <Frame
       onBack={index > 0 && !submitting ? goBack : undefined}
       action={signOutAction}
-      top={
-        <View style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <DSText variant="overline" tone="brand">
-              {step.section}
-            </DSText>
-            <DSText variant="meta" numeric>
-              {index + 1} de {steps.length}
-            </DSText>
-          </View>
-          <LinearProgress percent={((index + 1) / steps.length) * 100} height={5} accessibilityLabel={`Pergunta ${index + 1} de ${steps.length}`} />
-        </View>
-      }
+      center={<StepBlades index={index} count={steps.length} />}
       footer={
         <View style={{ gap: 4 }}>
           {footerError}
@@ -307,10 +295,7 @@ function FirstRun({ userId, prefill, onLeave, onReview }: { userId: string; pref
           {!step.required && !answered && !submitting ? <TextButton title="Pular" onPress={() => goNext()} style={{ alignSelf: 'center' }} /> : null}
         </View>
       }>
-      <Title title={step.title} />
-      <DSText variant="text" tone="secondary" style={{ marginTop: -8 }}>
-        {step.why}
-      </DSText>
+      <QuestionHead section={step.section} title={step.title} why={step.why} />
       <StepBody id={step.id} answers={answers} set={set} choose={choose} error={error} />
       {serverError?.step === step.id ? <DSText variant="meta" tone="error">{serverError.message}</DSText> : null}
     </Frame>

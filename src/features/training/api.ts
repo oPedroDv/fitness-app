@@ -235,3 +235,12 @@ export function useWorkoutSuggestion(enabled = true) {
     enabled,
   });
 }
+
+/** Catálogo inteiro numa página (até 100), para mostrar os grupos musculares de cada treino do plano. */
+export function useExerciseCatalog() {
+  return useQuery({
+    queryKey: ['exercises', 'catalog'],
+    staleTime: 10 * 60_000,
+    queryFn: () => unwrap(api.GET('/api/v1/exercises', { params: { query: { size: 100 } } })),
+  });
+}

@@ -380,7 +380,7 @@ function Recording({ id }: { id: string }) {
             ))}
           </View>
           <DSText variant="meta">Séries não marcadas não são salvas.</DSText>
-          <PrimaryButton title="Finalizar e salvar" loading={finish.isPending} loadingTitle="Salvando…" onPress={onFinish} />
+          <PrimaryButton size="sheet" title="Finalizar e salvar" loading={finish.isPending} loadingTitle="Salvando…" onPress={onFinish} />
           <Press onPress={onDiscard} accessibilityRole="button" accessibilityLabel="Descartar sessão" pressedScale={1} style={{ height: 44, alignItems: 'center', justifyContent: 'center' }}>
             <DSText variant="text" tone="error">
               Descartar sessão

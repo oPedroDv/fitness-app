@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
-import { formatLongDay, formatNumber, signedChange } from '@/lib/format';
+import { formatLongDay, formatNumber, signedChange, splitWorkoutName } from '@/lib/format';
 import {
   AreaChart,
   AreaChartSkeleton,
@@ -21,7 +21,7 @@ import {
   useDS,
 } from '@/ui/inoveo';
 
-import { useExercise, useExerciseEvolution } from '../api';
+import { useExercise, useExerciseEvolution, useSessionHistory } from '../api';
 import { MUSCLE_GROUP } from '../model/catalog';
 import { EVOLUTION_MEANING, formatEvolutionValue } from '../model/evolution';
 import { oneRmSeries, setLabel } from '../model/session-summary';
@@ -40,6 +40,9 @@ export function ExerciseEvolutionScreen() {
   const { c } = useDS();
   const exercise = useExercise(id);
   const evolution = useExerciseEvolution(id);
+  // Mock "Exercício": cada sessão anterior diz o treino ("Superior A · melhor série …"); o nome vem do histórico recente.
+  const history = useSessionHistory();
+  const workoutOf = new Map((history.data?.items ?? []).map((s) => [s.id, s.workoutName ? splitWorkoutName(s.workoutName)[0] : null]));
   const load = useContentLoad(evolution.isPending);
   const e = evolution.data;
   const unit = e?.unit;
@@ -188,7 +191,7 @@ export function ExerciseEvolutionScreen() {
                   <View style={{ flex: 1, gap: 2 }}>
                     <DSText variant="value">{formatLongDay(p.startedAt)}</DSText>
                     <DSText variant="meta">
-                      {'Melhor série '}
+                      {workoutOf.get(p.sessionId) ? `${workoutOf.get(p.sessionId)} · melhor série ` : 'Melhor série '}
                       <DSText variant="metaStrong" tone="primary" numeric>
                         {top}
                       </DSText>

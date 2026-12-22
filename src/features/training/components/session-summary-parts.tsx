@@ -41,8 +41,9 @@ export function ExerciseSets({ exercises }: { exercises: SessionExercise[] }) {
   const { c } = useDS();
   return (
     <View style={{ gap: ds.layout.groupGap }}>
-      <DSText variant="sectionTitle" accessibilityRole="header">
-        {exercises.length === 1 ? '1 exercício' : `${exercises.length} exercícios`}
+      {/* Mock "Histórico": título "Exercícios"; a contagem fica no leitor de tela. */}
+      <DSText variant="sectionTitle" accessibilityRole="header" accessibilityLabel={exercises.length === 1 ? '1 exercício' : `${exercises.length} exercícios`}>
+        Exercícios
       </DSText>
       <Card level="list">
         {exercises.map((e, i) => {

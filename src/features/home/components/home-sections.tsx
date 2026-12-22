@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
@@ -59,8 +59,11 @@ export function TodayHero({
   starting,
   error,
   onStart,
+  ghost,
 }: {
   plan: TodayPlan;
+  /** Posição do treino no plano ("04"), em numeral fantasma atrás do nome (mock "Início"). */
+  ghost?: number | null;
   loading?: boolean;
   starting: boolean;
   error?: string;
@@ -78,6 +81,13 @@ export function TodayHero({
   const [main, second] = splitWorkoutName(plan.name);
   return (
     <View accessibilityLabel="Treino de hoje">
+      {ghost ? (
+        <View aria-hidden pointerEvents="none" style={{ position: 'absolute', right: -26, top: 22 }}>
+          <DSText variant="ghost" numeric style={{ opacity: 0.05 }}>
+            {String(ghost).padStart(2, '0')}
+          </DSText>
+        </View>
+      ) : null}
       <DSText variant="overline" tone="secondary">
         Treino de hoje
       </DSText>
@@ -142,38 +152,43 @@ export function WeekStrip({
   minutes,
   today,
   sessions,
-  planPercent,
+  planned,
   loading,
 }: {
   minutes: number[];
   today: number;
   sessions: number;
-  planPercent: number | null;
+  /** Treinos do plano na semana ("/4"); nulo sem plano. */
+  planned?: number | null;
   loading?: boolean;
 }) {
   const { c } = useDS();
   if (loading) return <Skeleton width="100%" height={68} radius={ds.radius.control} />;
-  const label = `${sessions} ${sessions === 1 ? 'treino' : 'treinos'} nesta semana${planPercent != null ? `, ${planPercent}% do plano` : ''}`;
+  const label = `${sessions}${planned ? ` de ${planned}` : ''} ${sessions === 1 ? 'treino' : 'treinos'} nesta semana`;
   return (
     <View accessible accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-      <View style={{ flexDirection: 'row', gap: 12, paddingLeft: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 9, paddingLeft: 12 }}>
         {minutes.map((m, i) => {
+          // Mock "Início": feito em tinta, hoje com contorno verde, dias passados com contorno fraco e os que faltam
+          // com contorno tracejado.
           const done = m > 0;
           const isToday = i === today;
+          const faint = { borderWidth: 1.5, borderColor: c.text.secondary, opacity: 0.45 } as const;
           return (
-            <View key={i} style={{ alignItems: 'center', gap: 8, width: 18 }}>
+            <View key={i} style={{ alignItems: 'center', gap: 8 }}>
               <View
-                style={{
-                  width: 14,
-                  height: 40,
-                  borderRadius: 4,
-                  transform: [{ skewX: blade.skew }],
-                  backgroundColor: done ? c.brand.primary : isToday ? 'transparent' : c.layer.raised,
-                  borderWidth: !done && isToday ? 1.5 : 0,
-                  borderColor: c.text.primary,
-                }}
+                style={[
+                  { width: 22, height: 44, borderRadius: 4, transform: [{ skewX: blade.skew }] },
+                  done
+                    ? { backgroundColor: c.text.primary }
+                    : isToday
+                      ? { borderWidth: 2, borderColor: c.brand.primary }
+                      : i > today
+                        ? { ...faint, borderStyle: 'dashed' }
+                        : faint,
+                ]}
               />
-              <DSText variant={isToday ? 'captionStrong' : 'caption'} tone={isToday ? 'primary' : 'secondary'}>
+              <DSText variant={isToday ? 'captionStrong' : 'caption'} tone={isToday ? 'brand' : 'secondary'}>
                 {WEEK_LABELS[i]}
               </DSText>
             </View>
@@ -181,15 +196,19 @@ export function WeekStrip({
         })}
       </View>
       <View style={{ alignItems: 'flex-end', gap: 4 }}>
-        <DSText variant="stat" numeric>
-          {sessions}
-        </DSText>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+          <DSText variant="stat" numeric>
+            {sessions}
+          </DSText>
+          {planned ? (
+            <DSText variant="unit" tone="secondary" numeric>
+              {`/${planned}`}
+            </DSText>
+          ) : null}
+        </View>
         <DSText variant="meta" tone="secondary">
           {sessions === 1 ? 'treino na semana' : 'treinos na semana'}
         </DSText>
-        {planPercent != null ? (
-          <DSText variant="meta" tone="brand">{`${planPercent}% do plano`}</DSText>
-        ) : null}
       </View>
     </View>
   );
@@ -345,48 +364,131 @@ export function NutritionPlate({
     { label: 'Gorduras', g: fat ?? 0, kcal: (fat ?? 0) * 9, color: c.layer.raised },
   ];
   const macroTotal = macros.reduce((s, m) => s + m.kcal, 0);
+  const a11y = count ? `Nutrição: ${formatNumber(kcal ?? 0)} kcal em ${count} refeições hoje. Abrir Painel` : 'Nutrição: nenhuma refeição hoje. Abrir Painel';
+  const counted = count ? `${count} ${count === 1 ? 'refeição' : 'refeições'} hoje` : 'Nenhuma refeição hoje';
+  // Celular (mock "Início"): seção sem placa, título com linha embaixo; a web larga mantém a placa.
+  const wrap = (children: ReactNode) =>
+    wide ? (
+      <Card onPress={() => router.push('/dashboard')} style={wideCard} accessibilityLabel={a11y}>
+        {children}
+      </Card>
+    ) : (
+      <Press onPress={() => router.push('/dashboard')} accessibilityRole="button" accessibilityLabel={a11y}>
+        {children}
+      </Press>
+    );
   return (
-    <Card onPress={() => router.push('/dashboard')} style={wide ? wideCard : undefined} accessibilityLabel={count ? `Nutrição: ${formatNumber(kcal ?? 0)} kcal em ${count} refeições hoje. Abrir Painel` : 'Nutrição: nenhuma refeição hoje. Abrir Painel'}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <DSText variant="cardTitle">Nutrição</DSText>
-        <DSText variant="meta" tone="secondary">
-          {count ? `${count} ${count === 1 ? 'refeição' : 'refeições'} hoje` : 'Nenhuma refeição hoje'}
-        </DSText>
-      </View>
+    wrap(<>
+      {wide ? (
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <DSText variant="cardTitle">Nutrição</DSText>
+          <DSText variant="meta" tone="secondary">
+            {counted}
+          </DSText>
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: c.border.subtle }}>
+          <DSText variant="sectionTitle">Nutrição</DSText>
+          <DSText variant="meta" tone="secondary">
+            {counted}
+          </DSText>
+        </View>
+      )}
       {count ? (
         <>
-          <View style={{ marginTop: ds.spacing.md }}>
+          <View style={{ marginTop: wide ? ds.spacing.md : ds.spacing.lg }}>
             <Metric size={wide ? 'numeral' : 'large'} value={formatNumber(Math.round(kcal ?? 0))} unit="kcal" />
           </View>
           {macroTotal > 0 ? (
-            <View style={{ marginTop: ds.spacing.lg, flexDirection: 'row', height: 8, gap: 3 }}>
+            <View style={{ marginTop: ds.spacing.lg, flexDirection: 'row', height: wide ? 8 : 14, gap: wide ? 3 : 5, paddingLeft: wide ? 0 : 7 }}>
               {macros.map((m) =>
                 m.kcal > 0 ? <View key={m.label} style={{ flex: m.kcal, borderRadius: 2, backgroundColor: m.color, transform: [{ skewX: blade.skew }] }} /> : null,
               )}
             </View>
           ) : null}
-          <View style={{ marginTop: ds.spacing.md, flexDirection: 'row', justifyContent: 'space-between' }}>
+          <View style={{ marginTop: ds.spacing.lg, flexDirection: 'row', justifyContent: 'space-between' }}>
             {macros.map((m) => (
-              <View key={m.label} style={{ gap: 2 }}>
-                <DSText variant="value" numeric>{`${formatNumber(Math.round(m.g))} g`}</DSText>
+              <View key={m.label} style={{ gap: 2, flex: wide ? undefined : 1 }}>
+                <DSText variant={wide ? 'value' : 'unit'} tone="primary" numeric>{`${formatNumber(Math.round(m.g))} g`}</DSText>
                 <DSText variant="meta" tone="secondary">
                   {m.label}
                 </DSText>
               </View>
             ))}
           </View>
-          <MealTimeline meals={meals} now={now} />
+          {wide ? <MealTimeline meals={meals} now={now} /> : <MealDay meals={meals} now={now} />}
         </>
       ) : (
         <DSText variant="text" tone="secondary" style={{ marginTop: ds.spacing.md }}>
           Registre a primeira refeição do dia no Painel.
         </DSText>
       )}
-    </Card>
+    </>)
   );
 }
 
-/** O dia das 6h às 24h, com um ponto por refeição e a marca de agora. */
+/**
+ * Celular (mock "Início"): o dia das 6h às 24h numa linha fina, uma lâmina de tinta por refeição e a marca verde de
+ * agora, com "agora" escrito embaixo no lugar das horas que ele cobriria.
+ */
+function MealDay({ meals, now }: { meals: { eatenAt?: string }[]; now: Date }) {
+  const { c } = useDS();
+  const nowPos = dayPosition(now);
+  const hours = [
+    { label: '6h', at: 0 },
+    { label: '12h', at: 1 / 3 },
+    { label: '24h', at: 1 },
+  ].filter((h) => Math.abs(h.at - nowPos) > 0.09);
+  return (
+    <View style={{ gap: 6, marginTop: ds.spacing.lg }} accessible accessibilityLabel="Horários das refeições de hoje">
+      <View style={{ height: 28 }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 13, height: 1, backgroundColor: c.border.subtle }} />
+        {meals.map((m, i) =>
+          m.eatenAt ? (
+            <View
+              key={i}
+              style={{
+                position: 'absolute',
+                left: `${dayPosition(new Date(m.eatenAt)) * 100}%`,
+                top: 4,
+                width: 5,
+                height: 20,
+                borderRadius: 2,
+                backgroundColor: c.text.primary,
+                transform: [{ skewX: blade.skew }],
+              }}
+            />
+          ) : null,
+        )}
+        <View style={{ position: 'absolute', left: `${nowPos * 100}%`, top: 8, width: 2, height: 12, backgroundColor: fixed.pulse.fill }} />
+      </View>
+      <View style={{ height: 16 }}>
+        {hours.map((h) => (
+          <DSText
+            key={h.label}
+            variant="caption"
+            tone="secondary"
+            numeric
+            style={[{ position: 'absolute' }, h.at === 1 ? { right: 0 } : { left: `${h.at * 100}%` }]}>
+            {h.label}
+          </DSText>
+        ))}
+        {/* Centrado na marca; nas pontas, preso à borda para não sair da tela. */}
+        <View
+          style={[
+            { position: 'absolute' },
+            nowPos < 0.08 ? { left: 0 } : nowPos > 0.92 ? { right: 0 } : { left: `${nowPos * 100}%`, width: 60, marginLeft: -30, alignItems: 'center' },
+          ]}>
+          <DSText variant="captionStrong" tone="brand">
+            agora
+          </DSText>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** Tela larga: o dia das 6h às 24h, com um ponto por refeição e a marca de agora. */
 function MealTimeline({ meals, now }: { meals: { eatenAt?: string }[]; now: Date }) {
   const { c } = useDS();
   const nowPos = dayPosition(now);

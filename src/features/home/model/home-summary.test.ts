@@ -84,9 +84,13 @@ describe('Início Instrumento', () => {
     expect(dateLine(monday)).toBe('Segunda-feira, 21 de dezembro');
   });
 
-  it('separa o nome do treino em duas linhas só quando há separador', () => {
+  it('separa o nome do treino em duas partes com separador ou no padrão "Superior A Empurrar"', () => {
     expect(splitWorkoutName('Superior A — Empurrar')).toEqual(['Superior A', 'Empurrar']);
+    expect(splitWorkoutName('Superior A Empurrar')).toEqual(['Superior A', 'Empurrar']);
+    expect(splitWorkoutName('Inferior B Posterior de coxa')).toEqual(['Inferior B', 'Posterior de coxa']);
     expect(splitWorkoutName('Full-body')).toEqual(['Full-body', null]);
+    expect(splitWorkoutName('Treino B')).toEqual(['Treino B', null]);
+    expect(splitWorkoutName('Corrida leve')).toEqual(['Corrida leve', null]);
   });
 
   it('descreve a variação de peso', () => {

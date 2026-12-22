@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, TextInput, View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
 import type { Meal, MealType } from '@/api/types';
 import { formatDate, localDate, localDateTimeToIso, parseDecimal, splitLocal, toInput } from '@/lib/format';
 import { useToast } from '@/ui';
-import { ChipGroup, ds, DSScreen, DSStackHeader, DSText, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
+import { cardSurface, ChipGroup, ds, DSScreen, DSText, Press, PrimaryButton, SecondaryButton, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useCorrectMeal, useDeleteMeal, useMeal, useRecordMeal } from '../api';
 import { MEAL_TYPE, NUTRIENTS, suggestedType } from '../model/meal';
@@ -35,6 +35,7 @@ export function MealEditorScreen() {
 }
 
 function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDate?: string }) {
+  const { c } = useDS();
   const toast = useToast();
   const confirm = useConfirm();
   const record = useRecordMeal();
@@ -78,7 +79,6 @@ function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDa
     );
   };
   const error = (field: string) => localErrors[field] ?? fieldError(save.error, field);
-  const nutrientError = NUTRIENTS.map((n) => error(n.key)).find(Boolean);
 
   const failure =
     bannerMessage(save.error, ['type', 'eatenAt', 'description', 'energyKcal', ...NUTRIENTS.map((n) => n.key)]) ?? remove.error?.message;
@@ -93,86 +93,125 @@ function Editor({ id, meal, initialDate }: { id?: string; meal?: Meal; initialDa
       });
     }
   };
-  const nutrientLabel: Record<(typeof NUTRIENTS)[number]['key'], string> = {
-    proteinGrams: 'Proteínas (g)',
-    carbohydrateGrams: 'Carbos (g)',
-    fatGrams: 'Gorduras (g)',
-  };
+  const fields: { key: NutrientKey; label: string; unit: string }[] = [
+    { key: 'energyKcal', label: 'Calorias', unit: 'kcal' },
+    { key: 'proteinGrams', label: 'Proteínas', unit: 'g' },
+    { key: 'carbohydrateGrams', label: 'Carboidratos', unit: 'g' },
+    { key: 'fatGrams', label: 'Gorduras', unit: 'g' },
+  ];
+  const valueError = fields.map((f) => error(f.key)).find(Boolean);
+  const today = date === localDate();
 
   return (
     <DSScreen
       padding={ds.layout.screenMargin}
-      gap={ds.spacing.lg}
+      gap={28}
       bottomInset={40}
       header={
-        <DSStackHeader
-          icon="close"
-          backLabel="Cancelar"
-          onBack={() => router.back()}
-          title={id ? 'Editar refeição' : 'Nova refeição'}
-          subtitle={formatDate(date)}
-          right={<PrimaryButton size="md" title="Salvar" loading={save.isPending} onPress={submit} style={{ paddingHorizontal: 18 }} />}
-        />
+        <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Press onPress={() => router.back()} accessibilityRole="button" pressedScale={1} style={{ height: 44, justifyContent: 'center', minWidth: 66 }}>
+            <DSText variant="option" tone="secondary">
+              Cancelar
+            </DSText>
+          </Press>
+          <View style={{ alignItems: 'center' }}>
+            <DSText variant="cardTitle" accessibilityRole="header">
+              {id ? 'Editar refeição' : 'Nova refeição'}
+            </DSText>
+            {today ? null : <DSText variant="meta">{formatDate(date)}</DSText>}
+          </View>
+          <View style={{ width: 66 }} />
+        </View>
       }>
-      <ChipGroup scroll options={TYPES} value={type} onChange={setType} />
-      {error('type') ? (
-        <DSText variant="meta" tone="error">
-          {error('type')}
+      <View style={{ gap: 8 }}>
+        <DSText variant="label" tone="secondary">
+          O que você comeu
         </DSText>
-      ) : null}
-      <View style={{ flexDirection: 'row', gap: ds.spacing.md, alignItems: 'flex-start' }}>
-        <View style={{ flex: 2, minWidth: 0 }}>
-          <TextField label="Refeição" value={description} onChangeText={setDescription} placeholder="O que você comeu" error={error('description')} />
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <TextField
-            label="Horário"
-            value={time}
-            onChangeText={setTime}
-            placeholder="HH:MM"
-            keyboardType="numbers-and-punctuation"
-            error={error('eatenAt')}
-          />
-        </View>
-      </View>
-      <TextField
-        label="Calorias (kcal)"
-        value={values.energyKcal}
-        onChangeText={(t) => setValues((v) => ({ ...v, energyKcal: t }))}
-        placeholder="0"
-        keyboardType="decimal-pad"
-        error={error('energyKcal')}
-        style={{ height: 60, ...ds.type.numberMedium, lineHeight: undefined, fontVariant: ['tabular-nums'] }}
-      />
-      <View style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', gap: ds.spacing.md }}>
-          {NUTRIENTS.map((n) => (
-            <View key={n.key} style={{ flex: 1, minWidth: 0 }}>
-              <TextField
-                label={nutrientLabel[n.key]}
-                value={values[n.key]}
-                onChangeText={(t) => setValues((v) => ({ ...v, [n.key]: t }))}
-                placeholder="0"
-                keyboardType="decimal-pad"
-                accessibilityLabel={`${n.label} em gramas`}
-                style={{ paddingHorizontal: 14, ...ds.type.cardTitle, lineHeight: undefined, fontVariant: ['tabular-nums'] }}
-              />
-            </View>
-          ))}
-        </View>
-        {nutrientError ? (
+        <TextInput
+          value={description}
+          onChangeText={setDescription}
+          accessibilityLabel="O que você comeu"
+          multiline
+          numberOfLines={3}
+          textAlignVertical="top"
+          style={{ ...ds.type.composerText, ...cardSurface(c), minHeight: 100, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, color: c.text.primary }}
+        />
+        {error('description') ? (
           <DSText variant="meta" tone="error">
-            {nutrientError}
+            {error('description')}
           </DSText>
         ) : null}
       </View>
-      <DSText variant="meta">Calorias e macronutrientes são opcionais. O total do dia soma só o que você informar.</DSText>
+
+      <View style={{ gap: 8 }}>
+        <ChipGroup scroll options={TYPES} value={type} onChange={setType} />
+        {error('type') ? (
+          <DSText variant="meta" tone="error">
+            {error('type')}
+          </DSText>
+        ) : null}
+      </View>
+
+      <View style={{ gap: 6, paddingTop: 4, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: c.border.subtle }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <DSText variant="option">Horário</DSText>
+          <TextInput
+            value={time}
+            onChangeText={setTime}
+            placeholder="HH:MM"
+            placeholderTextColor={c.text.tertiary}
+            keyboardType="numbers-and-punctuation"
+            accessibilityLabel="Horário"
+            style={{ ...ds.type.composerText, ...cardSurface(c), width: 96, height: 44, borderRadius: 12, textAlign: 'center', color: c.text.primary, fontVariant: ['tabular-nums'] }}
+          />
+        </View>
+        {error('eatenAt') ? (
+          <DSText variant="meta" tone="error">
+            {error('eatenAt')}
+          </DSText>
+        ) : null}
+      </View>
+
+      <View style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <DSText variant="sectionTitle">Valores</DSText>
+          <DSText variant="meta">Opcional</DSText>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {fields.map((f) => (
+            <View key={f.key} style={{ flexBasis: '47%', flexGrow: 1, ...cardSurface(c), borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, gap: 6 }}>
+              <DSText variant="meta">{f.label}</DSText>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+                <TextInput
+                  value={values[f.key]}
+                  onChangeText={(t) => setValues((v) => ({ ...v, [f.key]: t }))}
+                  placeholder="0"
+                  placeholderTextColor={c.text.tertiary}
+                  keyboardType="decimal-pad"
+                  accessibilityLabel={`${f.label} em ${f.unit === 'g' ? 'gramas' : 'quilocalorias'}`}
+                  style={{ ...ds.type.fieldNumber, flex: 1, minWidth: 0, padding: 0, color: c.text.primary, fontVariant: ['tabular-nums'] }}
+                />
+                <DSText variant="label" tone="primary">
+                  {f.unit}
+                </DSText>
+              </View>
+            </View>
+          ))}
+        </View>
+        <DSText variant="meta" tone={valueError ? 'error' : 'secondary'}>
+          {valueError ?? 'Use um número, como 450 ou 12,5.'}
+        </DSText>
+      </View>
+
       {failure ? (
         <DSText variant="meta" tone="error">
           {failure}
         </DSText>
       ) : null}
-      {id ? <SecondaryButton title="Excluir refeição" danger loading={remove.isPending} onPress={onDelete} style={{ marginTop: ds.spacing.xl }} /> : null}
+      <View style={{ gap: 10 }}>
+        <PrimaryButton title="Salvar refeição" loading={save.isPending} loadingTitle="Salvando…" onPress={submit} />
+        {id ? <SecondaryButton title="Excluir refeição" danger loading={remove.isPending} onPress={onDelete} /> : null}
+      </View>
     </DSScreen>
   );
 }

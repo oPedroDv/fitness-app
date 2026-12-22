@@ -25,40 +25,50 @@ type Common = {
 };
 
 /**
- * Botão primário: pílula com degradê #93E3A9 → #62C47D e texto `onBrand` (igual nos dois temas). `lg` = 54 / 16·800
- * (ações de tela) e `md` = 42 / 14·800 (dentro de cards), como no protótipo.
+ * Botão primário: pílula verde (`fixed.pulse`) e texto `onBrand` (igual nos dois temas). Mocks da nova direção:
+ * `lg` = 60 / 17·600 (ação da tela: Entrar, Continuar, Salvar refeição), `sheet` = 56 / 16·600 (ação de folha) e
+ * `md` = 42 / 14·600 (dentro de cards). Desativado fica em `layer.raised` com texto cinza (mock "Questionario"),
+ * sem o esmaecido do `Press`.
  */
-export function PrimaryButton({ title, size = 'lg', loading, loadingTitle, done, icon, disabled, onPress, style, accessibilityLabel }: Common & { size?: 'lg' | 'md' }) {
+export function PrimaryButton({ title, size = 'lg', loading, loadingTitle, done, icon, disabled, onPress, style, accessibilityLabel }: Common & { size?: 'lg' | 'sheet' | 'md' }) {
   const { c } = useDS();
   const id = useId().replace(/:/g, '');
-  const height = size === 'lg' ? 54 : 42;
-  const label = size === 'lg' ? 16 : 14;
+  const height = size === 'lg' ? 60 : size === 'sheet' ? 56 : 42;
+  const label = size === 'lg' ? 17 : size === 'sheet' ? 16 : 14;
   const leading = loading ? 'progress' : done ? 'check' : icon;
+  const off = !!disabled && !loading;
+  const fg = off ? c.text.secondary : c.text.onBrand;
   return (
     <Press
       onPress={onPress}
+      dimWhenDisabled={false}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ busy: !!loading }}
-      style={[{ height, borderRadius: radius.pill, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: size === 'lg' ? 22 : 18 }, style]}>
-      <FillSvg>
-        {(w, h) => (
-          <>
-            <Defs>
-              <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
-                <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
-              </LinearGradient>
-            </Defs>
-            <Rect width={w} height={h} fill={`url(#${id})`} />
-          </>
-        )}
-      </FillSvg>
+      style={[
+        { height, borderRadius: radius.pill, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: size === 'md' ? 18 : 22, backgroundColor: off ? c.layer.raised : undefined },
+        style,
+      ]}>
+      {off ? null : (
+        <FillSvg>
+          {(w, h) => (
+            <>
+              <Defs>
+                <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor={fixed.primaryGradient[0]} />
+                  <Stop offset="1" stopColor={fixed.primaryGradient[1]} />
+                </LinearGradient>
+              </Defs>
+              <Rect width={w} height={h} fill={`url(#${id})`} />
+            </>
+          )}
+        </FillSvg>
+      )}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-        {leading === 'progress' ? <ActivityIndicator size="small" color={c.text.onBrand} /> : null}
-        {leading && leading !== 'progress' ? <Icon name={leading as IconName} size={label + 4} color={c.text.onBrand} /> : null}
-        <DSText tone="onBrand" style={{ fontFamily: fontFamily[800], fontSize: label }} numberOfLines={1}>
+        {leading === 'progress' ? <ActivityIndicator size="small" color={fg} /> : null}
+        {leading && leading !== 'progress' ? <Icon name={leading as IconName} size={label + 4} color={fg} /> : null}
+        <DSText style={{ fontFamily: fontFamily[600], fontSize: label, color: fg }} numberOfLines={1}>
           {loading && loadingTitle ? loadingTitle : title}
         </DSText>
       </View>

@@ -10,7 +10,7 @@ import { DSText } from './text';
  * 18·800 com linha auxiliar 12·600 e uma ação à direita. Altura 52.
  */
 export function StackHeader({
-  icon = 'arrow-back',
+  icon = 'chevron-left',
   backLabel = 'Voltar',
   onBack,
   title,

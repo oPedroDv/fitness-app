@@ -32,7 +32,7 @@ export function DaySummary({ date }: { date: string }) {
             accessibilityLabel={`${cell.label}: ${cell.value} ${cell.unit}`.trim()}
             style={{ flex: cell.flex, paddingHorizontal: 12, gap: 6, borderLeftWidth: i > 0 ? 1 : 0, borderLeftColor: c.border.subtle }}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-              <DSText variant="indicator" numeric>
+              <DSText variant="indicatorSmall" numeric>
                 {cell.value}
               </DSText>
               {cell.unit ? <DSText variant="unit" tone="secondary">{cell.unit}</DSText> : null}
@@ -88,7 +88,8 @@ export function MealList({ date }: { date: string }) {
       {meals.map((meal) => {
         const type = MEAL_TYPE[meal.type!];
         const macros = macrosLine(meal);
-        const sub = [meal.description ? type : null, macros].filter(Boolean).join(' · ');
+        // Mock "Diário": a segunda linha traz só os macros; sem macros, o tipo (quando a descrição é o título).
+        const sub = macros ?? (meal.description ? type : null);
         return (
           <Press
             key={meal.id}
@@ -111,7 +112,7 @@ export function MealList({ date }: { date: string }) {
               ) : null}
             </View>
             {meal.energyKcal != null ? (
-              <DSText variant="value" numeric>
+              <DSText variant="unit" tone="primary" numeric style={{ lineHeight: 22 }}>
                 {formatNumber(meal.energyKcal)}
               </DSText>
             ) : null}

@@ -124,10 +124,15 @@ export function splitLocal(iso: string): { date: string; time: string } {
   };
 }
 
-/** Nome do treino em duas linhas quando tem separador ("Superior A — Empurrar"): a segunda fica leve. */
+/**
+ * Nome do treino em duas partes, a segunda leve (protótipo: "Superior A" + "Empurrar"): quando tem separador
+ * ("Superior A — Empurrar") ou quando segue o padrão do protótipo, nome e letra do treino seguidos do foco
+ * ("Superior A Empurrar").
+ */
 export function splitWorkoutName(name: string): [string, string | null] {
-  const m = /^(.+?)\s+[—–·:-]\s+(.+)$/.exec(name.trim());
-  return m ? [m[1], m[2]] : [name.trim(), null];
+  const text = name.trim();
+  const m = /^(.+?)\s+[—–·:-]\s+(.+)$/.exec(text) ?? /^(\S+\s+[A-Z])\s+(\S.*)$/.exec(text);
+  return m ? [m[1], m[2]] : [text, null];
 }
 
 const longDay = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });

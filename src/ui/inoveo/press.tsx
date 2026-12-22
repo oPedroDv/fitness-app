@@ -10,8 +10,14 @@ export function Press({
   style,
   disabled,
   pressedScale = state.pressedScale,
+  dimWhenDisabled = true,
   ...props
-}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; pressedScale?: number }) {
+}: Omit<PressableProps, 'style'> & {
+  style?: StyleProp<ViewStyle>;
+  pressedScale?: number;
+  /** `false` quando o próprio componente desenha o estado desativado (ex.: o botão primário em cinza). */
+  dimWhenDisabled?: boolean;
+}) {
   return (
     <Pressable
       disabled={disabled}
@@ -19,7 +25,7 @@ export function Press({
       style={({ pressed }) => [
         style,
         pressed && !disabled ? { transform: [{ scale: pressedScale }] } : null,
-        disabled ? { opacity: state.disabledOpacity } : null,
+        disabled && dimWhenDisabled ? { opacity: state.disabledOpacity } : null,
       ]}
       {...props}
     />

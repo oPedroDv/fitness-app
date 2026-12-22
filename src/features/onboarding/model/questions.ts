@@ -311,7 +311,7 @@ export type Step = {
  * sugerir ajuste do treino (OE-06, RN-X7).
  */
 export const STEPS: Step[] = [
-  { id: 'objective', section: 'Objetivo', title: 'Qual é o seu principal objetivo?', why: 'É o que define o tipo de treino que vamos sugerir.', required: true },
+  { id: 'objective', section: 'Objetivo', title: 'Qual é o seu principal objetivo?', why: 'Usamos isso para montar sugestões de treino. Dá para mudar depois na Conta.', required: true },
   { id: 'secondaryObjectives', section: 'Objetivo', title: 'Tem algum objetivo secundário?', why: `Escolha até ${MAX_SECONDARY_OBJECTIVES}. Fica no seu perfil, junto do objetivo principal.`, required: false },
   { id: 'target', section: 'Objetivo', title: 'Existe alguma meta específica?', why: 'Fica no seu perfil, para você lembrar do que é importante.', required: false },
   { id: 'deadline', section: 'Objetivo', title: 'Em quanto tempo gostaria de chegar lá?', why: 'Fica registrado junto da sua meta. Não é uma promessa de resultado.', required: false },

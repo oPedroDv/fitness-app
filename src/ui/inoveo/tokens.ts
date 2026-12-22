@@ -24,7 +24,7 @@ const dark = {
    * Camadas sem borda: placa sobre a base e elemento dentro da placa. No escuro a placa não tem sombra: ganha 1 px de
    * luz no topo (sombra interna).
    */
-  layer: { card: '#1B1F1C', raised: '#252A27', /** segmento ativo sobre `raised` */ top: '#2F3531', /** 1 px de luz no topo */ shadow: 'inset 0px 1px 0px rgba(255,255,255,0.06)' },
+  layer: { card: '#1B1F1C', raised: '#252A27', /** segmento ativo sobre `raised` */ top: '#2F3531', /** trilho do interruptor desligado (mock "Conta") */ off: '#3A403C', /** 1 px de luz no topo */ shadow: 'inset 0px 1px 0px rgba(255,255,255,0.06)' },
   overlay: 'rgba(0,0,0,0.55)',
   border: { subtle: 'rgba(255,255,255,0.07)', strong: 'rgba(255,255,255,0.13)', brand: 'rgba(98,224,138,0.28)' },
   text: { primary: '#EDF0EE', secondary: '#9BA39E', tertiary: '#87908A', onBrand: '#0A0B0A', soft: '#CDD3CF' },
@@ -64,7 +64,7 @@ export type DSColors = typeof dark;
 const light: DSColors = {
   background: { primary: '#F4F4F1', secondary: '#EAEAE5', input: '#FFFFFF', nav: 'rgba(255,255,255,0.78)' },
   surface: { primary: '#FFFFFF', elevated: '#EAEAE5', sheet: '#FFFFFF', highlight: '#FFFFFF', attach: '#F4F4F1' },
-  layer: { card: '#FFFFFF', raised: '#E2E2DC', top: '#FFFFFF', shadow: '0px 1px 2px rgba(17,20,18,0.04), 0px 8px 24px rgba(17,20,18,0.05)' },
+  layer: { card: '#FFFFFF', raised: '#E2E2DC', top: '#FFFFFF', off: '#CFD2CD', shadow: '0px 1px 2px rgba(17,20,18,0.04), 0px 8px 24px rgba(17,20,18,0.05)' },
   overlay: 'rgba(17,20,18,0.35)',
   border: { subtle: 'rgba(17,20,18,0.08)', strong: 'rgba(17,20,18,0.14)', brand: 'rgba(18,132,63,0.24)' },
   text: { primary: '#111412', secondary: '#5C625E', /** 4,9:1 sobre a Névoa */ tertiary: '#6B716D', onBrand: '#0A0B0A', soft: '#2E3431' },
@@ -144,6 +144,8 @@ export const type = {
   displayWide: t(88, 600, { letterSpacing: 88 * -0.05, lineHeight: 88 }),
   displayWideLight: t(88, 300, { letterSpacing: 88 * -0.05, lineHeight: 88 }),
   ghostWide: t(400, 300, { letterSpacing: 400 * -0.07, lineHeight: 400 }),
+  /** Celular (mock "Início"): o número fantasma atrás do treino de hoje. */
+  ghost: t(150, 300, { letterSpacing: 150 * -0.07, lineHeight: 150 }),
   clockWide: t(144, 300, { letterSpacing: 144 * -0.06, lineHeight: 136 }),
   statWide: t(48, 300, { letterSpacing: 48 * -0.045, lineHeight: 50 }),
   /** Tela larga: valor da medida no gráfico (96), descanso e tempo na sessão (104), números do dia e da série (56). */
@@ -162,11 +164,40 @@ export const type = {
   stat: t(52, 300, { letterSpacing: 52 * -0.05, lineHeight: 52 }),
   /** Número de indicador sem placa (três lado a lado). */
   indicator: t(34, 300, { letterSpacing: 34 * -0.045, lineHeight: 36 }),
+  /** Resumo do dia no Diário (mock "Diário"): kcal, proteína e refeições. */
+  indicatorSmall: t(30, 300, { letterSpacing: 30 * -0.045, lineHeight: 32 }),
   /** Valor pequeno com unidade (macros, "62,5 kg × 8"). */
+  /** Mock "ComPost": o texto da publicação aberta (19·500) e o das respostas (15·400). */
+  postLead: t(19, 500, { letterSpacing: 19 * -0.01, lineHeight: 27 }),
+  commentText: t(15, 400, { lineHeight: 22 }),
+  /** Título do desafio em duas linhas (mock "ComDesafio": "16 treinos" / "em dezembro"). */
+  challengeTitle: t(38, 600, { letterSpacing: 38 * -0.035, lineHeight: 40 }),
+  challengeTitleLight: t(38, 300, { letterSpacing: 38 * -0.035, lineHeight: 40 }),
+  /** Seu progresso no desafio (mock "ComDesafio": "12"). */
+  statLarge: t(72, 300, { letterSpacing: 72 * -0.055, lineHeight: 72 }),
+  /** Total do grupo na Cápsula "Juntos" (mock "ComDesafio"). */
+  numberXL: t(48, 300, { letterSpacing: 48 * -0.05, lineHeight: 48 }),
+  /** Denominador ao lado dos números grandes ("/16"). */
+  fraction: t(24, 400, { lineHeight: 28 }),
+  fractionSmall: t(18, 400, { lineHeight: 22 }),
+  /** Título da página do grupo (mock "ComGrupo"). */
+  heroTitle: t(32, 600, { letterSpacing: 32 * -0.03, lineHeight: 36 }),
+  /** Título de folha (mocks "ComPublicar" e "ComGrupo": "Compartilhar números", "Antes de entrar"). */
+  sheetTitle: t(24, 600, { letterSpacing: 24 * -0.02, lineHeight: 30 }),
+  /** Rótulo de seção pequena (mocks "Conta" e "ComPublicar": "Aparência", "Anexar", "Quem vê"). */
+  sectionLabel: t(15, 600, { lineHeight: 20 }),
+  /** Texto digitado no campo grande do Publicar (mock "ComPublicar"). */
+  composerText: t(17, 400, { lineHeight: 24 }),
   value: t(16, 600, { lineHeight: 22 }),
   text: t(16, 400, { lineHeight: 22 }),
   /** Unidade ao lado de um número grande. */
   unit: t(15, 500, { lineHeight: 20 }),
+  /** Número digitado num campo de valor (mock "Refeicao": 32·300). */
+  fieldNumber: t(32, 300, { letterSpacing: 32 * -0.04, lineHeight: 38 }),
+  /** Opção de escolha (mock "Questionario": 16·500). */
+  option: t(16, 500, { lineHeight: 22 }),
+  /** Texto corrido pequeno (mock "ComGrupos": descrição dos grupos). */
+  textSmall: t(14, 400, { lineHeight: 19 }),
   label: t(14, 500, { lineHeight: 18 }),
   labelStrong: t(14, 600, { lineHeight: 18 }),
   meta: t(13, 500, { lineHeight: 18 }),

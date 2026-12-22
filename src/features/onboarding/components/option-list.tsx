@@ -1,25 +1,13 @@
 import { View } from 'react-native';
 
-import { DSText, ds, Icon, type IconName, Press, useDS } from '@/ui/inoveo';
-import { type DSColors, radius } from '@/ui/inoveo/tokens';
+import { cardSurface, DSText, ds, Icon, type IconName, Press, useDS } from '@/ui/inoveo';
 
 export type OptionItem<V extends string> = { value: V; label: string; description?: string; icon?: IconName };
 
-/** Cor de cada ícone de objetivo, pelo tipo de dado (ADR 0004 do app). */
-const ICON_COLOR: Partial<Record<IconName, keyof DSColors['data']>> = {
-  'fitness-center': 'training',
-  'local-fire-department': 'energy',
-  autorenew: 'body',
-  'directions-run': 'time',
-  repeat: 'hydration',
-  'emoji-events': 'achievement',
-  favorite: 'community',
-  'self-improvement': 'body',
-};
-
 /**
- * Lista de opções em cartões de largura total, sem borda (escolha única ou múltipla). Selecionado: borda e fundo da
- * marca e o indicador preenchido; escolha única usa o círculo, múltipla o quadrado. O ícone leva a cor do tipo de dado.
+ * Lista de opções (mock "Questionario"): linhas de altura mínima 52 e raio 16, só o rótulo (16·500) e o indicador de
+ * 22. Selecionada: fundo de tinta, texto claro e o indicador verde com o check. Escolha única ou múltipla (só muda o
+ * papel de acessibilidade). Ícone e descrição das opções ficam só no rótulo de acessibilidade.
  */
 export function OptionList<V extends string>({
   options,
@@ -34,12 +22,9 @@ export function OptionList<V extends string>({
 }) {
   const { c } = useDS();
   return (
-    <View style={{ gap: ds.spacing.sm }} accessibilityRole={multiple ? undefined : 'radiogroup'}>
+    <View style={{ gap: 8 }} accessibilityRole={multiple ? undefined : 'radiogroup'}>
       {options.map((o) => {
         const on = selected.includes(o.value);
-        const tone = o.icon ? ICON_COLOR[o.icon] : undefined;
-        const iconColor = tone ? c.data[tone] : c.text.secondary;
-        const indicator: IconName = multiple ? (on ? 'check-box' : 'check-box-outline-blank') : on ? 'check-circle' : 'radio-button-unchecked';
         return (
           <Press
             key={o.value}
@@ -47,41 +32,36 @@ export function OptionList<V extends string>({
             accessibilityRole={multiple ? 'checkbox' : 'radio'}
             accessibilityState={multiple ? { checked: on } : { selected: on }}
             accessibilityLabel={o.description ? `${o.label}. ${o.description}` : o.label}
+            pressedScale={0.99}
             style={{
-              minHeight: 56,
+              ...(on ? null : cardSurface(c)),
+              minHeight: 52,
+              borderRadius: 16,
+              backgroundColor: on ? c.text.primary : c.layer.card,
               flexDirection: 'row',
               alignItems: 'center',
-              gap: 14,
-              paddingHorizontal: 16,
-              paddingVertical: 12,
-              borderRadius: radius.card,
-              borderWidth: 1,
-              borderColor: on ? c.brand.primary : 'transparent',
-              backgroundColor: on ? c.brand.soft : c.layer.card,
-              boxShadow: on ? undefined : c.layer.shadow || undefined,
+              justifyContent: 'space-between',
+              gap: 12,
+              paddingLeft: 18,
+              paddingRight: 16,
+              paddingVertical: 14,
             }}>
-            {o.icon ? (
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: radius.control,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: tone ? ds.alpha(iconColor, 0.16) : c.layer.raised,
-                }}>
-                <Icon name={o.icon} size={22} color={iconColor} />
-              </View>
-            ) : null}
-            <View style={{ flex: 1, gap: 2 }}>
-              <DSText variant="cardTitle">{o.label}</DSText>
-              {o.description ? (
-                <DSText variant="meta">
-                  {o.description}
-                </DSText>
-              ) : null}
+            <DSText variant="option" style={{ flex: 1, color: on ? c.background.primary : c.text.primary }}>
+              {o.label}
+            </DSText>
+            <View
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                borderWidth: on ? 0 : 1.5,
+                borderColor: c.border.strong,
+                backgroundColor: on ? ds.fixed.pulse.fill : 'transparent',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              {on ? <Icon name="check" size={14} color={ds.fixed.pulse.onFill} /> : null}
             </View>
-            <Icon name={indicator} size={22} color={on ? c.brand.primary : c.text.secondary} />
           </Press>
         );
       })}

@@ -44,7 +44,7 @@ export function BottomSheet({ visible, onClose, title, children }: PropsWithChil
             <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.layer.raised }} />
           </View>
           <View style={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: 34 + insets.bottom, gap: 2 }}>
-            <DSText accessibilityRole="header" variant="sectionTitle" style={{ marginBottom: 8 }}>
+            <DSText accessibilityRole="header" variant="sheetTitle" style={{ marginBottom: 8 }}>
               {title}
             </DSText>
             {children}

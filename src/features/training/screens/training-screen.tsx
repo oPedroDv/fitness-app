@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import type { PlanSummary } from '@/api/types';
-import { formatDuration, splitWorkoutName } from '@/lib/format';
+import { formatDuration, formatLongDay, splitWorkoutName } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
 import {
   Card,
@@ -12,7 +12,6 @@ import {
   ds,
   EmptyState,
   Icon,
-  IconButton,
   ListRowSkeleton,
   Press,
   SecondaryButton,
@@ -27,12 +26,13 @@ import {
 } from '@/ui/inoveo';
 import { blade } from '@/ui/inoveo/tokens';
 
-import { useCurrentSession, usePlan, usePlans, useSessionHistory, useStartSession, useWeeklySummary } from '../api';
+import { useCurrentSession, useExerciseCatalog, usePlan, usePlans, useSessionHistory, useStartSession, useWeeklySummary } from '../api';
 import { LiveCapsule } from '../components/live-capsule';
 import { StartPill } from '../components/start-pill';
 import { SuggestedWorkoutCard } from '../components/suggested-workout-card';
 import { TrainingWide } from '../components/training-wide';
-import { sessionDay } from '../model/history';
+import { sessionLength } from '../model/history';
+import { doneThisWeek, muscleSummary, workoutSubline } from '../model/plan-row';
 import { clock, sessionProgress } from '../model/session-draft';
 
 /**
@@ -59,6 +59,8 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const progress = session ? sessionProgress(session) : null;
   const freeStarting = start.isPending && !start.variables?.workoutId && !start.variables?.templateId;
   const plansLoad = useContentLoad(plans.isPending);
+  // Protótipo: "Editar" ao lado de "Meus planos". Com mais de um plano, cada placa traz o seu.
+  const singlePlan = plans.data?.items?.length === 1 ? plans.data.items[0] : undefined;
   const historyLoad = useContentLoad(history.isPending);
 
   if (wide) {
@@ -112,18 +114,21 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
         />
       ) : null}
 
-      <SuggestedWorkoutCard
-        canStart={!session}
-        starting={start.isPending && !!start.variables?.templateId}
-        onStart={(templateId) => begin({ templateId })}
-      />
+      {/* O protótipo não tem o treino sugerido: ele aparece só para quem ainda não montou um plano (UC-TR-18). */}
+      {plans.data?.items?.length === 0 ? (
+        <SuggestedWorkoutCard
+          canStart={!session}
+          starting={start.isPending && !!start.variables?.templateId}
+          onStart={(templateId) => begin({ templateId })}
+        />
+      ) : null}
       {start.error ? (
         <DSText variant="meta" tone="error">
           {start.error.message}
         </DSText>
       ) : null}
 
-      <Section title="Meus planos">
+      <Section title="Meus planos" accessory={singlePlan ? <EditLink label={`Editar ${singlePlan.name}`} onPress={() => router.push(`/plan/edit?id=${singlePlan.id}`)} /> : undefined}>
         {plans.error ? (
           <DSText variant="meta" tone="error">
             {plans.error.message}
@@ -146,6 +151,8 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
               canStart={!session}
               starting={start.isPending ? start.variables?.workoutId : undefined}
               nextWorkoutId={next?.planId === plan.id ? next?.workoutId : undefined}
+              editInline={!singlePlan}
+              sessions={sessions}
               onStart={(workoutId) => begin({ planId: plan.id, workoutId })}
             />
           </Stagger>
@@ -166,7 +173,7 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
             </DSText>
           </View>
           <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.layer.raised, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="add" size={22} color={c.text.primary} />
+            <Icon name="arrow-forward" size={20} color={c.text.primary} />
           </View>
         </Press>
       )}
@@ -197,7 +204,7 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
         {sessions.length ? (
           <View>
             {sessions.map((s, i) => {
-              const label = sessionDay(s.startedAt);
+              const label = formatLongDay(s.startedAt);
               const exercises = `${s.exerciseCount} ${s.exerciseCount === 1 ? 'exercício' : 'exercícios'}`;
               const name = s.workoutName ?? 'Treino livre';
               const when = [label, s.correctedAt ? 'corrigida' : undefined].filter(Boolean).join(' · ');
@@ -214,12 +221,12 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
                         {splitWorkoutName(name)[1] ? <DSText variant="value" tone="secondary">{` ${splitWorkoutName(name)[1]}`}</DSText> : null}
                       </DSText>
                       <DSText variant="meta" numberOfLines={1}>
-                        {[when, s.planName].filter(Boolean).join(' · ')}
+                        {when}
                       </DSText>
                     </View>
                     <View style={{ alignItems: 'flex-end', gap: 2 }}>
                       <DSText variant="label" tone="primary" numeric>
-                        {formatDuration(s.durationSeconds)}
+                        {sessionLength(s.durationSeconds)}
                       </DSText>
                       <DSText variant="caption" tone="secondary">
                         {exercises}
@@ -245,31 +252,35 @@ function PlanCard({
   canStart,
   starting,
   nextWorkoutId,
+  editInline,
+  sessions,
   onStart,
 }: {
   plan: PlanSummary;
   canStart: boolean;
   starting?: string;
   nextWorkoutId?: string;
+  /** Com mais de um plano, o "Editar" fica na placa (com um só, ao lado de "Meus planos"). */
+  editInline?: boolean;
+  /** Histórico recente, para "feito na quinta". */
+  sessions: { startedAt?: string; planName?: string; workoutName?: string }[];
   onStart: (workoutId: string) => void;
 }) {
   const { c } = useDS();
   const detail = usePlan(plan.id);
+  const catalog = useExerciseCatalog();
+  const muscleOf = new Map((catalog.data?.items ?? []).map((e) => [e.id, e.muscleGroup]));
   const workouts = detail.data?.workouts ?? [];
   const load = useContentLoad(detail.isPending);
   const row = { paddingVertical: ds.layout.rowPaddingV, paddingHorizontal: ds.layout.rowPaddingH } as const;
   return (
     <Card level="list">
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: ds.spacing.md, paddingTop: ds.spacing.lg, paddingBottom: ds.spacing.md, paddingLeft: ds.spacing.lg, paddingRight: ds.spacing.md }}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <DSText variant="value" numberOfLines={1}>
-            {plan.name}
-          </DSText>
-          <DSText variant="meta" style={{ marginTop: 2 }}>
-            {`${plan.workoutCount} ${plan.workoutCount === 1 ? 'treino' : 'treinos'}`}
-          </DSText>
-        </View>
-        <IconButton icon="edit" accessibilityLabel={`Editar ${plan.name}`} onPress={() => router.push(`/plan/edit?id=${plan.id}`)} />
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: ds.spacing.md, paddingTop: ds.spacing.md, paddingBottom: ds.spacing.sm, paddingHorizontal: ds.layout.rowPaddingH }}>
+        <DSText variant="value" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
+          {plan.name}
+        </DSText>
+        <DSText variant="meta">{`${plan.workoutCount} ${plan.workoutCount === 1 ? 'treino' : 'treinos'}`}</DSText>
+        {editInline ? <EditLink label={`Editar ${plan.name}`} onPress={() => router.push(`/plan/edit?id=${plan.id}`)} /> : null}
       </View>
       {workouts.length === 0 && !detail.isPending ? (
         <DSText variant="meta" style={{ paddingHorizontal: ds.spacing.lg, paddingBottom: ds.spacing.lg }}>
@@ -285,8 +296,9 @@ function PlanCard({
       ) : null}
       {workouts.map((workout, i) => {
         const items = workout.exercises ?? [];
-        const names = items.slice(0, 2).map((e) => e.exerciseName).join(', ') + (items.length > 2 ? '…' : '');
-        const meta = items.length ? `${items.length} ${items.length === 1 ? 'exercício' : 'exercícios'} · ${names}` : 'Sem exercícios';
+        // Protótipo: "feito na quinta" para o que já saiu nesta semana; senão, os grupos musculares do treino.
+        const tail = doneThisWeek(sessions, plan.name, workout.name) ?? muscleSummary(items.map((e) => muscleOf.get(e.exerciseId)));
+        const meta = items.length ? workoutSubline(items.length, tail) : 'Sem exercícios';
         const loading = starting === workout.id;
         const isNext = workout.id === nextWorkoutId;
         const [main, second] = splitWorkoutName(workout.name ?? '');
@@ -311,6 +323,17 @@ function PlanCard({
         );
       })}
     </Card>
+  );
+}
+
+/** "Editar" em texto (protótipo `Treinos`): 14·600 no tom de apoio, sem ícone. */
+function EditLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={10}>
+      <DSText variant="labelStrong" tone="secondary">
+        Editar
+      </DSText>
+    </Press>
   );
 }
 

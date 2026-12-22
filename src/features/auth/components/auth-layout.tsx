@@ -37,7 +37,7 @@ function AuthLayoutPhone({
   titleLight,
   subtitle,
   onBack,
-  backIcon = 'arrow-back',
+  backIcon = 'chevron-left',
   footer,
   children,
 }: Props) {
@@ -89,7 +89,7 @@ function AuthLayoutPhone({
 }
 
 /** Tela dividida (mock "Entrar" da página Versão web do canvas): marca, Lâminas fantasmas e título; formulário ao lado. */
-function AuthLayoutWide({ title, titleLight, subtitle, formTitle, onBack, backIcon = 'arrow-back', footer, children }: Props) {
+function AuthLayoutWide({ title, titleLight, subtitle, formTitle, onBack, backIcon = 'chevron-left', footer, children }: Props) {
   const { c } = useDS();
   const roomy = useWindowDimensions().width >= 1280;
   return (

@@ -95,7 +95,7 @@ export function MeasurementSheet({
             {error}
           </DSText>
         ) : null}
-        <PrimaryButton title="Salvar" loading={record.isPending} loadingTitle="Salvando…" onPress={submit} />
+        <PrimaryButton size="sheet" title="Salvar" loading={record.isPending} loadingTitle="Salvando…" onPress={submit} />
       </View>
     </BottomSheet>
   );

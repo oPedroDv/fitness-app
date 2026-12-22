@@ -62,3 +62,11 @@ export function lastDone(
   if (diff < 7) return `Feito ${WEEKDAY_LONG[d.getDay()]}`;
   return `Feito em ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
+
+/** Duração redonda do histórico, como no protótipo: "48 min"; a partir de 1 hora, "1 h 05 min". */
+export function sessionLength(seconds: number | undefined | null): string {
+  if (seconds === undefined || seconds === null) return '—';
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
+}

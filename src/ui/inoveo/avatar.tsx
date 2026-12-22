@@ -32,8 +32,6 @@ export function Avatar({
         height: size,
         borderRadius: size / 2,
         overflow: 'hidden',
-        borderWidth: tone === 'ink' ? 0 : 1,
-        borderColor: c.border.strong,
         backgroundColor: tone === 'ink' ? c.text.primary : c.layer.raised,
         alignItems: 'center',
         justifyContent: 'center',
@@ -41,8 +39,9 @@ export function Avatar({
       {uri ? (
         <Image source={{ uri }} style={{ width: size, height: size }} />
       ) : (
-        // Iniciais 14·700 no tamanho 44 (protótipo); proporcionais nos outros tamanhos.
-        <Text style={{ fontFamily: fontFamily[700], fontSize: Math.round((size * 14) / 44), color: tone === 'brand' ? c.brand.primary : tone === 'ink' ? c.background.primary : c.text.secondary }}>
+        // Instrumento (mocks "Início" e "Comunidade"): disco `raised` sem borda, iniciais 600 na cor da tinta; 15 no
+        // tamanho 44, proporcionais nos outros.
+        <Text style={{ fontFamily: fontFamily[600], fontSize: Math.round((size * 15) / 44), color: tone === 'brand' ? c.brand.primary : tone === 'ink' ? c.background.primary : c.text.primary }}>
           {initials.slice(0, 2).toUpperCase()}
         </Text>
       )}

@@ -5,12 +5,12 @@ import { ApiError, messageOf } from '@/api/errors';
 import type { Onboarding } from '@/api/types';
 import { useRecordMeasurement } from '@/features/progress';
 import { localDate, parseDecimal } from '@/lib/format';
-import { DSText, Icon, LinearProgress, PrimaryButton, TextButton, useConfirm, useDS } from '@/ui/inoveo';
+import { DSText, Icon, PrimaryButton, TextButton, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useSaveOnboarding } from '../api';
 import { fromResponse, stepOfField, toRequest } from '../model/mapping';
 import { BLOCK_ORDER, BLOCKS, blockSteps, canContinue, isAnswered, stepError, type Answers, type Block, type StepId } from '../model/questions';
-import { Frame, Title } from './frame';
+import { Frame, QuestionHead, StepBlades, Title, TopAction } from './frame';
 import { StepBody } from './step-body';
 
 const AUTO_ADVANCE_DELAY = 220;
@@ -139,30 +139,15 @@ export function BlockFlow({
   return (
     <Frame
       onBack={save.isPending ? undefined : goBack}
-      top={
-        <View style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <DSText variant="overline" tone="brand">
-              {BLOCKS[block].title}
-            </DSText>
-            <DSText variant="meta" numeric>
-              {index + 1} de {steps.length}
-            </DSText>
-          </View>
-          <LinearProgress percent={((index + 1) / steps.length) * 100} height={5} accessibilityLabel={`Pergunta ${index + 1} de ${steps.length}`} />
-        </View>
-      }
+      center={<StepBlades index={index} count={steps.length} />}
+      action={!answered && !save.isPending ? <TopAction title="Pular" onPress={() => goNext()} /> : undefined}
       footer={
         <View style={{ gap: 4 }}>
           {footerError}
           <PrimaryButton title={isLast ? 'Concluir' : 'Continuar'} disabled={!canContinue(step, answers, today)} loading={save.isPending} onPress={() => goNext()} />
-          {!answered && !save.isPending ? <TextButton title="Pular" onPress={() => goNext()} style={{ alignSelf: 'center' }} /> : null}
         </View>
       }>
-      <Title title={step.title} />
-      <DSText variant="text" tone="secondary" style={{ marginTop: -8 }}>
-        {step.why}
-      </DSText>
+      <QuestionHead section={BLOCKS[block].title} title={step.title} why={step.why} />
       <StepBody id={step.id} answers={answers} set={set} choose={choose} error={error} />
       {serverError?.step === step.id ? <DSText variant="meta" tone="error">{serverError.message}</DSText> : null}
     </Frame>
