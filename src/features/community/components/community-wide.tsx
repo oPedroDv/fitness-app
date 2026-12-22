@@ -25,6 +25,7 @@ export function CommunityWide({
   onQuery,
   unread,
   onNotifications,
+  activate,
   challenge,
   onSquad,
   onEndReached,
@@ -37,6 +38,8 @@ export function CommunityWide({
   onQuery: (text: string) => void;
   unread: number;
   onNotifications: () => void;
+  /** Atalho para ativar a Comunidade, só para quem deixou para depois. */
+  activate?: ReactNode;
   challenge?: Challenge;
   onSquad: (mode: 'create' | 'join') => void;
   onEndReached: () => void;
@@ -80,6 +83,7 @@ export function CommunityWide({
           {children}
         </View>
         <View role="complementary" style={{ width: 360, gap: 36 }}>
+          {activate}
           {challenge ? <ChallengeCapsule challenge={challenge} /> : null}
           <MyGroups onSquad={onSquad} />
         </View>
