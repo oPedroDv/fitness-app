@@ -3,22 +3,26 @@ import { View } from 'react-native';
 
 import { RecoveryCard } from '@/features/recovery';
 import { localDate } from '@/lib/format';
-import { DSScreen, DSText, ds, Icon, Press, useDS } from '@/ui/inoveo';
+import { DSScreen, DSText, ds, Icon, Press, useDS, useWideLayout } from '@/ui/inoveo';
 
 import { BodyPlates, DaySummary, DayWorkout, MealList } from '../components/diary-parts';
+import { DiaryWide } from '../components/diary-wide';
 import { dayHeading } from '../model/day';
 
 /**
  * Diário (Instrumento, ADR 0005 do app): um dia por vez, sem dias futuros (RN-NU-02, RN-RC-01). O resumo do dia em
  * numerais leves sem placa, refeições em linhas, sono e peso em duas placas, o treino do dia e o registro de
- * recuperação.
+ * recuperação. Em tela larga (web), o mesmo dia em `DiaryWide`.
  */
 export function DiaryScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const { c } = useDS();
+  const wide = useWideLayout();
   const [offset, setOffset] = useState(0);
   const date = localDate(offset);
   const isToday = offset === 0;
   const heading = dayHeading(offset, date);
+  if (wide) return <DiaryWide switcher={switcher} date={date} isToday={isToday} heading={heading} onMove={(days) => setOffset((o) => Math.min(0, o + days))} onToday={() => setOffset(0)} />;
+
   const arrow = (label: string, icon: 'chevron-left' | 'chevron-right', onPress: () => void, disabled = false) => (
     <Press
       onPress={onPress}
