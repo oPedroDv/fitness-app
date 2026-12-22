@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, TextInput, View } from 'react-native';
 
 import { useAccount } from '@/features/account';
-import { Avatar, BrandMark, DSScreen, DSText, EmptyState, Icon, Press, SecondaryButton, Stagger, ds, useContentLoad, useDS, type IconName } from '@/ui/inoveo';
+import { Avatar, BrandMark, Card, DSScreen, DSText, EmptyState, Icon, Press, SecondaryButton, Stagger, ds, useContentLoad, useDS, type IconName } from '@/ui/inoveo';
 import { router } from 'expo-router';
 
-import { useChallenges, useCurrentChallenge, useFeed, useGroups, useUnreadCount, type Post } from '../api';
+import { useChallenges, useCommunityMe, useCurrentChallenge, useFeed, useGroups, useUnreadCount, type Post } from '../api';
 import { CommentsSheet } from '../components/comments-sheet';
 import { NotificationsSheet } from '../components/notifications-sheet';
 import { PostMenuSheet } from '../components/post-menu-sheet';
@@ -16,6 +16,7 @@ import { GroupRow } from '../components/group-row';
 import { PostCard, PostCardSkeleton } from '../components/post-card';
 import { SquadSheet } from '../components/squad-sheet';
 import { initialsOf } from '../model/format';
+import { ActivationScreen } from './activation-screen';
 
 /** Busca com espera de 300 ms (COMUNIDADE-BACKEND §7). */
 function useDebounced(value: string, ms = 300) {
@@ -28,11 +29,31 @@ function useDebounced(value: string, ms = 300) {
 }
 
 /**
- * Aba Comunidade (protótipo, ADR 0022): cabeçalho, título, busca, chips Todos · Desafios · Conquistas · Grupos, card
+ * Aba Comunidade. Quem ainda não ativou a Comunidade v2 vê a ativação (F-01, RN-CM-26); "Agora não" mostra o feed dos
+ * squads com um atalho para ativar. Backend sem a fase C1 (`null`) ou com erro no perfil: segue o feed de sempre.
+ */
+export function CommunityScreen() {
+  const { c } = useDS();
+  const me = useCommunityMe();
+  const [later, setLater] = useState(false);
+  if (me.isPending) {
+    return (
+      <DSScreen padding={ds.layout.screenMargin}>
+        <ActivityIndicator color={c.text.secondary} style={{ marginTop: 120 }} />
+      </DSScreen>
+    );
+  }
+  const pending = !!me.data && !me.data.activated;
+  if (pending && !later) return <ActivationScreen me={me.data!} onLater={() => setLater(true)} />;
+  return <CommunityFeed onActivate={pending ? () => setLater(false) : undefined} />;
+}
+
+/**
+ * Feed da aba Comunidade (protótipo, ADR 0022): cabeçalho, título, busca, chips Todos · Desafios · Conquistas · Grupos, card
  * do Desafio da Semana e o feed por cursor. Conquistas ficam vazias nesta entrega (CM-14). Publicar é pelo + da barra.
  * Hierarquia do ADR 0004 do app: cards sem borda, estados vazios com o próximo passo, ícones na cor do dado.
  */
-export function CommunityScreen() {
+function CommunityFeed({ onActivate }: { onActivate?: () => void }) {
   const { c } = useDS();
   const account = useAccount();
   const [filter, setFilter] = useState<CommunityFilter>('Todos');
@@ -101,6 +122,19 @@ export function CommunityScreen() {
       <DSText variant="text" tone="secondary" style={{ marginTop: ds.spacing.xs }}>
         Evolua junto com pessoas que têm{'\n'}os mesmos objetivos que você.
       </DSText>
+
+      {onActivate ? (
+        <Card onPress={onActivate} accessibilityLabel="Ativar a comunidade" style={{ marginTop: ds.layout.groupGap, flexDirection: 'row', alignItems: 'center', gap: ds.spacing.md }}>
+          <Icon name="group-add" size={22} color={c.brand.primary} />
+          <View style={{ flex: 1 }}>
+            <DSText variant="value">Ative sua comunidade</DSText>
+            <DSText variant="meta" style={{ marginTop: 2 }}>
+              Escolha como você aparece para seguir pessoas e publicar para todos.
+            </DSText>
+          </View>
+          <Icon name="chevron-right" size={22} color={c.text.secondary} />
+        </Card>
+      ) : null}
 
       <View style={{ marginTop: ds.layout.groupGap, height: 44, borderRadius: 22, backgroundColor: c.layer.card, flexDirection: 'row', alignItems: 'center', gap: ds.spacing.sm, paddingLeft: 14, paddingRight: 8 }}>
         <Icon name="search" size={21} color={c.text.secondary} />

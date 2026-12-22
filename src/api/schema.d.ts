@@ -228,6 +228,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/community/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put: operations["update_3"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/password": {
         parameters: {
             query?: never;
@@ -628,6 +644,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/community/profiles/{id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["follow"];
+        delete: operations["unfollow"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/me/follow-requests/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["accept_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/challenges": {
         parameters: {
             query?: never;
@@ -785,7 +833,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_3"];
+        patch: operations["update_4"];
         trace?: never;
     };
     "/api/v1/workout-templates/suggestion": {
@@ -1092,6 +1140,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/community/profiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/me/interest-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["interestSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/me/following": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["following"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/me/followers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["followers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/me/follow-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/community/feed": {
         parameters: {
             query?: never;
@@ -1167,6 +1295,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["leave_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/me/followers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeFollower"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/me/follow-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["decline"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1613,6 +1773,47 @@ export interface components {
         "FeedController.Participation": {
             open?: boolean;
         };
+        UpdateCommunityMe: {
+            activate?: boolean;
+            visibility?: string;
+            bio?: string;
+            discoverable?: boolean;
+            interests?: components["schemas"]["UpdateCommunityMe.InterestInput"][];
+        };
+        "UpdateCommunityMe.InterestInput": {
+            kind?: string;
+            value?: string;
+            visible?: boolean;
+        };
+        CommunityMeView: {
+            activated?: boolean;
+            /** Format: date-time */
+            activatedAt?: string;
+            name?: string;
+            avatarUrl?: string;
+            bio?: string;
+            /** @enum {string} */
+            visibility?: "OPEN" | "CLOSED";
+            discoverable?: boolean;
+            interests?: components["schemas"]["CommunityMeView.InterestView"][];
+            counts?: components["schemas"]["CommunityMeView.Counts"];
+            /** Format: date-time */
+            suspendedUntil?: string;
+        };
+        "CommunityMeView.Counts": {
+            /** Format: int32 */
+            followers?: number;
+            /** Format: int32 */
+            following?: number;
+            /** Format: int32 */
+            pendingRequests?: number;
+        };
+        "CommunityMeView.InterestView": {
+            /** @enum {string} */
+            kind?: "OBJECTIVE" | "MODALITY" | "LEVEL";
+            value?: string;
+            visible?: boolean;
+        };
         "AccountController.ChangePasswordRequest": {
             currentPassword: string;
             newPassword: string;
@@ -1730,6 +1931,9 @@ export interface components {
         };
         "GroupController.JoinByCodeRequest": {
             code?: string;
+        };
+        RelationshipView: {
+            relationship?: string;
         };
         "ChallengeController.CreateRequest": {
             title?: string;
@@ -2174,6 +2378,72 @@ export interface components {
             membersActive?: number;
             avatars?: components["schemas"]["PostView.Author"][];
         };
+        PublicProfileView: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            avatarUrl?: string;
+            bio?: string;
+            /** @enum {string} */
+            visibility?: "OPEN" | "CLOSED";
+            interests?: components["schemas"]["PublicProfileView.InterestRef"][];
+            relationship?: string;
+            common?: components["schemas"]["PublicProfileView.Common"];
+            canSeeFollowersPosts?: boolean;
+        };
+        "PublicProfileView.ChallengeRef": {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+        };
+        "PublicProfileView.Common": {
+            objective?: boolean;
+            modalities?: string[];
+            groups?: components["schemas"]["PublicProfileView.GroupRef"][];
+            challenges?: components["schemas"]["PublicProfileView.ChallengeRef"][];
+        };
+        "PublicProfileView.GroupRef": {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+        };
+        "PublicProfileView.InterestRef": {
+            /** @enum {string} */
+            kind?: "OBJECTIVE" | "MODALITY" | "LEVEL";
+            value?: string;
+        };
+        "CommunityInterestsSource.Suggestions": {
+            objective?: string;
+            modalities?: string[];
+            experienceLevel?: string;
+        };
+        CursorPagePersonCard: {
+            items?: components["schemas"]["PersonCard"][];
+            nextCursor?: string;
+        };
+        PersonCard: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            avatarUrl?: string;
+            bio?: string;
+            /** @enum {string} */
+            visibility?: "OPEN" | "CLOSED";
+            interests?: components["schemas"]["PublicProfileView.InterestRef"][];
+            relationship?: string;
+        };
+        CursorPageFollowRequestView: {
+            items?: components["schemas"]["FollowRequestView"][];
+            nextCursor?: string;
+        };
+        FollowRequestView: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            avatarUrl?: string;
+            /** Format: date-time */
+            requestedAt?: string;
+        };
         FeedPage: {
             items?: components["schemas"]["PostView"][];
             nextCursor?: string;
@@ -2182,6 +2452,8 @@ export interface components {
             openFeed?: boolean;
             publicGroups?: boolean;
             points?: boolean;
+            follow?: boolean;
+            explore?: boolean;
         };
         ComposerOptions: {
             lastSession?: components["schemas"]["TrainingFacts.CompletedSession"];
@@ -2948,6 +3220,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FeedController.Participation"];
+                };
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommunityMeView"];
+                };
+            };
+        };
+    };
+    update_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCommunityMe"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommunityMeView"];
                 };
             };
         };
@@ -3772,6 +4088,70 @@ export interface operations {
             };
         };
     };
+    follow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RelationshipView"];
+                };
+            };
+        };
+    };
+    unfollow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accept_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RelationshipView"];
+                };
+            };
+        };
+    };
     list_3: {
         parameters: {
             query?: {
@@ -4040,7 +4420,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -4521,6 +4901,117 @@ export interface operations {
             };
         };
     };
+    profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfileView"];
+                };
+            };
+        };
+    };
+    interestSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommunityInterestsSource.Suggestions"];
+                };
+            };
+        };
+    };
+    following: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPagePersonCard"];
+                };
+            };
+        };
+    };
+    followers: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPagePersonCard"];
+                };
+            };
+        };
+    };
+    requests: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageFollowRequestView"];
+                };
+            };
+        };
+    };
     feed: {
         parameters: {
             query?: {
@@ -4610,6 +5101,46 @@ export interface operations {
         };
     };
     leave_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeFollower: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decline: {
         parameters: {
             query?: never;
             header?: never;
