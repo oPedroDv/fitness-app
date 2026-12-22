@@ -1,8 +1,8 @@
 import { useEffect, useRef, type PropsWithChildren } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import { useWindowDimensions, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-import { easing, spring, tapHaptic, useReduceMotion } from './motion';
+import { duration, easing, spring, tapHaptic, useReduceMotion } from './motion';
 
 /** Respostas curtas a um acontecimento: ligar algo (`Pop`), errar (`useShake`), estar ao vivo (`LiveDot`) e segurar − / +. */
 
@@ -80,4 +80,20 @@ export function useHoldRepeat(step: () => boolean) {
     },
     onPressOut: stop,
   };
+}
+
+/** Sobe a folha (`BottomSheet`) ao abrir; o fundo aparece em fade. Montado de novo a cada abertura, porque o `Modal` fechado não desenha os filhos. */
+export function Rise({ children, style, ...props }: ViewProps) {
+  const reduce = useReduceMotion();
+  const { height } = useWindowDimensions();
+  const y = useSharedValue(reduce ? 0 : height * 0.5);
+  useEffect(() => {
+    y.set(withTiming(0, { duration: duration.standard + 100, easing: easing.standard }));
+  }, [y]);
+  const rise = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  return (
+    <Animated.View {...props} style={[style, rise]}>
+      {children}
+    </Animated.View>
+  );
 }
