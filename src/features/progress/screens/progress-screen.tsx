@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
+import type { Measurement } from '@/api/types';
 import { GoalCard, useGoals, useMetrics } from '@/features/goals';
 import { formatDate, formatNumber, signedChange } from '@/lib/format';
 import { useToast } from '@/ui';
@@ -22,29 +23,24 @@ import {
   useConfirm,
   useContentLoad,
   useDS,
+  useWideLayout,
 } from '@/ui/inoveo';
 import { radius } from '@/ui/inoveo/tokens';
 
 import { useDeleteMeasurement, useEvolution, useMeasurements, useRecentMeasurements } from '../api';
 import { MeasurementSheet } from '../components/measurement-sheet';
-
-const dayMonth = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' });
-/** "Hoje", "Ontem" ou "9 de dezembro". */
-function whenLabel(iso?: string): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const diff = Math.round((start(new Date()) - start(d)) / 86_400_000);
-  return diff === 0 ? 'Hoje' : diff === 1 ? 'Ontem' : dayMonth.format(d);
-}
+import { ProgressWide } from '../components/progress-wide';
+import { whenLabel } from '../model/when';
 
 /**
  * Progresso (Instrumento, ADR 0005 do app): objetivos primeiro, em placas com o valor atual em numeral leve e a barra
  * em Lâmina; depois as medidas em linhas sem cartão, com o último valor e a variação desde a medição anterior. Tocar
- * numa medida mostra a evolução dela e o histórico, onde dá para excluir (UC-PG-01..04).
+ * numa medida mostra a evolução dela e o histórico, onde dá para excluir (UC-PG-01..04). Em tela larga (web), os mesmos
+ * dados em `ProgressWide`.
  */
 export function ProgressScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const { c } = useDS();
+  const wide = useWideLayout();
   const toast = useToast();
   const confirm = useConfirm();
   const metrics = useMetrics();
@@ -69,6 +65,52 @@ export function ProgressScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const label = metric?.name ?? 'Medição';
   const evolutionLoad = useContentLoad(evolution.isPending);
   const listLoad = useContentLoad(metrics.isPending);
+
+  const askDelete = async (m: Measurement) => {
+    const value = `${formatNumber(m.value)} ${m.unit ?? unit}`;
+    if (await confirm('Excluir medição?', `${label} de ${formatDate(m.measuredAt)} (${value}) será removida.`, 'Excluir', { danger: true })) {
+      remove.mutate(m.id!, { onSuccess: () => toast('Medição excluída') });
+    }
+  };
+
+  // Montada de novo a cada abertura: começa vazia.
+  const measurementSheet = (
+    <MeasurementSheet
+      key={sheet ? 'open' : 'closed'}
+      visible={sheet}
+      onClose={() => setSheet(false)}
+      metricCode={metricCode}
+      label={label}
+      unit={unit}
+      placeholder={points.length ? formatNumber(e?.last?.value) : '0'}
+    />
+  );
+
+  if (wide) {
+    return (
+      <>
+        <ProgressWide
+          switcher={switcher}
+          metrics={list.map((m, i) => ({ ...m, last: recent[i]?.data?.[0], previous: recent[i]?.data?.[1] }))}
+          metricsLoading={listLoad.skeleton}
+          metricCode={metricCode}
+          onMetric={setMetricCode}
+          label={label}
+          unit={unit}
+          evolution={e}
+          evolutionLoading={evolutionLoad.skeleton}
+          rows={rows}
+          onRegister={() => setSheet(true)}
+          onDelete={askDelete}
+          active={active}
+          noActiveGoals={goals.isSuccess && !active.length}
+          closed={closed}
+          error={metrics.error?.message ?? evolution.error?.message ?? goals.error?.message ?? remove.error?.message}
+        />
+        {measurementSheet}
+      </>
+    );
+  }
 
   return (
     <DSScreen
@@ -259,18 +301,7 @@ export function ProgressScreen({ switcher }: { switcher?: ReactNode } = {}) {
                     {`${formatNumber(m.value)} ${m.unit ?? unit}`}
                   </DSText>
                   <Press
-                    onPress={async () => {
-                      if (
-                        await confirm(
-                          'Excluir medição?',
-                          `${label} de ${formatDate(m.measuredAt)} (${formatNumber(m.value)} ${m.unit ?? unit}) será removida.`,
-                          'Excluir',
-                          { danger: true },
-                        )
-                      ) {
-                        remove.mutate(m.id!, { onSuccess: () => toast('Medição excluída') });
-                      }
-                    }}
+                    onPress={() => askDelete(m)}
                     accessibilityRole="button"
                     accessibilityLabel={`Excluir medição de ${formatDate(m.measuredAt)}`}
                     style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
@@ -288,16 +319,7 @@ export function ProgressScreen({ switcher }: { switcher?: ReactNode } = {}) {
         ) : null}
       </View>
 
-      {/* Montada de novo a cada abertura: começa vazia. */}
-      <MeasurementSheet
-        key={sheet ? 'open' : 'closed'}
-        visible={sheet}
-        onClose={() => setSheet(false)}
-        metricCode={metricCode}
-        label={label}
-        unit={unit}
-        placeholder={points.length ? formatNumber(e?.last?.value) : '0'}
-      />
+      {measurementSheet}
     </DSScreen>
   );
 }
