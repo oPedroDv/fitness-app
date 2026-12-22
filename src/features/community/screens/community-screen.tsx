@@ -95,6 +95,19 @@ function CommunityFeed({ onActivate }: { onActivate?: () => void }) {
       <NotificationsSheet visible={notifying} onClose={() => setNotifying(false)} />
     </>
   );
+  // Volta para a ativação de quem tocou em "Agora não". Igual nos dois layouts.
+  const activate = onActivate ? (
+    <Card onPress={onActivate} accessibilityLabel="Ativar a comunidade" style={{ flexDirection: 'row', alignItems: 'center', gap: ds.spacing.md }}>
+      <Icon name="group-add" size={22} color={c.brand.primary} />
+      <View style={{ flex: 1 }}>
+        <DSText variant="value">Ative sua comunidade</DSText>
+        <DSText variant="meta" style={{ marginTop: 2 }}>
+          Escolha como você aparece para seguir pessoas e publicar para todos.
+        </DSText>
+      </View>
+      <Icon name="chevron-right" size={22} color={c.text.secondary} />
+    </Card>
+  ) : null;
   // Desafios, grupos ou feed, conforme o filtro. Igual nos dois layouts.
   const lists = (
     <>
@@ -166,6 +179,7 @@ function CommunityFeed({ onActivate }: { onActivate?: () => void }) {
         onQuery={setQuery}
         unread={unread.data ?? 0}
         onNotifications={() => setNotifying(true)}
+        activate={activate}
         challenge={challenge.data ?? undefined}
         onSquad={setSquadMode}
         onEndReached={loadMore}
@@ -207,18 +221,7 @@ function CommunityFeed({ onActivate }: { onActivate?: () => void }) {
         Evolua junto com pessoas que têm{'\n'}os mesmos objetivos que você.
       </DSText>
 
-      {onActivate ? (
-        <Card onPress={onActivate} accessibilityLabel="Ativar a comunidade" style={{ marginTop: ds.layout.groupGap, flexDirection: 'row', alignItems: 'center', gap: ds.spacing.md }}>
-          <Icon name="group-add" size={22} color={c.brand.primary} />
-          <View style={{ flex: 1 }}>
-            <DSText variant="value">Ative sua comunidade</DSText>
-            <DSText variant="meta" style={{ marginTop: 2 }}>
-              Escolha como você aparece para seguir pessoas e publicar para todos.
-            </DSText>
-          </View>
-          <Icon name="chevron-right" size={22} color={c.text.secondary} />
-        </Card>
-      ) : null}
+      {activate ? <View style={{ marginTop: ds.layout.groupGap }}>{activate}</View> : null}
 
       <View style={{ marginTop: ds.layout.groupGap, height: 44, borderRadius: 22, backgroundColor: c.layer.card, flexDirection: 'row', alignItems: 'center', gap: ds.spacing.sm, paddingLeft: 14, paddingRight: 8 }}>
         <Icon name="search" size={21} color={c.text.secondary} />
