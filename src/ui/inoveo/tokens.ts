@@ -152,6 +152,7 @@ export const type = {
   numberWide: t(56, 300, { letterSpacing: 56 * -0.05, lineHeight: 58 }),
   /** Tela larga: exercício da vez (64), nome do plano em edição (44) e nome do treino no cartão (30, em dois pesos). */
   exerciseWide: t(64, 600, { letterSpacing: 64 * -0.045, lineHeight: 66 }),
+  exerciseWideLight: t(64, 300, { letterSpacing: 64 * -0.045, lineHeight: 66 }),
   planWide: t(44, 600, { letterSpacing: 44 * -0.035, lineHeight: 52 }),
   workoutWide: t(30, 600, { letterSpacing: 30 * -0.035, lineHeight: 33 }),
   workoutWideLight: t(30, 300, { letterSpacing: 30 * -0.035, lineHeight: 33 }),
