@@ -3,17 +3,16 @@ import { useState } from 'react';
 import { ActivityIndicator, TextInput, View } from 'react-native';
 
 import { bannerMessage, fieldError } from '@/api/errors';
-import type { Plan, PlanInput, RecordingType } from '@/api/types';
+import type { Plan, PlanInput } from '@/api/types';
 import { useToast } from '@/ui';
-import { cardSurface, DSScreen, DSStackHeader, DSText, ds, Icon, Press, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS } from '@/ui/inoveo';
+import { cardSurface, DSScreen, DSStackHeader, DSText, ds, Icon, Press, PrimaryButton, SecondaryButton, TextField, useConfirm, useDS, useWideLayout } from '@/ui/inoveo';
 
 import { useArchivePlan, useDeletePlan, usePlan, useSavePlan } from '../api';
 import { CatalogSheet, type PickedExercise } from '../components/catalog-sheet';
-import { readFieldValues, toFieldValues, type FieldValues } from '../model/fields';
+import { PlanEditorWide } from '../components/plan-editor-wide';
+import type { PlanItemDraft, WorkoutDraft } from '../model/draft';
+import { readFieldValues, toFieldValues } from '../model/fields';
 import { plannedFields, RECORDING_TYPE } from '../model/recording';
-
-type Item = { key: number; exerciseId: string; exerciseName: string; recordingType: RecordingType; values: FieldValues; notes?: string };
-type WorkoutDraft = { key: number; name: string; items: Item[] };
 
 let nextKey = 1;
 const key = () => nextKey++;
@@ -52,6 +51,7 @@ export function PlanEditorScreen() {
 
 function Editor({ id, plan }: { id?: string; plan?: Plan }) {
   const { c } = useDS();
+  const wide = useWideLayout();
   const toast = useToast();
   const confirm = useConfirm();
   const save = useSavePlan(id);
@@ -66,16 +66,19 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
 
   const updateWorkout = (wk: number, change: (w: WorkoutDraft) => WorkoutDraft) =>
     setWorkouts((list) => list.map((w) => (w.key === wk ? change(w) : w)));
-  const updateItem = (wk: number, ik: number, change: (i: Item) => Item) =>
+  const updateItem = (wk: number, ik: number, change: (i: PlanItemDraft) => PlanItemDraft) =>
     updateWorkout(wk, (w) => ({ ...w, items: w.items.map((i) => (i.key === ik ? change(i) : i)) }));
 
-  const addExercise = (exercise: PickedExercise) => {
-    if (pickingFor === null) return;
-    updateWorkout(pickingFor, (w) => ({
+  const addExercise = (wk: number, exercise: PickedExercise) =>
+    updateWorkout(wk, (w) => ({
       ...w,
       items: [...w.items, { key: key(), exerciseId: exercise.id, exerciseName: exercise.name, recordingType: exercise.recordingType, values: {} }],
     }));
-    setPickingFor(null);
+  const removeItem = (wk: number, ik: number) => updateWorkout(wk, (w) => ({ ...w, items: w.items.filter((i) => i.key !== ik) }));
+  const addWorkout = () => {
+    const added: WorkoutDraft = { key: key(), name: workoutName(workouts.length), items: [] };
+    setWorkouts((list) => [...list, added]);
+    return added.key;
   };
 
   const submit = () => {
@@ -120,6 +123,29 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
   const error = (path: string) => localErrors[path] ?? fieldError(save.error, path);
   const banner = Object.keys(localErrors).length ? 'Corrija os campos destacados.' : bannerMessage(save.error, []);
   const failure = archive.error?.message ?? remove.error?.message;
+
+  if (wide) {
+    return (
+      <PlanEditorWide
+        name={name}
+        onName={setName}
+        workouts={workouts}
+        error={error}
+        banner={banner}
+        failure={failure}
+        saving={save.isPending}
+        onCancel={() => router.back()}
+        onSave={submit}
+        onRenameWorkout={(wk, text) => updateWorkout(wk, (w) => ({ ...w, name: text }))}
+        onRemoveWorkout={(wk) => setWorkouts((list) => list.filter((w) => w.key !== wk))}
+        onAddWorkout={addWorkout}
+        onAddExercise={addExercise}
+        onRemoveItem={removeItem}
+        onChangeValue={(wk, ik, field, text) => updateItem(wk, ik, (i) => ({ ...i, values: { ...i.values, [field]: text } }))}
+        existing={id ? { usedInSession: !!plan?.usedInSession, archiving: archive.isPending, deleting: remove.isPending, onArchive, onDelete } : undefined}
+      />
+    );
+  }
 
   return (
     <DSScreen
@@ -194,7 +220,7 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
                     <DSText variant="meta">{RECORDING_TYPE[item.recordingType]}</DSText>
                   </View>
                   <Press
-                    onPress={() => updateWorkout(workout.key, (w) => ({ ...w, items: w.items.filter((i) => i.key !== item.key) }))}
+                    onPress={() => removeItem(workout.key, item.key)}
                     accessibilityRole="button"
                     accessibilityLabel={`Remover ${item.exerciseName}`}
                     style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
@@ -252,7 +278,7 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
       <SecondaryButton
         title="Adicionar treino ao plano"
         icon="add"
-        onPress={() => setWorkouts((list) => [...list, { key: key(), name: workoutName(list.length), items: [] }])}
+        onPress={addWorkout}
       />
       {banner ? (
         <DSText variant="meta" tone="error">
@@ -279,7 +305,10 @@ function Editor({ id, plan }: { id?: string; plan?: Plan }) {
           ) : null}
         </View>
       ) : null}
-      <CatalogSheet visible={pickingFor !== null} onClose={() => setPickingFor(null)} onPick={addExercise} />
+      <CatalogSheet visible={pickingFor !== null} onClose={() => setPickingFor(null)} onPick={(exercise) => {
+        if (pickingFor !== null) addExercise(pickingFor, exercise);
+        setPickingFor(null);
+      }} />
     </DSScreen>
   );
 }
