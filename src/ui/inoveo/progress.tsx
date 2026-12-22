@@ -1,10 +1,24 @@
-import { useEffect, useId, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { useEffect, useId } from 'react';
+import { View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
+import { useReduceMotion } from './motion';
 import { DSText } from './text';
 import { useDS } from './theme';
 import { fixed, fontFamily } from './tokens';
+
+const grow = Easing.bezier(0.2, 0.8, 0.2, 1);
+
+/** Largura (em %) que cresce até o valor ao aparecer e a cada mudança; com "reduzir movimento", vai direto. */
+export function useFill(percent: number) {
+  const reduce = useReduceMotion();
+  const width = useSharedValue(0);
+  useEffect(() => {
+    width.set(reduce ? percent : withTiming(percent, { duration: 1000, easing: grow }));
+  }, [percent, reduce, width]);
+  return useAnimatedStyle(() => ({ width: `${width.value}%` }));
+}
 
 /**
  * Barra de progresso: trilho `layer.raised` (ADR 0004; ou `trackColor`), preenchimento
@@ -26,10 +40,7 @@ export function LinearProgress({
 }) {
   const { c } = useDS();
   const value = Math.max(0, Math.min(100, percent));
-  const [width] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    Animated.timing(width, { toValue: value, duration: 1000, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: false }).start();
-  }, [value, width]);
+  const fill = useFill(value);
   return (
     <View
       accessible
@@ -38,12 +49,7 @@ export function LinearProgress({
       accessibilityValue={{ min: 0, max: 100, now: Math.round(value) }}
       style={{ height, borderRadius: 3, backgroundColor: trackColor ?? c.layer.raised, overflow: 'hidden' }}>
       <Animated.View
-        style={{
-          height: '100%',
-          width: width.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }),
-          borderRadius: 3,
-          backgroundColor: color ?? c.brand.primary,
-        }}
+        style={[{ height: '100%', borderRadius: 3, backgroundColor: color ?? c.brand.primary }, fill]}
       />
     </View>
   );

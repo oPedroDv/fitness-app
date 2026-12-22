@@ -25,11 +25,11 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
     const id = challenge.id;
     if (isCreator) {
       if (!(await confirm('Apagar desafio?', 'O desafio e o progresso de quem participa são apagados.', 'Apagar', { danger: true }))) return;
-      remove.mutate(id, { onSuccess: () => toast('Desafio apagado'), onError: (error) => toast(error.message) });
+      remove.mutate(id, { onSuccess: () => toast('Desafio apagado'), onError: (error) => toast(error.message, 'error') });
       return;
     }
     if (!(await confirm('Denunciar desafio?', 'O desafio some para você e é revisado se outras pessoas também denunciarem.', 'Denunciar', { danger: true }))) return;
-    report.mutate(id, { onSuccess: () => toast('Denúncia enviada'), onError: (error) => toast(error.message) });
+    report.mutate(id, { onSuccess: () => toast('Denúncia enviada'), onError: (error) => toast(error.message, 'error') });
   };
   const joined = !!challenge.viewer?.joined;
   const target = challenge.viewer?.target ?? challenge.rule?.target ?? 0;
@@ -47,7 +47,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
         onSuccess: () => {
           if (!joined) toast('Você entrou no desafio');
         },
-        onError: (error) => toast(error.message),
+        onError: (error) => toast(error.message, 'error'),
       },
     );
   };

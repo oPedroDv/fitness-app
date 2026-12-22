@@ -1,9 +1,30 @@
-import { Modal, Pressable, View } from 'react-native';
+import { useEffect } from 'react';
+import { Modal, Pressable, View, type ViewProps } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+import { spring, tapHaptic, useReduceMotion } from './motion';
 import { Press } from './press';
 import { DSText } from './text';
 import { useDS } from './theme';
 import { fixed, fontFamily, radius } from './tokens';
+
+/** A caixa cresce de leve ao abrir (0,94 → 1); a ação de perigo avisa com vibração. */
+function Grow({ danger, children, style, ...props }: ViewProps & { danger?: boolean }) {
+  const reduce = useReduceMotion();
+  const scale = useSharedValue(reduce ? 1 : 0.94);
+  useEffect(() => {
+    scale.set(withSpring(1, spring.standard));
+  }, [scale]);
+  useEffect(() => {
+    if (danger) tapHaptic('warning');
+  }, [danger]);
+  const grow = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Animated.View {...props} style={[style, grow]}>
+      {children}
+    </Animated.View>
+  );
+}
 
 /**
  * Diálogo de confirmação (protótipo): fundo `overlay`, margem 32; caixa `surface.sheet` sem borda, raio 26, padding
@@ -37,7 +58,8 @@ export function Dialog({
           accessibilityLabel="Cancelar"
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: c.overlay }}
         />
-        <View
+        <Grow
+          danger={danger}
           accessibilityViewIsModal
           accessibilityRole="alert"
           style={{
@@ -68,7 +90,7 @@ export function Dialog({
               <DSText style={{ fontSize: 15, fontFamily: fontFamily[800], color: c.background.primary }}>{action}</DSText>
             </Press>
           </View>
-        </View>
+        </Grow>
       </View>
     </Modal>
   );

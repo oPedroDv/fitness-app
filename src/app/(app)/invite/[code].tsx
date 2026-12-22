@@ -23,7 +23,7 @@ export default function InviteRoute() {
         router.replace(group?.id ? `/community/group/${group.id}` : '/community');
       },
       onError: (error) => {
-        toast(error.message);
+        toast(error.message, 'error');
         router.replace('/community');
       },
     });

@@ -130,6 +130,14 @@ antigos (`display`, `titlePage`, `titleCard`, `body`, `label`, `caption`…), `S
   esqueleto ocupa o lugar desde o início, para não mostrar dado provisório errado, e os blocos aparecem depois de
   200 ms; os itens entram em sequência (40 ms, até 8) só quando a tela abriu carregando. Nos testes, o Reanimated é
   simulado em `jest.setup.js`.
+- **Movimento nos componentes base (2026-12-22, pedido do responsável):** respostas a toque, seleção e resultado, em
+  `src/ui/inoveo`, para valer em todas as telas sem mudar o layout. `Press` encolhe e volta com mola (linhas de lista
+  esmaecem); segmentado, interruptor, chips e dock animam a troca; barras de progresso crescem; campo com erro balança
+  (`useShake`); marcar série, curtir e salvar "saltam" (`Pop`); folha sobe com o fundo em fade; diálogo cresce de leve.
+  Na sessão: segurar − / + repete (`useHoldRepeat`), o descanso conta os três últimos segundos com vibração e a última
+  série do exercício vibra como conclusão. O aviso de falha deixa de usar o ícone verde de confirmação. `tapHaptic` usa
+  as vibrações do sistema no Android. A numeração da lista de 2026-12-18 não tem descrição no repositório; estas não
+  dizem qual item cumprem.
 - **Vidro só no iPhone (2026-12-18, pedido do responsável):** `expo-glass-effect` (~58.0.6, já declarado no projeto).
   `GlassSurface` e `useGlassEnabled` (`src/ui/inoveo/glass-surface.tsx`): vidro só com `Platform.OS === 'ios'`,
   `isLiquidGlassAvailable()`, `isGlassEffectAPIAvailable()` (calculados uma vez, fora do render) e "Reduzir

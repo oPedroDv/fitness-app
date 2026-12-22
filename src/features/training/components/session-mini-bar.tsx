@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { useNow } from '@/lib/use-now';
-import { DSText, Icon, Press, useDS } from '@/ui/inoveo';
+import { DSText, Icon, LiveDot, Press, useDS } from '@/ui/inoveo';
 import { fixed } from '@/ui/inoveo/tokens';
 
 import { useCurrentSession } from '../api';
@@ -43,7 +43,7 @@ export function SessionMiniBar() {
           elevation: 8,
         }}>
         <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: c.brand.soft, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.brand.primary }} />
+          <LiveDot size={8} color={c.brand.primary} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <DSText variant="cardTitle" numberOfLines={1}>

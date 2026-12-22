@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { TextInput, View } from 'react-native';
 
-import { cardSurface, DSText, ds, Icon, Press, useDS } from '@/ui/inoveo';
+import { cardSurface, DSText, ds, Icon, Pop, Press, useDS } from '@/ui/inoveo';
 import { fixed } from '@/ui/inoveo/tokens';
 
 import type { DraftExercise, DraftSet } from '../model/session-draft';
@@ -164,6 +164,8 @@ export function ExerciseCard({
                   accessibilityLabel={`Série ${i + 1} concluída`}
                   accessibilityState={{ checked: set.done }}
                   pressedScale={0.94}
+                  haptic="light"
+                  animateColor
                   style={{
                     width: COL.check,
                     height: 44,
@@ -172,7 +174,9 @@ export function ExerciseCard({
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}>
-                  <Icon name="check" size={22} color={set.done ? fixed.pulse.onFill : c.text.secondary} />
+                  <Pop on={set.done}>
+                    <Icon name="check" size={22} color={set.done ? fixed.pulse.onFill : c.text.secondary} />
+                  </Pop>
                 </Press>
               )}
             </View>

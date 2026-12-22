@@ -16,7 +16,7 @@ export function PostMenuSheet({ post, onClose }: { post: Post | null; onClose: (
   const id = post.id;
   const saved = !!post.viewer?.saved;
   const mine = !!post.viewer?.isAuthor;
-  const done = (message: string) => ({ onSuccess: () => toast(message), onError: (error: Error) => toast(error.message) });
+  const done = (message: string) => ({ onSuccess: () => toast(message), onError: (error: Error) => toast(error.message, 'error') });
 
   const items: { icon: IconName; label: string; danger?: boolean; go: () => void | Promise<void> }[] = [
     {

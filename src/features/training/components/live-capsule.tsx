@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Capsule, DSText, ds, Press } from '@/ui/inoveo';
+import { Capsule, DSText, ds, LiveDot, Press } from '@/ui/inoveo';
 
 const { fixed, blade } = ds;
 
@@ -32,7 +32,7 @@ export function LiveCapsule({
             {total ? `${name} · ${done} de ${total}` : name}
           </DSText>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fixed.pulse.fill }} />
+            <LiveDot size={6} color={fixed.pulse.fill} />
             <DSText variant="metaStrong" style={{ color: fixed.pulse.fill }}>
               Ao vivo
             </DSText>

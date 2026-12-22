@@ -199,7 +199,7 @@ export const blade = { skew: '-26deg', skewMirror: '26deg', radius: 3 } as const
 
 /** Área de toque mínima e estados. */
 export const touch = { min: 44 } as const;
-export const state = { pressedScale: 0.98, disabledOpacity: 0.4 } as const;
+export const state = { pressedScale: 0.98, pressedOpacity: 0.6, disabledOpacity: 0.4 } as const;
 
 /** Cor `#RRGGBB` com transparência (0 a 1), para o fundo dos ícones de categoria. */
 export function alpha(hex: string, opacity: number): string {

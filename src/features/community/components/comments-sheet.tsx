@@ -21,7 +21,7 @@ export function CommentsSheet({ post, onClose }: { post: Post | null; onClose: (
 
   const send = () => {
     if (!text || add.isPending) return;
-    add.mutate(text, { onSuccess: () => setDraft(''), onError: (error) => toast(error.message) });
+    add.mutate(text, { onSuccess: () => setDraft(''), onError: (error) => toast(error.message, 'error') });
   };
 
   return (
@@ -37,7 +37,7 @@ export function CommentsSheet({ post, onClose }: { post: Post | null; onClose: (
             disabled={!comment.viewer?.canDelete}
             onLongPress={async () => {
               if (!comment.id || !(await confirm('Apagar comentário?', 'O comentário sai da publicação.', 'Apagar', { danger: true }))) return;
-              remove.mutate(comment.id, { onError: (error) => toast(error.message) });
+              remove.mutate(comment.id, { onError: (error) => toast(error.message, 'error') });
             }}
             accessibilityHint={comment.viewer?.canDelete ? 'Toque e segure para apagar' : undefined}
             pressedScale={1}

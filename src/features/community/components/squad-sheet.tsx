@@ -24,7 +24,7 @@ export function SquadSheet({ mode, onClose }: { mode: 'create' | 'join' | null; 
         toast(creating ? 'Squad criado' : 'Você entrou no squad');
         if (group?.id) router.push(`/community/group/${group.id}`);
       },
-      onError: (error) => toast(error.message),
+      onError: (error) => toast(error.message, 'error'),
     });
   };
 

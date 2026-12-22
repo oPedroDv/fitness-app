@@ -1,21 +1,39 @@
-import type { PropsWithChildren } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
+import { useEffect, type PropsWithChildren } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, useWindowDimensions, View, type ViewProps } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { duration, easing, useReduceMotion } from './motion';
 import { DSText } from './text';
 import { useDS } from './theme';
 import { fixed, radius } from './tokens';
 
+/** Sobe a folha ao abrir. Montado de novo a cada abertura, porque o `Modal` fechado não desenha os filhos. */
+function Rise({ children, style, ...props }: ViewProps) {
+  const reduce = useReduceMotion();
+  const { height } = useWindowDimensions();
+  const y = useSharedValue(reduce ? 0 : height * 0.5);
+  useEffect(() => {
+    y.set(withTiming(0, { duration: duration.standard + 100, easing: easing.standard }));
+  }, [y]);
+  const rise = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  return (
+    <Animated.View {...props} style={[style, rise]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 /**
  * Folha inferior (protótipo): fundo `overlay` que fecha ao tocar; folha `surface.sheet` sem borda (ADR 0004), cantos
  * superiores 30, até 86% da altura, sombra para cima; alça 40 × 5 em `layer.raised`; conteúdo com padding 8 · 20 · 34
- * e título `sectionTitle`.
+ * e título `sectionTitle`. O fundo aparece em fade e só a folha sobe.
  */
 export function BottomSheet({ visible, onClose, title, children }: PropsWithChildren<{ visible: boolean; onClose: () => void; title: string }>) {
   const { c } = useDS();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           onPress={onClose}
@@ -23,7 +41,7 @@ export function BottomSheet({ visible, onClose, title, children }: PropsWithChil
           accessibilityLabel="Fechar"
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: c.overlay }}
         />
-        <View
+        <Rise
           accessibilityViewIsModal
           accessibilityLabel={title}
           style={{
@@ -46,7 +64,7 @@ export function BottomSheet({ visible, onClose, title, children }: PropsWithChil
             </DSText>
             {children}
           </View>
-        </View>
+        </Rise>
       </KeyboardAvoidingView>
     </Modal>
   );

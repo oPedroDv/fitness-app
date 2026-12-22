@@ -38,7 +38,7 @@ export function ComposerSheet({ visible, onClose }: { visible: boolean; onClose:
       'Você escolhe em cada publicação quais números aparecem (peso, treinos, conformidade). Dá para desfazer em Conta.',
       'Permitir',
     );
-    if (ok) sharing.mutate(true, { onError: (error) => toast(error.message) });
+    if (ok) sharing.mutate(true, { onError: (error) => toast(error.message, 'error') });
   };
 
   const submit = async () => {
@@ -53,7 +53,7 @@ export function ComposerSheet({ visible, onClose }: { visible: boolean; onClose:
       try {
         await openCommunity.mutateAsync(true);
       } catch (error) {
-        toast((error as Error).message);
+        toast((error as Error).message, 'error');
         return;
       }
     }
@@ -71,7 +71,7 @@ export function ComposerSheet({ visible, onClose }: { visible: boolean; onClose:
         onClose();
         toast('Publicado na comunidade');
       },
-      onError: (error) => toast(error.message),
+      onError: (error) => toast(error.message, 'error'),
     });
   };
 

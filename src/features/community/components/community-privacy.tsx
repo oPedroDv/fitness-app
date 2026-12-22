@@ -12,7 +12,7 @@ export function CommunityPrivacy() {
   const { openCommunity, sharing } = useAuthorizations();
   const open = !!composer.data?.openCommunity;
   const numbers = !!composer.data?.sharingConsent;
-  const onError = (error: Error) => toast(error.message);
+  const onError = (error: Error) => toast(error.message, 'error');
 
   const toggleOpen = async (next: boolean) => {
     const ok = next

@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Share, View } from 'react-native';
 
 import { useToast } from '@/ui';
-import { Avatar, cardSurface, DSText, Icon, Press, Skeleton, SkeletonGroup, SkeletonText, ds, useDS, type IconName } from '@/ui/inoveo';
+import { Avatar, cardSurface, DSText, Icon, motion, Pop, Press, Skeleton, SkeletonGroup, SkeletonText, ds, useDS, type IconName } from '@/ui/inoveo';
 
 import { useToggleLike, useToggleSave, type Post } from '../api';
 import { count, initialsOf, postAge, statValue, type StatItem, type WorkoutAttachment } from '../model/format';
@@ -79,7 +79,7 @@ export function PostCard({ post, onComment, onMore }: { post: Post; onComment?: 
   const attachment = post.attachment as (WorkoutAttachment & { items?: StatItem[] }) | undefined;
   const soft = c.text.secondary;
 
-  const action = (label: string, icon: IconName, color: string, onPress: (() => void) | undefined, value?: string) => (
+  const action = (label: string, icon: IconName, color: string, onPress: (() => void) | undefined, value?: string, on = false) => (
     <Press
       onPress={onPress}
       disabled={!onPress}
@@ -87,7 +87,9 @@ export function PostCard({ post, onComment, onMore }: { post: Post; onComment?: 
       accessibilityLabel={label}
       pressedScale={0.92}
       style={{ height: 44, minWidth: 36, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Icon name={icon} size={20} color={color} />
+      <Pop on={on}>
+        <Icon name={icon} size={20} color={color} />
+      </Pop>
       {value !== undefined ? (
         <DSText variant="meta" numeric style={{ color }}>
           {value}
@@ -120,10 +122,11 @@ export function PostCard({ post, onComment, onMore }: { post: Post; onComment?: 
       {post.kind === 'workout' && attachment ? <WorkoutBlock workout={attachment} /> : null}
       {post.kind === 'stats' && attachment?.items?.length ? <StatsBlock items={attachment.items} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', height: 44, marginTop: ds.spacing.xs, gap: 18 }}>
-        {action(liked ? 'Descurtir' : 'Curtir', liked ? 'favorite' : 'favorite-border', liked ? c.data.community : soft, () =>
-          post.id && like.mutate({ id: post.id, liked: !liked }, { onError: (error) => toast(error.message) }),
-          count(post.likesCount),
-        )}
+        {action(liked ? 'Descurtir' : 'Curtir', liked ? 'favorite' : 'favorite-border', liked ? c.data.community : soft, () => {
+          if (!post.id) return;
+          if (!liked) motion.tapHaptic('light');
+          like.mutate({ id: post.id, liked: !liked }, { onError: (error) => toast(error.message, 'error') });
+        }, count(post.likesCount), liked)}
         {action('Comentar', 'chat-bubble-outline', soft, onComment, String(post.commentsCount ?? 0))}
         <Press
           onPress={async () => {
@@ -150,8 +153,10 @@ export function PostCard({ post, onComment, onMore }: { post: Post; onComment?: 
             post.id &&
             save.mutate(
               { id: post.id, saved: !saved },
-              { onSuccess: () => toast(saved ? 'Removido dos salvos' : 'Publicação salva'), onError: (error) => toast(error.message) },
+              { onSuccess: () => toast(saved ? 'Removido dos salvos' : 'Publicação salva'), onError: (error) => toast(error.message, 'error') },
             ),
+            undefined,
+            saved,
           )}
         </View>
       </View>

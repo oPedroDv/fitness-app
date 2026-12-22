@@ -15,6 +15,9 @@ export function Chip({ label, selected, onPress, disabled }: { label: string; se
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected }}
+      haptic="selection"
+      animateColor
+      pressedScale={0.95}
       style={{
         height: 40,
         minWidth: 44,

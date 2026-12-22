@@ -5,7 +5,6 @@ import { ActivityIndicator, View } from 'react-native';
 import { bannerMessage, fieldError } from '@/api/errors';
 import type { SetInput } from '@/api/types';
 import { formatDateTime, formatLongDay, formatNumber, splitWorkoutName } from '@/lib/format';
-import { haptics } from '@/lib/haptics';
 import { useNow } from '@/lib/use-now';
 import { useToast } from '@/ui';
 import {
@@ -16,6 +15,7 @@ import {
   ds,
   EmptyState,
   Icon,
+  motion,
   Press,
   PrimaryButton,
   SecondaryButton,
@@ -182,7 +182,7 @@ function Recording({ id }: { id: string }) {
   useEffect(() => {
     if (rest === null) return;
     const t = setTimeout(() => {
-      haptics.done();
+      motion.tapHaptic('success');
       setRest(null);
     }, Math.max(0, rest.until - Date.now()));
     return () => clearTimeout(t);
@@ -208,12 +208,14 @@ function Recording({ id }: { id: string }) {
   const toggle = (exercise: DraftExercise, set: DraftSet) => {
     if (!set.done && !canComplete(exercise, set)) {
       setHint(`Preencha os valores da série de ${exercise.exerciseName} para marcá-la.`);
+      motion.tapHaptic('error');
       return;
     }
     setHint(undefined);
     updateSet(exercise, { ...set, done: !set.done });
     if (!set.done) {
-      haptics.tap();
+      // Última série do exercício: vibração de conclusão, não a de um toque.
+      motion.tapHaptic(exercise.sets.every((s) => s.key === set.key || s.done) ? 'success' : 'light');
       const seconds = exercise.planned?.restSeconds;
       if (seconds) setRest({ until: now + seconds * 1000, total: seconds * 1000 });
     }
@@ -228,7 +230,6 @@ function Recording({ id }: { id: string }) {
     finish.mutate(undefined, {
       onSuccess: (finished) => {
         const records = recordNames(finished);
-        if (records.length) haptics.done();
         toast(records.length ? `Sessão registrada · novo recorde: ${records.join(', ')}` : 'Sessão registrada');
         router.replace('/training');
       },
@@ -246,6 +247,12 @@ function Recording({ id }: { id: string }) {
   const elapsed = clock(data.startedAt ? (now - new Date(data.startedAt).getTime()) / 1000 : 0);
   const t = totals(draft);
   const restLeft = rest === null ? 0 : Math.max(0, Math.ceil((rest.until - now) / 1000));
+
+  // Três últimos segundos do descanso: um toque por segundo, para voltar à barra sem olhar a tela.
+  const countdown = restLeft >= 1 && restLeft <= 3 ? restLeft : 0;
+  useEffect(() => {
+    if (countdown) motion.tapHaptic('selection');
+  }, [countdown]);
   const error = hint ?? banner ?? finish.error?.message ?? discard.error?.message;
 
   const focus = focusIndex(draft, focusKey);

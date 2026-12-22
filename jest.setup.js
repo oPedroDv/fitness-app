@@ -17,7 +17,7 @@ jest.mock('react-native-reanimated', () => {
     createAnimatedComponent: (component) => component,
   };
   const layoutAnimation = new Proxy(
-    {},
+    () => undefined,
     { get: () => layoutAnimation, apply: () => layoutAnimation },
   );
   return {
@@ -48,6 +48,7 @@ jest.mock('react-native-reanimated', () => {
     LinearTransition: layoutAnimation,
     FadeIn: layoutAnimation,
     FadeOut: layoutAnimation,
+    FadeInDown: layoutAnimation,
   };
 });
 

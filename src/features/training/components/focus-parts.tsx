@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { TextInput, View } from 'react-native';
+import Animated, { FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-import { Capsule, DSText, ds, Icon, Press, useDS } from '@/ui/inoveo';
+import { Capsule, colorTransition, DSText, ds, Icon, LiveDot, motion, Pop, Press, useDS, useHoldRepeat, useShake } from '@/ui/inoveo';
 
 import { currentSetIndex, FOCUS_FIELD, isExerciseDone, stepValue } from '../model/focus';
 import { describePlanned, describeSetShort, performedFields } from '../model/recording';
@@ -32,7 +33,7 @@ export function SessionTopBar({ elapsed, onMinimize, onFinish }: { elapsed: stri
         accessibilityRole="timer"
         accessibilityLabel={`Tempo de treino ${elapsed}`}
         style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: fixed.capsule.fill, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: fixed.pulse.fill }} />
+        <LiveDot size={7} color={fixed.pulse.fill} />
         <DSText variant="value" numeric style={{ color: fixed.capsule.text }}>
           {elapsed}
         </DSText>
@@ -48,39 +49,41 @@ export function SessionTopBar({ elapsed, onMinimize, onFinish }: { elapsed: stri
 
 /* ---------- Descanso ---------- */
 
-/** Descanso em curso na Cápsula: contagem grande em verde, "Pular" e "+15 s". */
+/** Descanso em curso na Cápsula: contagem grande em verde, "Pular" e "+15 s". Entra descendo e sai em fade. */
 export function RestCapsule({ left, onSkip, onAdd }: { left: string; onSkip: () => void; onAdd: () => void }) {
   return (
-    <Capsule style={{ borderRadius: 32, paddingVertical: 18, paddingLeft: 24, paddingRight: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <View accessible accessibilityRole="timer" accessibilityLabel={`Descanso: ${left}`} style={{ gap: 2 }}>
-        <DSText variant="label" style={{ color: fixed.capsule.sub }}>
-          Descanso
-        </DSText>
-        <DSText variant="stat" numeric style={{ color: fixed.pulse.fill }}>
-          {left}
-        </DSText>
-      </View>
-      <View style={{ gap: 8 }}>
-        <Press
-          onPress={onSkip}
-          accessibilityRole="button"
-          accessibilityLabel="Pular descanso"
-          style={{ height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: fixed.pulse.fill, alignItems: 'center', justifyContent: 'center' }}>
-          <DSText variant="value" style={{ color: fixed.pulse.onFill }}>
-            Pular
+    <Animated.View entering={FadeInDown.duration(motion.duration.standard)} exiting={FadeOut.duration(motion.duration.reduced)}>
+      <Capsule style={{ borderRadius: 32, paddingVertical: 18, paddingLeft: 24, paddingRight: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View accessible accessibilityRole="timer" accessibilityLabel={`Descanso: ${left}`} style={{ gap: 2 }}>
+          <DSText variant="label" style={{ color: fixed.capsule.sub }}>
+            Descanso
           </DSText>
-        </Press>
-        <Press
-          onPress={onAdd}
-          accessibilityRole="button"
-          accessibilityLabel="Mais 15 segundos de descanso"
-          style={{ height: 40, paddingHorizontal: 18, borderRadius: 20, backgroundColor: fixed.capsule.track, alignItems: 'center', justifyContent: 'center' }}>
-          <DSText variant="label" style={{ color: fixed.capsule.text }}>
-            +15 s
+          <DSText variant="stat" numeric style={{ color: fixed.pulse.fill }}>
+            {left}
           </DSText>
-        </Press>
-      </View>
-    </Capsule>
+        </View>
+        <View style={{ gap: 8 }}>
+          <Press
+            onPress={onSkip}
+            accessibilityRole="button"
+            accessibilityLabel="Pular descanso"
+            style={{ height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: fixed.pulse.fill, alignItems: 'center', justifyContent: 'center' }}>
+            <DSText variant="value" style={{ color: fixed.pulse.onFill }}>
+              Pular
+            </DSText>
+          </Press>
+          <Press
+            onPress={onAdd}
+            accessibilityRole="button"
+            accessibilityLabel="Mais 15 segundos de descanso"
+            style={{ height: 40, paddingHorizontal: 18, borderRadius: 20, backgroundColor: fixed.capsule.track, alignItems: 'center', justifyContent: 'center' }}>
+            <DSText variant="label" style={{ color: fixed.capsule.text }}>
+              +15 s
+            </DSText>
+          </Press>
+        </View>
+      </Capsule>
+    </Animated.View>
   );
 }
 
@@ -95,15 +98,18 @@ export function SessionProgress({ name, draft, focus }: { name: string; draft: D
       <DSText variant="overline" tone="secondary">{`${name} · exercício ${focus + 1} de ${draft.length}`}</DSText>
       <View style={{ flexDirection: 'row', gap: 5, paddingLeft: 5 }} importantForAccessibility="no-hide-descendants">
         {draft.map((e, i) => (
-          <View
+          <Animated.View
             key={e.key}
-            style={{
-              flex: 1,
-              height: 6,
-              borderRadius: 2,
-              transform: [{ skewX: blade.skew }],
-              backgroundColor: i === focus ? fixed.pulse.fill : isExerciseDone(e) ? c.text.primary : c.layer.raised,
-            }}
+            style={[
+              {
+                flex: 1,
+                height: 6,
+                borderRadius: 2,
+                transform: [{ skewX: blade.skew }],
+                backgroundColor: i === focus ? fixed.pulse.fill : isExerciseDone(e) ? c.text.primary : c.layer.raised,
+              },
+              colorTransition,
+            ]}
           />
         ))}
       </View>
@@ -113,7 +119,7 @@ export function SessionProgress({ name, draft, focus }: { name: string; draft: D
 
 /* ---------- Exercício em foco ---------- */
 
-/** Um campo da série atual: rótulo, número grande (dá para digitar) e − / +. */
+/** Um campo da série atual: rótulo, número grande (dá para digitar) e − / + (segurar repete). O número acompanha o passo. */
 function Stepper({
   label,
   unit,
@@ -129,9 +135,20 @@ function Stepper({
   integer: boolean;
   error?: boolean;
   onChange: (text: string) => void;
-  onStep: (direction: 1 | -1) => void;
+  /** Devolve `false` se o valor não mudou (já no mínimo). */
+  onStep: (direction: 1 | -1) => boolean;
 }) {
   const { c, scheme } = useDS();
+  const reduce = motion.useReduceMotion();
+  const y = useSharedValue(0);
+  const nudge = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const step = (direction: 1 | -1) => {
+    const changed = onStep(direction);
+    if (changed && !reduce) y.set(withSequence(withTiming(-5 * direction, { duration: 50 }), withSpring(0, motion.spring.standard)));
+    return changed;
+  };
+  const minus = useHoldRepeat(() => step(-1));
+  const plus = useHoldRepeat(() => step(1));
   const round = { width: 44, height: 44, borderRadius: 22, backgroundColor: c.layer.card, boxShadow: c.layer.shadow || undefined, alignItems: 'center', justifyContent: 'center' } as const;
   return (
     <View
@@ -149,7 +166,7 @@ function Stepper({
       <DSText variant="meta" tone="secondary">
         {label}
       </DSText>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+      <Animated.View style={[{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }, nudge]}>
         <TextInput
           value={value}
           onChangeText={onChange}
@@ -165,12 +182,12 @@ function Stepper({
             {unit}
           </DSText>
         ) : null}
-      </View>
+      </Animated.View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Press onPress={() => onStep(-1)} accessibilityRole="button" accessibilityLabel={`Diminuir ${label.toLowerCase()}`} style={round}>
+        <Press {...minus} pressedScale={0.9} accessibilityRole="button" accessibilityLabel={`Diminuir ${label.toLowerCase()}`} style={round}>
           <Icon name="remove" size={20} color={c.text.primary} />
         </Press>
-        <Press onPress={() => onStep(1)} accessibilityRole="button" accessibilityLabel={`Aumentar ${label.toLowerCase()}`} style={round}>
+        <Press {...plus} pressedScale={0.9} accessibilityRole="button" accessibilityLabel={`Aumentar ${label.toLowerCase()}`} style={round}>
           <Icon name="add" size={20} color={c.text.primary} />
         </Press>
       </View>
@@ -217,6 +234,7 @@ export function FocusExercise({
   const current = chosen >= 0 ? chosen : currentSetIndex(exercise);
   const set = current >= 0 ? exercise.sets[current] : undefined;
   const grid = { width: 52 } as const;
+  const shake = useShake(error);
 
   return (
     <View style={{ borderRadius: ds.radius.hero, backgroundColor: c.layer.card, boxShadow: c.layer.shadow || undefined, padding: 20, gap: 18 }}>
@@ -266,6 +284,8 @@ export function FocusExercise({
               key={s.key}
               onPress={() => (s.done ? undefined : onSelectSet(s.key))}
               pressedScale={1}
+              pressedOpacity={s.done ? 1 : undefined}
+              animateColor
               accessibilityRole="button"
               accessibilityState={{ selected: isCurrent, checked: s.done }}
               accessibilityLabel={`Série ${i + 1}${s.done ? ', feita' : isCurrent ? ', atual' : ''}`}
@@ -289,6 +309,8 @@ export function FocusExercise({
                 accessibilityLabel={`Série ${i + 1} concluída`}
                 accessibilityState={{ checked: s.done }}
                 hitSlop={10}
+                pressedScale={0.85}
+                animateColor
                 style={{
                   width: 26,
                   height: 26,
@@ -300,7 +322,7 @@ export function FocusExercise({
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                {s.done ? <Icon name="check" size={16} color={fixed.pulse.onFill} /> : null}
+                <Pop on={s.done}>{s.done ? <Icon name="check" size={16} color={fixed.pulse.onFill} /> : null}</Pop>
               </Press>
             </Press>
           );
@@ -318,7 +340,7 @@ export function FocusExercise({
 
       {set ? (
         <View style={{ gap: 14 }}>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Animated.View style={[{ flexDirection: 'row', gap: 10 }, shake]}>
             {fields.map((f) => (
               <Stepper
                 key={f.key}
@@ -328,10 +350,16 @@ export function FocusExercise({
                 integer={f.integer}
                 error={!!error}
                 onChange={(text) => onChange({ ...set, values: { ...set.values, [f.key]: text } })}
-                onStep={(dir) => onChange({ ...set, values: { ...set.values, [f.key]: stepValue(set.values[f.key] ?? '', f.key, dir) } })}
+                onStep={(dir) => {
+                  const before = set.values[f.key] ?? '';
+                  const after = stepValue(before, f.key, dir);
+                  if (after === before) return false;
+                  onChange({ ...set, values: { ...set.values, [f.key]: after } });
+                  return true;
+                }}
               />
             ))}
-          </View>
+          </Animated.View>
           {error ? (
             <DSText variant="meta" tone="error">
               {error}

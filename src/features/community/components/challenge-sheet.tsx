@@ -33,7 +33,7 @@ export function ChallengeSheet({ visible, onClose }: { visible: boolean; onClose
       try {
         await openCommunity.mutateAsync(true);
       } catch (error) {
-        toast((error as Error).message);
+        toast((error as Error).message, 'error');
         return;
       }
     }
@@ -44,7 +44,7 @@ export function ChallengeSheet({ visible, onClose }: { visible: boolean; onClose
           onClose();
           toast('Desafio criado');
         },
-        onError: (error) => toast(error.message),
+        onError: (error) => toast(error.message, 'error'),
       },
     );
   };

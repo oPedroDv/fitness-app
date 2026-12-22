@@ -5,11 +5,13 @@ import { DSText } from './text';
 import { useDS } from './theme';
 import { fixed, fontFamily, radius } from './tokens';
 
+export type ToastTone = 'success' | 'error';
+
 /**
  * Aviso curto (protótipo): pílula `text.primary` com texto `background.primary` 14·700, padding 12 · 18, ícone
- * `check_circle` 20 em `brand.primary`, sombra. Só o visual; quem mostra e esconde é o provedor de avisos.
+ * `check_circle` 20 em `brand.primary` (na falha, `error_outline` em `feedback.error`), sombra. Só o visual; quem mostra e esconde é o provedor de avisos.
  */
-export function Toast({ message }: { message: string }) {
+export function Toast({ message, tone = 'success' }: { message: string; tone?: ToastTone }) {
   const { c } = useDS();
   return (
     <View
@@ -31,7 +33,7 @@ export function Toast({ message }: { message: string }) {
         shadowOffset: { width: 0, height: 10 },
         elevation: 8,
       }}>
-      <Icon name="check-circle" size={20} color={c.brand.primary} />
+      <Icon name={tone === 'error' ? 'error-outline' : 'check-circle'} size={20} color={tone === 'error' ? c.feedback.error : c.brand.primary} />
       <DSText style={{ fontSize: 14, fontFamily: fontFamily[700], color: c.background.primary }}>{message}</DSText>
     </View>
   );

@@ -1,6 +1,8 @@
 import { type PropsWithChildren, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
+import { useFill } from './progress';
 import { DSText } from './text';
 import { useDS } from './theme';
 import { blade, fixed, layout, radius, type } from './tokens';
@@ -93,6 +95,7 @@ export function BladeWeek({
 export function BladeProgress({ value, max, height = 8, accessibilityLabel }: { value: number; max: number; height?: number; accessibilityLabel: string }) {
   const { c } = useDS();
   const ratio = clampRatio(value, max);
+  const fill = useFill(ratio * 100);
   return (
     <View
       accessibilityRole="progressbar"
@@ -100,18 +103,20 @@ export function BladeProgress({ value, max, height = 8, accessibilityLabel }: { 
       accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }}
       style={{ height, borderRadius: blade.radius, backgroundColor: c.layer.raised, overflow: 'hidden' }}>
       {ratio > 0 ? (
-        <View
-          style={{
-            position: 'absolute',
-            left: -height,
-            top: 0,
-            bottom: 0,
-            width: `${ratio * 100}%`,
-            paddingLeft: height,
-            backgroundColor: c.brand.primary,
-            borderRadius: blade.radius,
-            transform: [{ skewX: blade.skew }],
-          }}
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              left: -height,
+              top: 0,
+              bottom: 0,
+              paddingLeft: height,
+              backgroundColor: c.brand.primary,
+              borderRadius: blade.radius,
+              transform: [{ skewX: blade.skew }],
+            },
+            fill,
+          ]}
         />
       ) : null}
     </View>

@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,7 +17,8 @@ function DockAction({ action }: { action: TabAction }) {
       onPress={action.onPress}
       accessibilityRole="button"
       accessibilityLabel={action.label}
-      pressedScale={0.92}
+      pressedScale={0.88}
+      haptic="light"
       style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: fixed.pulse.fill, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="add" size={26} color={fixed.pulse.onFill} />
     </Press>
@@ -55,8 +56,11 @@ export function TabBar({ items, above, action }: { items: TabItem[]; above?: Rea
           {items.map((tab, index) => {
             const button = (
               <Animated.View key={tab.key} layout={layoutAnim}>
-                <Pressable
+                <Press
                   onPress={tab.onPress}
+                  haptic={tab.active ? undefined : 'selection'}
+                  animateColor
+                  pressedScale={0.92}
                   accessibilityRole="tab"
                   accessibilityLabel={tab.label}
                   accessibilityState={{ selected: tab.active }}
@@ -77,7 +81,7 @@ export function TabBar({ items, above, action }: { items: TabItem[]; above?: Rea
                       {tab.label}
                     </DSText>
                   ) : null}
-                </Pressable>
+                </Press>
               </Animated.View>
             );
             return action && index === middle ? [<DockAction key="dock-action" action={action} />, button] : button;

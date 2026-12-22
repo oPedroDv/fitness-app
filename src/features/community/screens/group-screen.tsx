@@ -37,7 +37,7 @@ export function GroupScreen() {
 
   const onLeave = async () => {
     if (!id || !(await confirm('Sair do squad?', 'Você deixa de ver as publicações do squad. Se for a última pessoa, o squad é apagado.', 'Sair', { danger: true }))) return;
-    leave.mutate(id, { onSuccess: () => router.back(), onError: (error) => toast(error.message) });
+    leave.mutate(id, { onSuccess: () => router.back(), onError: (error) => toast(error.message, 'error') });
   };
 
   return (
