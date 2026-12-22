@@ -1,10 +1,15 @@
+import { View } from 'react-native';
+
 import { useToast } from '@/ui';
 import { Card, CardHeader, ds, Toggle, useConfirm, useDS } from '@/ui/inoveo';
 
 import { useAuthorizations, useComposer } from '../api';
 
-/** Conta: as duas autorizações da Comunidade (CM-24 e consentimento dos números), ligar e desfazer. */
-export function CommunityPrivacy() {
+/**
+ * Conta: as duas autorizações da Comunidade (CM-24 e consentimento dos números), ligar e desfazer. `bare` tira o card e o
+ * título, para a linha da Conta em tela larga.
+ */
+export function CommunityPrivacy({ bare }: { bare?: boolean } = {}) {
   const { c } = useDS();
   const toast = useToast();
   const confirm = useConfirm();
@@ -28,9 +33,8 @@ export function CommunityPrivacy() {
     if (ok) sharing.mutate(next, { onError });
   };
 
-  return (
-    <Card level="standard" style={{ gap: ds.spacing.xs }}>
-      <CardHeader icon="group" iconColor={c.data.community} title="Comunidade" />
+  const toggles = (
+    <>
       <Toggle
         value={open}
         onChange={toggleOpen}
@@ -45,6 +49,13 @@ export function CommunityPrivacy() {
         label="Compartilhar meus números"
         detail="Peso, treinos e conformidade, só os que você escolher"
       />
+    </>
+  );
+  if (bare) return <View style={{ gap: ds.spacing.xs }}>{toggles}</View>;
+  return (
+    <Card level="standard" style={{ gap: ds.spacing.xs }}>
+      <CardHeader icon="group" iconColor={c.data.community} title="Comunidade" />
+      {toggles}
     </Card>
   );
 }

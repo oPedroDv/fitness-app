@@ -17,8 +17,8 @@ const SEXES = [
   { value: 'NONE' as const, label: 'Não informar' },
 ];
 
-/** UC-PR-01/03: perfil (modalidades, nível, altura; nascimento e sexo opcionais). Use com `key` do perfil carregado. */
-export function ProfileCard({ profile }: { profile: Profile | undefined }) {
+/** UC-PR-01/03: perfil (modalidades, nível, altura; nascimento e sexo opcionais). Use com `key` do perfil carregado. `bare`: sem o card (tela larga). */
+export function ProfileCard({ profile, bare }: { profile: Profile | undefined; bare?: boolean }) {
   const toast = useToast();
   const save = useSaveProfile();
   const p = profile?.configured ? profile : undefined;
@@ -61,8 +61,8 @@ export function ProfileCard({ profile }: { profile: Profile | undefined }) {
       </DSText>
     ) : null;
 
-  return (
-    <Card level="standard" style={{ gap: ds.spacing.lg }}>
+  const fields = (
+    <>
       <View style={{ gap: ds.spacing.sm }}>
         <DSText variant="meta">Modalidades que pratica</DSText>
         <ChipGroup
@@ -98,7 +98,13 @@ export function ProfileCard({ profile }: { profile: Profile | undefined }) {
         {err(error('sex'))}
       </View>
       {err(bannerMessage(save.error, ['modalities', 'experienceLevel', 'heightCm', 'birthDate', 'sex']))}
-      {dirty || !p ? <PrimaryButton size="md" title="Salvar perfil" onPress={submit} loading={save.isPending} loadingTitle="Salvando…" /> : null}
+      {dirty || !p ? <PrimaryButton size="md" title="Salvar perfil" onPress={submit} loading={save.isPending} loadingTitle="Salvando…" style={bare ? { alignSelf: 'flex-start' } : undefined} /> : null}
+    </>
+  );
+  if (bare) return <View style={{ gap: ds.spacing.xl }}>{fields}</View>;
+  return (
+    <Card level="standard" style={{ gap: ds.spacing.lg }}>
+      {fields}
     </Card>
   );
 }

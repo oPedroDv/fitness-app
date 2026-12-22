@@ -23,10 +23,12 @@ import {
   TextField,
   useConfirm,
   useDS,
+  useWideLayout,
 } from '@/ui/inoveo';
 import { radius } from '@/ui/inoveo/tokens';
 
 import { useAccount, useDeleteAccount, useProfile } from '../api';
+import { AccountWide } from '../components/account-wide';
 import { ProfileCard } from '../components/profile-card';
 
 const APPEARANCE: { value: Appearance; label: string }[] = [
@@ -47,10 +49,12 @@ const initials = (name?: string) =>
 
 /**
  * Aba Conta (Instrumento, ADR 0005 do app): a pessoa no topo sem placa, com "Editar perfil"; aparência, comunidade,
- * opções em linhas, a nota de privacidade, sair e excluir (UC-ID-05..07, UC-PR-01/03).
+ * opções em linhas, a nota de privacidade, sair e excluir (UC-ID-05..07, UC-PR-01/03). Em tela larga (web), as mesmas
+ * opções em `AccountWide`.
  */
 export function AccountScreen() {
   const { c } = useDS();
+  const wide = useWideLayout();
   const confirm = useConfirm();
   const { signOut } = useSession();
   const { appearance, setAppearance } = useTheme();
@@ -64,6 +68,30 @@ export function AccountScreen() {
     if (await confirm('Sair da conta?', 'Você precisará entrar de novo neste aparelho.', 'Sair')) signOut({ revoke: true });
   };
   const version = [Constants.expoConfig?.name, Constants.expoConfig?.version].filter(Boolean).join(' ');
+  const deleteSheet = <DeleteAccountSheet visible={deleting} onClose={() => setDeleting(false)} onDeleted={() => signOut()} />;
+
+  if (wide) {
+    return (
+      <>
+        <AccountWide
+          name={account.data?.displayName}
+          email={account.data?.email}
+          initials={initials(account.data?.displayName)}
+          error={account.error?.message ?? profile.error?.message}
+          profile={
+            profile.isPending ? <ActivityIndicator color={c.text.secondary} /> : profile.error ? null : <ProfileCard key={profile.dataUpdatedAt} profile={profile.data} bare />
+          }
+          appearance={<SegmentedControl options={APPEARANCE} value={appearance} onChange={setAppearance} accessibilityLabel="Aparência" />}
+          onSurvey={() => router.push('/onboarding')}
+          onFeedback={FEEDBACK_URL ? () => Linking.openURL(FEEDBACK_URL) : undefined}
+          onSignOut={onSignOut}
+          onDelete={() => setDeleting(true)}
+          version={version}
+        />
+        {deleteSheet}
+      </>
+    );
+  }
 
   return (
     <DSScreen
@@ -155,7 +183,7 @@ export function AccountScreen() {
         ) : null}
       </View>
 
-      <DeleteAccountSheet visible={deleting} onClose={() => setDeleting(false)} onDeleted={() => signOut()} />
+      {deleteSheet}
     </DSScreen>
   );
 }
