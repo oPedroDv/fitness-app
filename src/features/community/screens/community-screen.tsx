@@ -11,6 +11,8 @@ import { NotificationsSheet } from '../components/notifications-sheet';
 import { PostMenuSheet } from '../components/post-menu-sheet';
 import { ChallengeCard } from '../components/challenge-card';
 import { ChallengeSheet } from '../components/challenge-sheet';
+import { CommunityWide } from '../components/community-wide';
+import { useWideLayout } from '@/ui/inoveo/use-wide-layout';
 import { FilterChips, type CommunityFilter } from '../components/filter-chips';
 import { GroupRow } from '../components/group-row';
 import { PostCard, PostCardSkeleton } from '../components/post-card';
@@ -45,6 +47,7 @@ export function CommunityScreen() {
   const [creatingChallenge, setCreatingChallenge] = useState(false);
   const [squadMode, setSquadMode] = useState<'create' | 'join' | null>(null);
   const unread = useUnreadCount();
+  const wide = useWideLayout();
 
   const showFeed = filter === 'Todos' || filter === 'Conquistas';
   const feed = useFeed(filter === 'Conquistas' ? 'achievements' : 'all', q, showFeed);
@@ -62,22 +65,103 @@ export function CommunityScreen() {
     <EmptyState icon={icon} iconColor={color} title={title} message={message} />
   );
 
+  const overlay = (
+    <>
+      <CommentsSheet post={commentsFor} onClose={() => setCommentsFor(null)} />
+      <PostMenuSheet post={menuFor} onClose={() => setMenuFor(null)} />
+      <ChallengeSheet key={creatingChallenge ? 'challenge-open' : 'challenge-closed'} visible={creatingChallenge} onClose={() => setCreatingChallenge(false)} />
+      <SquadSheet key={squadMode ?? 'squad-closed'} mode={squadMode} onClose={() => setSquadMode(null)} />
+      <NotificationsSheet visible={notifying} onClose={() => setNotifying(false)} />
+    </>
+  );
+  // Desafios, grupos ou feed, conforme o filtro. Igual nos dois layouts.
+  const lists = (
+    <>
+      {filter === 'Desafios' ? (
+        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
+          <SecondaryButton title="Criar desafio" icon="add" onPress={() => setCreatingChallenge(true)} />
+          {(challenges.data ?? []).map((item) => (
+            <ChallengeCard key={item.id} challenge={item} />
+          ))}
+          {challenges.isSuccess && !challenges.data.length
+            ? emptyCard('emoji-events', c.data.achievement, 'Nenhum desafio ativo', 'Crie um desafio para a semana e convide seu squad a treinar junto.')
+            : null}
+        </View>
+      ) : null}
+
+      {filter === 'Grupos' ? (
+        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
+          <View style={{ flexDirection: 'row', gap: ds.spacing.md }}>
+            <SecondaryButton title="Criar squad" icon="group-add" onPress={() => setSquadMode('create')} style={{ flex: 1 }} />
+            <SecondaryButton title="Usar código" icon="vpn-key" onPress={() => setSquadMode('join')} style={{ flex: 1 }} />
+          </View>
+          {allGroups.map((group) => (
+            <GroupRow key={group.id} group={group} onOpen={group.viewer?.isMember ? () => router.push(`/community/group/${group.id}`) : undefined} />
+          ))}
+          {groups.isSuccess && !allGroups.length
+            ? emptyCard('group', c.data.community, 'Nenhum grupo ainda', 'Crie um squad para treinar com amigos ou entre com o código que alguém te passou.')
+            : null}
+        </View>
+      ) : null}
+
+      {showFeed ? (
+        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
+          {feedLoad.skeleton ? (
+            <>
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+            </>
+          ) : null}
+          {posts.map((post, i) => (
+            <Stagger key={post.id} index={i} animate={feedLoad.animate}>
+              <PostCard post={post} onComment={() => setCommentsFor(post)} onMore={() => setMenuFor(post)} />
+            </Stagger>
+          ))}
+          {feed.isError ? (
+            <DSText variant="meta" tone="error">
+              {feed.error.message}
+            </DSText>
+          ) : null}
+          {feed.isSuccess && !posts.length
+            ? searching
+              ? emptyCard('search', undefined, 'Nada encontrado', `Nenhuma publicação com “${q}”. Tente outra palavra.`)
+              : filter === 'Conquistas'
+                ? emptyCard('emoji-events', c.data.achievement, 'Nenhuma conquista ainda', 'Recordes e desafios concluídos publicados pela comunidade aparecem aqui.')
+                : emptyCard('forum', c.data.community, 'Nenhuma publicação ainda', wide ? 'Use “Publicar”, no topo, para compartilhar seu treino ou seus números.' : 'Toque no + da barra para compartilhar seu treino ou seus números.')
+            : null}
+          {feed.isFetchingNextPage ? <ActivityIndicator color={c.text.secondary} /> : null}
+        </View>
+      ) : null}
+    </>
+  );
+  const loadMore = () => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage();
+
+  if (wide) {
+    return (
+      <CommunityWide
+        filter={filter}
+        onFilter={setFilter}
+        query={query}
+        onQuery={setQuery}
+        unread={unread.data ?? 0}
+        onNotifications={() => setNotifying(true)}
+        challenge={challenge.data ?? undefined}
+        onSquad={setSquadMode}
+        onEndReached={loadMore}
+        overlay={overlay}>
+        {lists}
+      </CommunityWide>
+    );
+  }
+
   return (
     <DSScreen
       padding={ds.layout.screenMargin}
       gap={0}
       refreshing={feed.isRefetching || challenge.isRefetching}
       onRefresh={() => Promise.all([feed.refetch(), challenge.refetch(), challenges.refetch(), groups.refetch(), discover.refetch()])}
-      onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
-      overlay={
-        <>
-          <CommentsSheet post={commentsFor} onClose={() => setCommentsFor(null)} />
-          <PostMenuSheet post={menuFor} onClose={() => setMenuFor(null)} />
-          <ChallengeSheet key={creatingChallenge ? 'challenge-open' : 'challenge-closed'} visible={creatingChallenge} onClose={() => setCreatingChallenge(false)} />
-          <SquadSheet key={squadMode ?? 'squad-closed'} mode={squadMode} onClose={() => setSquadMode(null)} />
-          <NotificationsSheet visible={notifying} onClose={() => setNotifying(false)} />
-        </>
-      }>
+      onEndReached={loadMore}
+      overlay={overlay}>
       <View style={{ height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <BrandMark />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
@@ -129,61 +213,7 @@ export function CommunityScreen() {
           <ChallengeCard challenge={challenge.data!} />
         </View>
       ) : null}
-      {filter === 'Desafios' ? (
-        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
-          <SecondaryButton title="Criar desafio" icon="add" onPress={() => setCreatingChallenge(true)} />
-          {(challenges.data ?? []).map((item) => (
-            <ChallengeCard key={item.id} challenge={item} />
-          ))}
-          {challenges.isSuccess && !challenges.data.length
-            ? emptyCard('emoji-events', c.data.achievement, 'Nenhum desafio ativo', 'Crie um desafio para a semana e convide seu squad a treinar junto.')
-            : null}
-        </View>
-      ) : null}
-
-      {filter === 'Grupos' ? (
-        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
-          <View style={{ flexDirection: 'row', gap: ds.spacing.md }}>
-            <SecondaryButton title="Criar squad" icon="group-add" onPress={() => setSquadMode('create')} style={{ flex: 1 }} />
-            <SecondaryButton title="Usar código" icon="vpn-key" onPress={() => setSquadMode('join')} style={{ flex: 1 }} />
-          </View>
-          {allGroups.map((group) => (
-            <GroupRow key={group.id} group={group} onOpen={group.viewer?.isMember ? () => router.push(`/community/group/${group.id}`) : undefined} />
-          ))}
-          {groups.isSuccess && !allGroups.length
-            ? emptyCard('group', c.data.community, 'Nenhum grupo ainda', 'Crie um squad para treinar com amigos ou entre com o código que alguém te passou.')
-            : null}
-        </View>
-      ) : null}
-
-      {showFeed ? (
-        <View style={{ marginTop: ds.layout.groupGap, gap: ds.layout.groupGap }}>
-          {feedLoad.skeleton ? (
-            <>
-              <PostCardSkeleton />
-              <PostCardSkeleton />
-            </>
-          ) : null}
-          {posts.map((post, i) => (
-            <Stagger key={post.id} index={i} animate={feedLoad.animate}>
-              <PostCard post={post} onComment={() => setCommentsFor(post)} onMore={() => setMenuFor(post)} />
-            </Stagger>
-          ))}
-          {feed.isError ? (
-            <DSText variant="meta" tone="error">
-              {feed.error.message}
-            </DSText>
-          ) : null}
-          {feed.isSuccess && !posts.length
-            ? searching
-              ? emptyCard('search', undefined, 'Nada encontrado', `Nenhuma publicação com “${q}”. Tente outra palavra.`)
-              : filter === 'Conquistas'
-                ? emptyCard('emoji-events', c.data.achievement, 'Nenhuma conquista ainda', 'Recordes e desafios concluídos publicados pela comunidade aparecem aqui.')
-                : emptyCard('forum', c.data.community, 'Nenhuma publicação ainda', 'Toque no + da barra para compartilhar seu treino ou seus números.')
-            : null}
-          {feed.isFetchingNextPage ? <ActivityIndicator color={c.text.secondary} /> : null}
-        </View>
-      ) : null}
+      {lists}
     </DSScreen>
   );
 }
