@@ -23,6 +23,7 @@ export { BrandMark } from './brand-mark';
 export { BrandIntro } from './brand-intro';
 export { DSScreen } from './screen';
 export { useWideLayout } from './use-wide-layout';
+export { DataTable, WideGrid, WideHeader, type DataColumn, type DataRow } from './wide';
 export { Sparkline, sparkPath } from './sparkline';
 export { ConfirmProvider, useConfirm } from './confirm';
 export { StackHeader as DSStackHeader } from './stack-header';

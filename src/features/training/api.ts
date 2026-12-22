@@ -163,6 +163,16 @@ export function useSessionsOn(date: string) {
   });
 }
 
+/** Sessões desde um dia (data local AAAA-MM-DD), para as últimas semanas na tela larga. Invalidado com `['sessions']`. */
+export function useSessionsSince(date: string, enabled = true) {
+  return useQuery({
+    queryKey: ['sessions', 'since', date],
+    enabled,
+    queryFn: () =>
+      unwrap(api.GET('/api/v1/sessions', { params: { query: { from: new Date(`${date}T00:00:00`).toISOString(), size: 100 } } })),
+  });
+}
+
 function useInvalidateSessions() {
   const client = useQueryClient();
   return () =>

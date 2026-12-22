@@ -146,6 +146,15 @@ export const type = {
   ghostWide: t(400, 300, { letterSpacing: 400 * -0.07, lineHeight: 400 }),
   clockWide: t(144, 300, { letterSpacing: 144 * -0.06, lineHeight: 136 }),
   statWide: t(48, 300, { letterSpacing: 48 * -0.045, lineHeight: 50 }),
+  /** Tela larga: valor da medida no gráfico (96), descanso e tempo na sessão (104), números do dia e da série (56). */
+  metricWide: t(96, 300, { letterSpacing: 96 * -0.055, lineHeight: 96 }),
+  timerWide: t(104, 300, { letterSpacing: 104 * -0.06, lineHeight: 100 }),
+  numberWide: t(56, 300, { letterSpacing: 56 * -0.05, lineHeight: 58 }),
+  /** Tela larga: exercício da vez (64), nome do plano em edição (44) e nome do treino no cartão (30, em dois pesos). */
+  exerciseWide: t(64, 600, { letterSpacing: 64 * -0.045, lineHeight: 66 }),
+  planWide: t(44, 600, { letterSpacing: 44 * -0.035, lineHeight: 52 }),
+  workoutWide: t(30, 600, { letterSpacing: 30 * -0.035, lineHeight: 33 }),
+  workoutWideLight: t(30, 300, { letterSpacing: 30 * -0.035, lineHeight: 33 }),
   /** Cronômetro da Cápsula. */
   clock: t(56, 300, { letterSpacing: 56 * -0.04, lineHeight: 58 }),
   /** Contagem ao lado da semana em Lâminas. */
