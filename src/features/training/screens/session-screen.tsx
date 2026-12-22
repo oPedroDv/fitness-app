@@ -22,6 +22,7 @@ import {
   TextField,
   useConfirm,
   useDS,
+  useWideLayout,
 } from '@/ui/inoveo';
 import { radius } from '@/ui/inoveo/tokens';
 
@@ -29,7 +30,7 @@ import { useDeleteSession, useFinishSession, useLastPerformances, useSaveSession
 import { CatalogSheet } from '../components/catalog-sheet';
 import { ExerciseCard } from '../components/exercise-card';
 import { DayNutrition, ExerciseSets, SummaryRow } from '../components/session-summary-parts';
-import { FocusExercise, RestCapsule, SessionProgress, SessionTopBar, UpNext } from '../components/focus-parts';
+import { FocusExercise, RestCapsule, SessionClock, SessionProgress, SessionTopBar, SessionTopBarWide, UpNext } from '../components/focus-parts';
 import { focusIndex, nextPendingIndex } from '../model/focus';
 import { performedFields, volumeOf } from '../model/recording';
 import { summaryCells } from '../model/session-summary';
@@ -145,6 +146,7 @@ function useDraft(id: string) {
 
 function Recording({ id }: { id: string }) {
   const { c } = useDS();
+  const wide = useWideLayout();
   const toast = useToast();
   const confirm = useConfirm();
   const data = useSession(id).data!;
@@ -272,28 +274,13 @@ function Recording({ id }: { id: string }) {
     }
   };
 
-  return (
-    <DSScreen
-      padding={ds.layout.screenMargin}
-      gap={ds.spacing.xl}
-      bottomInset={40}
-      header={
-        <View style={{ gap: ds.spacing.md, paddingBottom: ds.spacing.sm }}>
-          <SessionTopBar elapsed={elapsed} onMinimize={() => router.back()} onFinish={() => setFinishing(true)} />
-          {rest ? (
-            <RestCapsule
-              left={clock(restLeft)}
-              onSkip={() => setRest(null)}
-              onAdd={() => setRest((r) => (r ? { until: r.until + 15_000, total: r.total + 15_000 } : r))}
-            />
-          ) : null}
-        </View>
-      }>
-      <SessionProgress name={data.workoutName ?? 'Treino livre'} draft={draft} focus={focus} />
-
+  // Os blocos são os mesmos nos dois layouts; só muda onde cada um fica.
+  const plate = (
+    <>
       {focused ? (
         <FocusExercise
           exercise={focused}
+          position={`Exercício ${focus + 1} de ${draft.length}`}
           selectedSet={selectedSet}
           nextName={next >= 0 ? draft[next].exerciseName : undefined}
           error={focusedError ?? error}
@@ -319,7 +306,9 @@ function Recording({ id }: { id: string }) {
           {error}
         </DSText>
       ) : null}
-
+    </>
+  );
+  const sequence = (
       <View>
         {draft.length > 1 ? (
           <DSText variant="sectionTitle" accessibilityRole="header" style={{ paddingBottom: ds.spacing.xs }}>
@@ -343,7 +332,8 @@ function Recording({ id }: { id: string }) {
           <DSText variant="value">Adicionar exercício</DSText>
         </Press>
       </View>
-
+  );
+  const notesField = (
       <TextField
         label="Observações (opcional)"
         value={notes}
@@ -353,7 +343,9 @@ function Recording({ id }: { id: string }) {
         }}
         multiline
       />
-
+  );
+  const sheets = (
+    <>
       <CatalogSheet
         visible={picking}
         onClose={() => setPicking(false)}
@@ -396,6 +388,60 @@ function Recording({ id }: { id: string }) {
           </Press>
         </View>
       </BottomSheet>
+    </>
+  );
+  const skipRest = () => setRest(null);
+  const addRest = () => setRest((r) => (r ? { until: r.until + 15_000, total: r.total + 15_000 } : r));
+  const progress = <SessionProgress name={data.workoutName ?? 'Treino livre'} draft={draft} focus={focus} />;
+
+  if (wide) {
+    return (
+      <DSScreen
+        padding={ds.wide.margin}
+        gap={32}
+        bottomInset={56}
+        maxWidth={ds.wide.content}
+        header={
+          <SessionTopBarWide name={data.workoutName ?? 'Treino livre'} onMinimize={() => router.back()} onFinish={() => setFinishing(true)} />
+        }>
+        <View style={{ paddingTop: ds.spacing.md }}>{progress}</View>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 32 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: ds.spacing.xl }}>
+            {plate}
+            {notesField}
+          </View>
+          <View style={{ width: 380, gap: 28 }}>
+            <SessionClock
+              elapsed={elapsed}
+              rest={rest ? clock(restLeft) : null}
+              restSeconds={focused?.planned?.restSeconds ?? undefined}
+              onSkip={skipRest}
+              onAdd={addRest}
+            />
+            {sequence}
+          </View>
+        </View>
+        {sheets}
+      </DSScreen>
+    );
+  }
+
+  return (
+    <DSScreen
+      padding={ds.layout.screenMargin}
+      gap={ds.spacing.xl}
+      bottomInset={40}
+      header={
+        <View style={{ gap: ds.spacing.md, paddingBottom: ds.spacing.sm }}>
+          <SessionTopBar elapsed={elapsed} onMinimize={() => router.back()} onFinish={() => setFinishing(true)} />
+          {rest ? <RestCapsule left={clock(restLeft)} onSkip={skipRest} onAdd={addRest} /> : null}
+        </View>
+      }>
+      {progress}
+      {plate}
+      {sequence}
+      {notesField}
+      {sheets}
     </DSScreen>
   );
 }
