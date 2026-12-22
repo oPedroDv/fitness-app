@@ -7,12 +7,8 @@ import { useChallengeActions, useChallengeParticipation, type Challenge } from '
 import { challengeDescription, count, endsIn } from '../model/format';
 import { GradientFill } from './gradient-fill';
 
-/**
- * Desafio da Semana (protótipo): card de destaque sem borda (ADR 0004 do app), troféu dourado ao fundo, título, regra,
- * Participar/Inscrito, participantes, barra do progresso e prazo. O progresso vem do servidor (CM-10).
- */
-export function ChallengeCard({ challenge }: { challenge: Challenge }) {
-  const { c } = useDS();
+/** Participação, prazo e ações do desafio, para o card e para a Cápsula da tela larga. */
+export function useChallenge(challenge: Challenge) {
   const confirm = useConfirm();
   const toast = useToast();
   const participation = useChallengeParticipation();
@@ -33,7 +29,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
   };
   const joined = !!challenge.viewer?.joined;
   const target = challenge.viewer?.target ?? challenge.rule?.target ?? 0;
-  const progress = Math.min(1, target ? (challenge.viewer?.progress ?? 0) / target : 0);
+  const done = challenge.viewer?.progress ?? 0;
 
   const onPress = async () => {
     if (!challenge.id || participation.isPending) return;
@@ -51,6 +47,18 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
       },
     );
   };
+
+  return { joined, done, target, creator, isCreator, onPress, onMore, pending: participation.isPending };
+}
+
+/**
+ * Desafio da Semana (protótipo): card de destaque sem borda (ADR 0004 do app), troféu dourado ao fundo, título, regra,
+ * Participar/Inscrito, participantes, barra do progresso e prazo. O progresso vem do servidor (CM-10).
+ */
+export function ChallengeCard({ challenge }: { challenge: Challenge }) {
+  const { c } = useDS();
+  const { joined, done, target, creator, isCreator, onPress, onMore, pending } = useChallenge(challenge);
+  const progress = Math.min(1, target ? done / target : 0);
 
   return (
     <Card level="hero" style={{ padding: ds.layout.cardPadding, gap: ds.spacing.sm }}>
@@ -77,7 +85,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
         </View>
         <Press
           onPress={onPress}
-          disabled={participation.isPending}
+          disabled={pending}
           accessibilityRole="button"
           accessibilityLabel={joined ? 'Inscrito no desafio. Toque para sair' : 'Participar do desafio'}
           pressedScale={0.96}
@@ -98,7 +106,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
         </DSText>
         <View
           accessibilityRole="progressbar"
-          accessibilityLabel={`Seu progresso: ${challenge.viewer?.progress ?? 0} de ${target}`}
+          accessibilityLabel={`Seu progresso: ${done} de ${target}`}
           style={{ flex: 1, height: 4, borderRadius: 2, marginHorizontal: ds.spacing.md, backgroundColor: c.layer.raised, overflow: 'hidden' }}>
           <View style={{ height: '100%', width: `${joined ? progress * 100 : 0}%`, backgroundColor: c.brand.primary }} />
         </View>
