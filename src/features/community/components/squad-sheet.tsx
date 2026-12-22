@@ -40,7 +40,7 @@ export function SquadSheet({ mode, onClose }: { mode: 'create' | 'join' | null; 
           maxLength={creating ? 60 : 12}
           onSubmitEditing={submit}
         />
-        <PrimaryButton title={creating ? 'Criar' : 'Entrar'} loading={action.isPending} disabled={!value.trim()} onPress={submit} />
+        <PrimaryButton size="sheet" title={creating ? 'Criar' : 'Entrar'} loading={action.isPending} disabled={!value.trim()} onPress={submit} />
       </View>
     </BottomSheet>
   );

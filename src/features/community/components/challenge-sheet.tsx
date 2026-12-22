@@ -64,7 +64,7 @@ export function ChallengeSheet({ visible, onClose }: { visible: boolean; onClose
         <DSText variant="meta">
           Meta: {total} {total === 1 ? 'treino' : 'treinos'} até o fim. Começa agora e é visível para toda a comunidade.
         </DSText>
-        <PrimaryButton title="Criar" loading={create.isPending} disabled={!title.trim()} onPress={submit} />
+        <PrimaryButton size="sheet" title="Criar" loading={create.isPending} disabled={!title.trim()} onPress={submit} />
       </View>
     </BottomSheet>
   );

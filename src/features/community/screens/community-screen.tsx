@@ -19,6 +19,7 @@ import { PostCard, PostCardSkeleton } from '../components/post-card';
 import { SquadSheet } from '../components/squad-sheet';
 import { initialsOf } from '../model/format';
 import { ActivationScreen } from './activation-screen';
+import { CommunityHome } from './community-home';
 
 /** Busca com espera de 300 ms (COMUNIDADE-BACKEND §7). */
 function useDebounced(value: string, ms = 300) {
@@ -33,10 +34,12 @@ function useDebounced(value: string, ms = 300) {
 /**
  * Aba Comunidade. Quem ainda não ativou a Comunidade v2 vê a ativação (F-01, RN-CM-26); "Agora não" mostra o feed dos
  * squads com um atalho para ativar. Backend sem a fase C1 (`null`) ou com erro no perfil: segue o feed de sempre.
+ * No celular, o Início redesenhado (`CommunityHome`, protótipo da nova direção); em tela larga, o layout da web.
  */
 export function CommunityScreen() {
   const { c } = useDS();
   const me = useCommunityMe();
+  const wide = useWideLayout();
   const [later, setLater] = useState(false);
   if (me.isPending) {
     return (
@@ -47,7 +50,8 @@ export function CommunityScreen() {
   }
   const pending = !!me.data && !me.data.activated;
   if (pending && !later) return <ActivationScreen me={me.data!} onLater={() => setLater(true)} />;
-  return <CommunityFeed onActivate={pending ? () => setLater(false) : undefined} />;
+  const onActivate = pending ? () => setLater(false) : undefined;
+  return wide ? <CommunityFeed onActivate={onActivate} /> : <CommunityHome onActivate={onActivate} />;
 }
 
 /**

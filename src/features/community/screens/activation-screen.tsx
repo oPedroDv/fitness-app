@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { useToast } from '@/ui';
-import { Avatar, Card, DSScreen, DSText, Icon, PrimaryButton, Press, Section, TextButton, TextField, Toggle, ds, useDS } from '@/ui/inoveo';
+import { Avatar, cardSurface, DSScreen, DSText, Icon, Press, Toggle, ds, useDS } from '@/ui/inoveo';
 
 import { useInterestSuggestions, useSaveCommunityMe } from '../api';
 import {
@@ -18,10 +18,9 @@ import {
 } from '../model/activation';
 import { initialsOf } from '../model/format';
 
-
-const VISIBILITY: { value: Visibility; title: string; detail: string; icon: 'lock-outline' | 'public' }[] = [
-  { value: 'CLOSED', title: 'Fechado', detail: 'Você aprova cada pessoa que quer seguir você.', icon: 'lock-outline' },
-  { value: 'OPEN', title: 'Aberto', detail: 'Qualquer pessoa da comunidade pode seguir você.', icon: 'public' },
+const VISIBILITY: { value: Visibility; title: string; detail: string }[] = [
+  { value: 'CLOSED', title: 'Fechado', detail: 'Você aprova cada pessoa que quer seguir você.' },
+  { value: 'OPEN', title: 'Aberto', detail: 'Qualquer pessoa da comunidade pode seguir você.' },
 ];
 
 /**
@@ -51,137 +50,163 @@ export function ActivationScreen({ me, onLater }: { me: CommunityMe; onLater: ()
     );
 
   return (
-    <DSScreen padding={ds.layout.screenMargin} gap={0}>
-      <View style={{ paddingTop: ds.spacing.xl }}>
-        <DSText variant="overline" tone="secondary">
+    <DSScreen padding={ds.layout.screenMargin} gap={26}>
+      <View style={{ paddingTop: ds.spacing.md }}>
+        <DSText variant="unit" tone="secondary">
           Comunidade
         </DSText>
-        <View accessible accessibilityRole="header" accessibilityLabel="Encontre quem busca o mesmo." style={{ marginTop: ds.spacing.sm }}>
-          <DSText variant="display">Encontre quem</DSText>
-          <DSText variant="displayLight" tone="secondary">
+        <View accessible accessibilityRole="header" accessibilityLabel="Encontre quem busca o mesmo." style={{ marginTop: 10 }}>
+          <DSText variant="challengeTitle" style={{ lineHeight: 41 }}>
+            Encontre quem
+          </DSText>
+          <DSText variant="challengeTitleLight" tone="secondary" style={{ lineHeight: 41 }}>
             busca o mesmo.
           </DSText>
         </View>
-        <DSText variant="text" tone="secondary" style={{ marginTop: ds.spacing.md }}>
+        <DSText variant="text" tone="secondary" style={{ marginTop: 14, lineHeight: 23 }}>
           Antes de entrar, escolha como você aparece. Dá para mudar tudo depois em Conta.
         </DSText>
       </View>
 
-      <View style={{ marginTop: ds.layout.sectionGap, gap: ds.layout.sectionGap }}>
-        <Section title="Como você aparece">
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: ds.spacing.md }}>
-            <Avatar initials={initialsOf(me.name)} uri={me.avatarUrl ?? undefined} size={48} />
-            <View style={{ flex: 1 }}>
-              <DSText variant="cardTitle" numberOfLines={1}>
-                {me.name}
+      <View style={{ gap: 10 }}>
+        <DSText variant="sectionLabel" accessibilityRole="header">
+          Como você aparece
+        </DSText>
+        <View style={{ ...cardSurface(c), borderRadius: 20, paddingVertical: 16, paddingHorizontal: ds.layout.rowPaddingH, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          {me.avatarUrl ? (
+            <Avatar initials={initialsOf(me.name)} uri={me.avatarUrl} size={48} />
+          ) : (
+            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: ds.fixed.pulse.fill, alignItems: 'center', justifyContent: 'center' }}>
+              <DSText variant="fractionSmall" style={{ color: ds.fixed.pulse.onFill }}>
+                {initialsOf(me.name)}
               </DSText>
-              <DSText variant="meta">Nome da sua conta</DSText>
             </View>
-          </Card>
-          <TextField
-            label="Uma frase sobre você (opcional)"
-            placeholder="Ex.: voltando a treinar, foco em força"
+          )}
+          <View style={{ flex: 1, gap: 2 }}>
+            <DSText variant="cardTitle" numberOfLines={1}>
+              {me.name}
+            </DSText>
+            <DSText variant="meta">Nome da sua conta</DSText>
+          </View>
+        </View>
+        <View style={{ gap: 8 }}>
+          <DSText variant="label" tone="secondary">
+            Uma frase sobre você (opcional)
+          </DSText>
+          <TextInput
             value={bio}
             onChangeText={setBio}
+            placeholder="Ex.: voltando a treinar, foco em força"
+            placeholderTextColor={c.text.tertiary}
+            accessibilityLabel="Uma frase sobre você (opcional)"
             maxLength={160}
             multiline
-            hint={`${bio.length}/160`}
-            style={{ minHeight: 88 }}
+            numberOfLines={2}
+            textAlignVertical="top"
+            style={{ ...ds.type.text, ...cardSurface(c), minHeight: 72, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, color: c.text.primary }}
           />
-        </Section>
+        </View>
+      </View>
 
-        <Section title="Quem pode seguir você">
-          <View accessibilityRole="radiogroup" style={{ gap: ds.layout.groupGap }}>
-            {VISIBILITY.map((option) => {
-              const selected = visibility === option.value;
-              return (
-                <Press
-                  key={option.value}
-                  onPress={() => setVisibility(option.value)}
-                  accessibilityRole="radio"
-                  accessibilityLabel={`${option.title}. ${option.detail}`}
-                  accessibilityState={{ selected }}
-                  pressedScale={0.98}
+      <View style={{ gap: 10 }}>
+        <DSText variant="sectionLabel" accessibilityRole="header">
+          Quem pode seguir você
+        </DSText>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Quem pode seguir você" style={{ flexDirection: 'row', gap: 10 }}>
+          {VISIBILITY.map((option) => {
+            const selected = visibility === option.value;
+            return (
+              <Press
+                key={option.value}
+                onPress={() => setVisibility(option.value)}
+                accessibilityRole="radio"
+                accessibilityLabel={`${option.title}. ${option.detail}`}
+                accessibilityState={{ selected }}
+                pressedScale={0.98}
+                style={{
+                  flex: 1,
+                  ...cardSurface(c),
+                  borderRadius: 20,
+                  borderWidth: 2,
+                  borderColor: selected ? c.text.primary : 'transparent',
+                  padding: 16,
+                  gap: 8,
+                }}>
+                <View
                   style={{
-                    backgroundColor: c.layer.card,
-                    borderRadius: ds.radius.card,
-                    borderWidth: 1.5,
-                    borderColor: selected ? c.brand.primary : 'transparent',
-                    padding: ds.layout.cardPadding,
-                    flexDirection: 'row',
+                    width: 22,
+                    height: 22,
+                    borderRadius: 11,
+                    borderWidth: selected ? 2 : 1.5,
+                    borderColor: selected ? c.text.primary : c.border.strong,
                     alignItems: 'center',
-                    gap: ds.spacing.md,
+                    justifyContent: 'center',
                   }}>
-                  <Icon name={option.icon} size={22} color={selected ? c.brand.primary : c.text.secondary} />
-                  <View style={{ flex: 1 }}>
-                    <DSText variant="value">{option.title}</DSText>
-                    <DSText variant="meta" style={{ marginTop: 2 }}>
-                      {option.detail}
-                    </DSText>
-                  </View>
-                  <View
-                    style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: 11,
-                      borderWidth: 2,
-                      borderColor: selected ? c.brand.primary : c.border.strong,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    {selected ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.brand.primary }} /> : null}
-                  </View>
-                </Press>
-              );
-            })}
-          </View>
-        </Section>
+                  {selected ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.text.primary }} /> : null}
+                </View>
+                <DSText variant="value">{option.title}</DSText>
+                <DSText variant="meta">{option.detail}</DSText>
+              </Press>
+            );
+          })}
+        </View>
+      </View>
 
-        <Section title="O que mostrar no seu perfil">
-          <DSText variant="meta" style={{ marginTop: -ds.spacing.xs }}>
-            Vem do seu questionário. É assim que pessoas parecidas encontram você.
+      <View style={{ gap: 10 }}>
+        <View style={{ gap: 2 }}>
+          <DSText variant="sectionLabel" accessibilityRole="header">
+            O que mostrar no seu perfil
           </DSText>
-          <Card style={{ paddingVertical: ds.spacing.xs }}>
-            {loadingRows ? (
-              <DSText variant="meta" style={{ paddingVertical: ds.layout.rowPaddingV }}>
-                Carregando suas respostas...
-              </DSText>
-            ) : rows.length ? (
-              rows.map((row) => (
-                <Toggle
-                  key={row.kind}
-                  value={row.visible}
-                  onChange={(visible) => setEdited(setKindVisible(interests, row.kind, visible))}
-                  label={row.title}
-                  detail={row.text}
-                />
-              ))
-            ) : (
-              <DSText variant="meta" style={{ paddingVertical: ds.layout.rowPaddingV }}>
-                Seu questionário ainda não tem objetivo, modalidades ou nível. Quando tiver, você escolhe aqui o que mostrar.
-              </DSText>
-            )}
-          </Card>
-        </Section>
-
-        <View style={{ flexDirection: 'row', gap: ds.spacing.md, alignItems: 'flex-start' }}>
-          <Icon name="lock-outline" size={18} color={c.text.secondary} />
-          <DSText variant="meta" style={{ flex: 1 }}>
+          <DSText variant="meta">Vem do seu questionário. É assim que pessoas parecidas encontram você.</DSText>
+        </View>
+        <View style={{ ...cardSurface(c), borderRadius: 20, overflow: 'hidden' }}>
+          {loadingRows ? (
+            <DSText variant="meta" style={{ paddingVertical: 14, paddingHorizontal: ds.layout.rowPaddingH }}>
+              Carregando suas respostas...
+            </DSText>
+          ) : rows.length ? (
+            rows.map((row, i) => (
+              <Toggle
+                key={row.kind}
+                value={row.visible}
+                onChange={(visible) => setEdited(setKindVisible(interests, row.kind, visible))}
+                overline={row.title}
+                label={row.text}
+                style={{ paddingHorizontal: ds.layout.rowPaddingH, borderTopWidth: i ? 1 : 0, borderTopColor: c.border.subtle }}
+              />
+            ))
+          ) : (
+            <DSText variant="meta" style={{ paddingVertical: 14, paddingHorizontal: ds.layout.rowPaddingH }}>
+              Seu questionário ainda não tem objetivo, modalidades ou nível. Quando tiver, você escolhe aqui o que mostrar.
+            </DSText>
+          )}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 4, paddingHorizontal: 2 }}>
+          <View style={{ marginTop: 1 }}>
+            <Icon name="lock-outline" size={18} color={c.text.secondary} />
+          </View>
+          <DSText variant="textSmall" tone="secondary" style={{ flex: 1, lineHeight: 20 }}>
             Peso, medidas, sono e alimentação nunca aparecem no seu perfil. Números só saem numa publicação, quando você escolher.
           </DSText>
         </View>
       </View>
 
-      <View style={{ marginTop: ds.layout.sectionGap, gap: ds.spacing.sm, alignItems: 'center' }}>
-        <PrimaryButton
-          title="Entrar na comunidade"
-          loading={save.isPending}
-          loadingTitle="Entrando..."
-          disabled={loadingRows}
+      <View style={{ gap: 6 }}>
+        <Press
           onPress={activate}
-          style={{ alignSelf: 'stretch' }}
-        />
-        <TextButton title="Agora não" onPress={onLater} disabled={save.isPending} />
+          disabled={loadingRows || save.isPending}
+          accessibilityRole="button"
+          accessibilityState={{ busy: save.isPending }}
+          style={{ height: 60, borderRadius: 30, backgroundColor: ds.fixed.pulse.fill, alignItems: 'center', justifyContent: 'center' }}>
+          <DSText variant="cardTitle" style={{ color: ds.fixed.pulse.onFill }}>
+            {save.isPending ? 'Entrando...' : 'Entrar na comunidade'}
+          </DSText>
+        </Press>
+        <Press onPress={onLater} disabled={save.isPending} accessibilityRole="button" pressedScale={1} style={{ height: 48, alignItems: 'center', justifyContent: 'center' }}>
+          <DSText variant="sectionLabel" tone="secondary">
+            Agora não
+          </DSText>
+        </Press>
       </View>
     </DSScreen>
   );

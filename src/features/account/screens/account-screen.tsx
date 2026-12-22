@@ -142,16 +142,15 @@ export function AccountScreen() {
       </View>
 
       <View style={{ gap: 10 }}>
-        <DSText variant="labelStrong">
+        <DSText variant="sectionLabel">
           Aparência
         </DSText>
         <SegmentedControl options={APPEARANCE} value={appearance} onChange={setAppearance} accessibilityLabel="Aparência" />
       </View>
 
-      <CommunityPrivacy />
-
       <Card level="list">
-        <SettingRow title="Questionário inicial" detail="Objetivo, rotina e saúde" onPress={() => router.push('/onboarding')} />
+        <CommunityPrivacy rows />
+        <SettingRow title="Questionário inicial" detail="Objetivo, rotina e saúde" onPress={() => router.push('/onboarding')} divider />
         {FEEDBACK_URL ? <SettingRow title="Enviar feedback" detail="Conte o que podemos melhorar" onPress={() => Linking.openURL(FEEDBACK_URL)} divider /> : null}
       </Card>
 
@@ -201,7 +200,7 @@ function SettingRow({ title, detail, onPress, divider }: { title: string; detail
         flexDirection: 'row',
         alignItems: 'center',
         gap: 14,
-        paddingVertical: ds.spacing.lg,
+        paddingVertical: 16,
         paddingHorizontal: ds.layout.rowPaddingH,
         borderTopWidth: divider ? 1 : 0,
         borderTopColor: c.border.subtle,

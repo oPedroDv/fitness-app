@@ -1,10 +1,15 @@
+import * as Clipboard from 'expo-clipboard';
+import { Share } from 'react-native';
+
 import { BottomSheet, DSText, Icon, Press, useConfirm, useDS, type IconName } from '@/ui/inoveo';
 import { useToast } from '@/ui';
 
 import { usePostActions, useToggleSave, type Post } from '../api';
+import { postLink } from './post-card';
 
 /**
- * Menu "•••" (protótipo): salvar, ocultar e denunciar; para o autor, apagar. Bloquear o autor vem por último (RN-CM-17).
+ * Menu "•••" (protótipo): salvar, copiar o link, ocultar e denunciar; para o autor, apagar. Bloquear o autor vem por
+ * último (RN-CM-17). Salvar e o link saíram da fileira do post no redesign do Início da Comunidade.
  */
 export function PostMenuSheet({ post, onClose }: { post: Post | null; onClose: () => void }) {
   const { c } = useDS();
@@ -23,6 +28,20 @@ export function PostMenuSheet({ post, onClose }: { post: Post | null; onClose: (
       icon: saved ? 'bookmark-remove' : 'bookmark-border',
       label: saved ? 'Remover dos salvos' : 'Salvar publicação',
       go: () => save.mutate({ id, saved: !saved }, done(saved ? 'Removido dos salvos' : 'Publicação salva')),
+    },
+    {
+      icon: 'link',
+      label: 'Copiar link',
+      go: async () => {
+        const link = postLink(id);
+        try {
+          await Clipboard.setStringAsync(link);
+          toast('Link da publicação copiado');
+        } catch {
+          // Sem acesso à área de transferência: oferece o compartilhamento do sistema.
+          Share.share({ message: link });
+        }
+      },
     },
     ...(mine
       ? [

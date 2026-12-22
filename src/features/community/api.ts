@@ -11,8 +11,10 @@ export type Post = components['schemas']['PostView'];
 export type FeedPage = components['schemas']['FeedPage'];
 export type Challenge = components['schemas']['ChallengeView'];
 export type Group = components['schemas']['GroupView'];
+export type PersonCard = components['schemas']['PersonCard'];
 
-export type FeedFilter = 'all' | 'achievements';
+/** `following` e `groups` são os filtros da Comunidade v2 (RN-CM-36); sem a flag `follow`, devolvem o feed de sempre. */
+export type FeedFilter = 'all' | 'achievements' | 'following' | 'groups';
 
 const feedKey = (filter: FeedFilter, q: string, groupId?: string) => ['community', 'feed', filter, q, groupId ?? ''] as const;
 
@@ -50,6 +52,44 @@ export function useChallenges(enabled = true) {
   });
 }
 
+/** C5 (flag `challengesV2`): os desafios em que você está (`mine`) ou abertos para entrar (`discover`, globais). */
+export function useChallengeList(scope: 'mine' | 'discover', enabled = true) {
+  return useQuery({
+    queryKey: ['community', 'challenge', 'list', scope],
+    enabled,
+    queryFn: async () => (await unwrap(api.GET('/api/v1/challenges', { params: { query: { scope, limit: 30 } } }))).items ?? [],
+  });
+}
+
+/** C7 (flag `explore`): pessoas com o seu objetivo, grupos e desafios para você. */
+export function useExplore(enabled = true) {
+  return useQuery({
+    queryKey: ['community', 'explore', 'home'],
+    enabled,
+    queryFn: () => unwrap(api.GET('/api/v1/community/explore')),
+  });
+}
+
+/** Pessoas filtradas pelos seus interesses à mostra e pela busca (2+ letras). */
+export function useExplorePeople(filters: { objective?: string; modality?: string; level?: string }, q: string, enabled = true) {
+  const search = q.trim().length >= 2 ? q.trim() : undefined;
+  return useQuery({
+    queryKey: ['community', 'explore', 'people', filters, search ?? null],
+    enabled,
+    queryFn: async () =>
+      (await unwrap(api.GET('/api/v1/community/explore/people', { params: { query: { ...filters, q: search, limit: 20 } } }))).items ?? [],
+  });
+}
+
+/** Detalhe do desafio, com os participantes em ordem alfabética (mock "ComDesafio"). */
+export function useChallengeDetail(id: string | undefined) {
+  return useQuery({
+    queryKey: ['community', 'challenge', 'detail', id],
+    enabled: !!id,
+    queryFn: () => unwrap(api.GET('/api/v1/challenges/{id}', { params: { path: { id: id! } } })),
+  });
+}
+
 /** CM-26: criar ("fazer N treinos"), denunciar e apagar o próprio desafio. */
 export function useChallengeActions() {
   const client = useQueryClient();
@@ -72,11 +112,12 @@ export function useChallengeActions() {
 }
 
 /** UC-CM-16: `mine` e `discover` (este vazio sem a flag de grupos públicos). */
-export function useGroups(scope: 'mine' | 'discover', enabled = true) {
+export function useGroups(scope: 'mine' | 'discover', enabled = true, category?: string, q?: string) {
+  const search = q && q.trim().length >= 2 ? q.trim() : undefined;
   return useQuery({
-    queryKey: ['community', 'groups', scope],
+    queryKey: ['community', 'groups', scope, category ?? null, search ?? null],
     enabled,
-    queryFn: async () => (await unwrap(api.GET('/api/v1/groups', { params: { query: { scope } } }))).items ?? [],
+    queryFn: async () => (await unwrap(api.GET('/api/v1/groups', { params: { query: { scope, category, q: search } } }))).items ?? [],
   });
 }
 
@@ -190,7 +231,15 @@ export function useCommentActions(postId: string | undefined) {
     mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/comments/{id}', { params: { path: { id } } })),
     onSuccess: refresh,
   });
-  return { add, remove };
+  // Quem perguntou marca (ou desmarca) a resposta que ajudou; o post aberto recarrega para mostrar a placa.
+  const helpful = useMutation({
+    mutationFn: (commentId: string | null) =>
+      commentId
+        ? unwrap(api.PUT('/api/v1/posts/{id}/helpful-comment', { params: { path: { id: postId! } }, body: { commentId } }))
+        : unwrap(api.DELETE('/api/v1/posts/{id}/helpful-comment', { params: { path: { id: postId! } } })),
+    onSuccess: () => Promise.all([refresh(), client.invalidateQueries({ queryKey: ['community', 'post', postId] })]),
+  });
+  return { add, remove, helpful };
 }
 
 /** Menu "•••": ocultar, denunciar, apagar o próprio post e bloquear o autor. */
@@ -228,6 +277,10 @@ export function useComposer(enabled: boolean) {
 export type PublishInput = {
   text?: string;
   groupId?: string;
+  /** Comunidade v2 (UC-CM-02 com a flag `follow`): obrigatória lá, ignorada com a flag desligada. */
+  audience?: 'PUBLIC' | 'FOLLOWERS' | 'GROUP';
+  /** RN-CM-38: `question` marca a publicação como pergunta (texto de 10 a 2.000, sem números). */
+  kind?: 'question';
   attachment?: { type: 'workout'; sessionId: string } | { type: 'stats'; keys: string[]; zone: string };
 };
 
@@ -319,7 +372,15 @@ export function useSquadActions() {
     mutationFn: (id: string) => unwrap(api.DELETE('/api/v1/groups/{id}/members/me', { params: { path: { id } } })),
     onSuccess: refresh,
   });
-  return { create, join, leave };
+  // C4: entrar em grupo público exige aceitar as regras.
+  const enter = useMutation({
+    mutationFn: (id: string) => unwrap(api.POST('/api/v1/groups/{id}/members', { params: { path: { id } }, body: { acceptRules: true } })),
+    onSuccess: refresh,
+  });
+  const report = useMutation({
+    mutationFn: (id: string) => unwrap(api.POST('/api/v1/groups/{id}/reports', { params: { path: { id } }, body: { reason: 'Denúncia pelo app' } })),
+  });
+  return { create, join, leave, enter, report };
 }
 
 /** Card do Início (UC-CM-20, RN-CM-23): pessoas ativas em 30 dias e até 4 avatares. */
@@ -377,6 +438,114 @@ export function useSaveCommunityMe() {
     onSuccess: (me) => {
       client.setQueryData(['community', 'me'], me);
       return client.invalidateQueries({ queryKey: ['community'], predicate: (q) => q.queryKey[1] !== 'me' });
+    },
+  });
+}
+
+// ---------- Comunidade v2, fase C2: perfil de outra pessoa, seguir e pedidos (UC-CM-26..31; trilha A2)
+
+export type PublicProfile = components['schemas']['PublicProfileView'];
+export type FollowRequest = components['schemas']['FollowRequestView'];
+
+const profileKey = (id: string | undefined) => ['community', 'profile', id ?? ''] as const;
+
+/** UC-CM-26: perfil público de outra pessoa (ou o próprio). 404 = não existe, não ativou ou há bloqueio. */
+export function useProfile(id: string | undefined) {
+  return useQuery({
+    queryKey: profileKey(id),
+    enabled: !!id,
+    retry: false,
+    queryFn: () => unwrap(api.GET('/api/v1/community/profiles/{id}', { params: { path: { id: id! } } })),
+  });
+}
+
+/** UC-CM-27: publicações da pessoa que quem pede pode ver, por cursor. */
+export function useProfilePosts(id: string | undefined, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: [...profileKey(id), 'posts'] as const,
+    enabled: !!id && enabled,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      unwrap(api.GET('/api/v1/community/profiles/{id}/posts', { params: { path: { id: id! }, query: { cursor: pageParam, limit: 20 } } })),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+}
+
+/**
+ * UC-CM-28: seguir (perfil aberto → `following`; fechado → `pending`), deixar de seguir ou cancelar o pedido; denunciar
+ * e bloquear a partir do perfil. Cada ação recarrega o perfil e as publicações dele.
+ */
+export function useProfileActions(id: string | undefined) {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: profileKey(id) });
+  const follow = useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/community/profiles/{id}/follow', { params: { path: { id: id! } } })),
+    onSettled: refresh,
+  });
+  const unfollow = useMutation({
+    mutationFn: () => unwrap(api.DELETE('/api/v1/community/profiles/{id}/follow', { params: { path: { id: id! } } })),
+    onSettled: refresh,
+  });
+  const report = useMutation({
+    mutationFn: () =>
+      unwrap(api.POST('/api/v1/community/profiles/{id}/reports', { params: { path: { id: id! } }, body: { reason: 'Denúncia pelo app' } })),
+  });
+  // Depois de bloquear, o perfil responde 404: a tela guarda o que já tinha e não recarrega até desfazer.
+  const block = useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/users/{id}/block', { params: { path: { id: id! } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['community', 'feed'] }),
+  });
+  const unblock = useMutation({
+    mutationFn: () => unwrap(api.DELETE('/api/v1/users/{id}/block', { params: { path: { id: id! } } })),
+    onSuccess: () => Promise.all([refresh(), client.invalidateQueries({ queryKey: ['community', 'feed'] })]),
+  });
+  return { follow, unfollow, report, block, unblock };
+}
+
+/** UC-CM-31: pedidos para seguir recebidos, dos mais novos aos mais antigos. */
+export function useFollowRequests() {
+  return useInfiniteQuery({
+    queryKey: ['community', 'follow-requests'],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      unwrap(api.GET('/api/v1/community/me/follow-requests', { params: { query: { cursor: pageParam, limit: 30 } } })),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+}
+
+/** Aceitar ou recusar um pedido (recusar não avisa ninguém, RN-CM-29). */
+export function useFollowRequestActions() {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['community'] });
+  const accept = useMutation({
+    mutationFn: (userId: string) =>
+      unwrap(api.POST('/api/v1/community/me/follow-requests/{id}/accept', { params: { path: { id: userId } } })),
+    onSettled: refresh,
+  });
+  const decline = useMutation({
+    mutationFn: (userId: string) => unwrap(api.DELETE('/api/v1/community/me/follow-requests/{id}', { params: { path: { id: userId } } })),
+    onSettled: refresh,
+  });
+  return { accept, decline };
+}
+
+export type CommunityFeatures = components['schemas']['CommunityProperties'];
+
+/**
+ * UC-CM-21: flags da Comunidade no ambiente. Rotas atrás de flag desligada respondem 404, então a tela esconde o que
+ * depende delas (seguir, pedidos e publicações do perfil dependem de `follow`). Sem a rota: tudo desligado.
+ */
+export function useCommunityFeatures() {
+  return useQuery({
+    queryKey: ['community', 'features'],
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<CommunityFeatures> => {
+      try {
+        return await unwrap(api.GET('/api/v1/community/features'));
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return {};
+        throw error;
+      }
     },
   });
 }
