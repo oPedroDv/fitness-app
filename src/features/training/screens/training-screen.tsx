@@ -23,6 +23,7 @@ import {
   Stagger,
   useContentLoad,
   useDS,
+  useWideLayout,
 } from '@/ui/inoveo';
 import { blade } from '@/ui/inoveo/tokens';
 
@@ -30,16 +31,19 @@ import { useCurrentSession, usePlan, usePlans, useSessionHistory, useStartSessio
 import { LiveCapsule } from '../components/live-capsule';
 import { StartPill } from '../components/start-pill';
 import { SuggestedWorkoutCard } from '../components/suggested-workout-card';
+import { TrainingWide } from '../components/training-wide';
 import { sessionDay } from '../model/history';
 import { clock, sessionProgress } from '../model/session-draft';
 
 /**
  * Aba Treino na direção Instrumento (ADR 0005 do app; mock "Treinos" no canvas): título com "Novo plano", sessão em
  * andamento na Cápsula, treino sugerido (UC-TR-18), planos com o próximo treino marcado em verde, treino livre e
- * histórico em linhas sem placa (UC-TR-03..14). `switcher` é o segmentado Treinos · Progresso · Diário.
+ * histórico em linhas sem placa (UC-TR-03..14). `switcher` é o segmentado Treinos · Progresso · Diário. Em tela larga
+ * (web), os mesmos dados e ações em `TrainingWide`.
  */
 export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const { c } = useDS();
+  const wide = useWideLayout();
   const current = useCurrentSession();
   const plans = usePlans();
   const history = useSessionHistory();
@@ -56,6 +60,23 @@ export function TrainingScreen({ switcher }: { switcher?: ReactNode } = {}) {
   const freeStarting = start.isPending && !start.variables?.workoutId && !start.variables?.templateId;
   const plansLoad = useContentLoad(plans.isPending);
   const historyLoad = useContentLoad(history.isPending);
+
+  if (wide) {
+    return (
+      <TrainingWide
+        switcher={switcher}
+        live={
+          session
+            ? { name: session.workoutName ?? 'Treino livre', elapsed, done: progress?.done ?? 0, total: progress?.total ?? 0, onOpen: () => router.push(`/session/${session.id}`) }
+            : null
+        }
+        next={next}
+        starting={start.isPending ? (start.variables ?? {}) : null}
+        startError={start.error?.message}
+        onStart={(origin) => !start.isPending && begin(origin)}
+      />
+    );
+  }
 
   return (
     <DSScreen
